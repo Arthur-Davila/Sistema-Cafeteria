@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.cafeteria</groupId>
+        <artifactId>pai</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pai/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>aplicacao</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Aplicacao</name>
+    <description>Casos de uso e serviços da aplicação</description>
+
+    <dependencies>
+        <!-- Depende dos domínios (sem versão: vem do dependencyManagement do pai) -->
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-estoque</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-cardapio</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: cafeteria-postgres
+    environment:
+      POSTGRES_DB: cafeteria
+      POSTGRES_USER: cafeteria
+      POSTGRES_PASSWORD: cafeteria123
+    ports:
+      - "5432:5432"
+    volumes:
+      - cafeteria-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  cafeteria-pgdata:
