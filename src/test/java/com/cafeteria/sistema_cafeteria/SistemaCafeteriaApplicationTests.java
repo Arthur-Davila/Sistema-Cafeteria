@@ -1,10 +1,10 @@
-package br.com.cafeteria;
+package com.cafeteria.sistema_cafeteria;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class CafeteriaApplicationTests {
+class SistemaCafeteriaApplicationTests {
 
 	@Test
 	void contextLoads() {

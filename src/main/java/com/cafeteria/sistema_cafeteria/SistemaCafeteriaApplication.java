@@ -1,13 +1,13 @@
-package br.com.cafeteria;
+package com.cafeteria.sistema_cafeteria;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class CafeteriaApplication {
+public class SistemaCafeteriaApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(CafeteriaApplication.class, args);
+		SpringApplication.run(SistemaCafeteriaApplication.class, args);
 	}
 
 }
