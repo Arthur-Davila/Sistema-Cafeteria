@@ -1,6 +1,5 @@
 package com.cafeteria.backend;
 
-import com.cafeteria.infraestrutura.estoque.persistence.LoteEstoqueEntity;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -10,8 +9,14 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import java.time.Clock;
 
 @SpringBootApplication(scanBasePackages = "com.cafeteria")
-@EntityScan(basePackageClasses = LoteEstoqueEntity.class)
-@EnableJpaRepositories(basePackages = "com.cafeteria.infraestrutura.estoque.persistence")
+@EntityScan(basePackages = {
+        "com.cafeteria.infraestrutura.estoque.persistence",
+        "com.cafeteria.estoque.domain.model"
+})
+@EnableJpaRepositories(basePackages = {
+        "com.cafeteria.infraestrutura.estoque.persistence",
+        "com.cafeteria.infraestrutura.persistence"
+})
 public class CafeteriaApplication {
     @Bean
     public Clock clock() {

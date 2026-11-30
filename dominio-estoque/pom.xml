@@ -17,4 +17,11 @@
 
     <name>Dominio Estoque</name>
     <description>Entidades e regras de negócio do estoque</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+    </dependencies>
 </project>
