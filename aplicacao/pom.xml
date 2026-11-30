@@ -28,5 +28,9 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-cardapio</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>infraestrutura</artifactId>
+        </dependency>
     </dependencies>
 </project>

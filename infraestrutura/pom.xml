@@ -28,11 +28,6 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-cardapio</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.cafeteria</groupId>
-            <artifactId>aplicacao</artifactId>
-        </dependency>
-
         <!-- Spring Data JPA (para repositórios) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
