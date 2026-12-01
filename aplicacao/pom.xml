@@ -32,5 +32,6 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>infraestrutura</artifactId>
         </dependency>
+		
     </dependencies>
 </project>

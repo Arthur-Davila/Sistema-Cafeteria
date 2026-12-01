@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grão & Prosa - Painel do Gerente</title>
+    <style>
+        :root {
+            --bg-dark: #3b2520;
+            --bg-light: #f8f5f2;
+            --text-light: #ffffff;
+            --text-dark: #3b2520;
+            --accent: #d4a373;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            letter-spacing: 2px;
+        }
+
+        .sidebar button {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .sidebar button:hover, .sidebar button.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--accent);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button.btn-primary {
+            background-color: var(--bg-dark);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button.btn-primary:hover {
+            background-color: #5a3a32;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f9f9f9;
+            color: var(--text-dark);
+        }
+
+        .msg-erro { color: #d9534f; margin-top: 10px; font-weight: bold; }
+        .msg-sucesso { color: #5cb85c; margin-top: 10px; font-weight: bold; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .btn-acao {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        .btn-editar { background-color: #f0ad4e; }
+        .btn-excluir { background-color: #d9534f; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>grão & prosa</h2>
+        <button class="tab-btn active" onclick="mudarAba('insumos', this)">Insumos (Estoque)</button>
+        <button class="tab-btn" onclick="mudarAba('produtos', this)">Produtos (Cardápio)</button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1 id="titulo-pagina">Gestão de Insumos</h1>
+        </div>
+
+        <!-- ================= ABA DE INSUMOS ================= -->
+        <div id="aba-insumos" class="tab-content active">
+            <div class="card">
+                <h3 id="titulo-form-insumo">Cadastrar Novo Insumo</h3>
+                <form id="form-insumo">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nome do Insumo</label>
+                            <input type="text" id="insumo-nome" required placeholder="Ex: Café Arábica">
+                        </div>
+                        <div class="form-group">
+                            <label>Unidade de Medida</label>
+                            <select id="insumo-unidade" required>
+                                <option value="GRAMA">Grama (g)</option>
+                                <option value="QUILOGRAMA">Quilograma (kg)</option>
+                                <option value="MILILITRO">Mililitro (ml)</option>
+                                <option value="LITRO">Litro (L)</option>
+                                <option value="UNIDADE">Unidade (un)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Qtd. em Estoque</label>
+                            <input type="number" step="0.01" id="insumo-estoque" required placeholder="Ex: 1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Qtd. Mínima</label>
+                            <input type="number" step="0.01" id="insumo-minima" required placeholder="Ex: 200">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-salvar-insumo">Salvar Insumo</button>
+                    <button type="button" class="btn-primary" onclick="cancelarEdicaoInsumo()" id="btn-cancelar-insumo" style="background-color: #999; display: none;">Cancelar</button>
+                    <div id="msg-insumo"></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Insumos Cadastrados</h3>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Nome</th><th>Unidade</th><th>Estoque Atual</th><th>Estoque Mínimo</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="tabela-insumos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= ABA DE PRODUTOS ================= -->
+        <div id="aba-produtos" class="tab-content">
+            <div class="card">
+                <h3 id="titulo-form-produto">Cadastrar Novo Produto</h3>
+                <form id="form-produto">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nome do Produto</label>
+                            <input type="text" id="prod-nome" required placeholder="Ex: Cappuccino">
+                        </div>
+                        <div class="form-group">
+                            <label>Preço (R$)</label>
+                            <input type="number" step="0.01" id="prod-preco" required placeholder="Ex: 14.50">
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <select id="prod-categoria">
+                                <option value="BEBIDA">Bebida</option>
+                                <option value="SALGADO">Salgado</option>
+                                <option value="DOCE">Doce</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-salvar-produto">Salvar Produto</button>
+                    <button type="button" class="btn-primary" onclick="cancelarEdicaoProduto()" id="btn-cancelar-produto" style="background-color: #999; display: none;">Cancelar</button>
+                    <div id="msg-produto"></div>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>Produtos Cadastrados</h3>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Nome</th><th>Preço</th><th>Categoria</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="tabela-produtos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_INSUMOS = 'http://localhost:8080/api/insumos';
+        const API_PRODUTOS = 'http://localhost:8080/api/produtos';
+
+        // Controle de Edição
+        let idInsumoEditando = null;
+        let idProdutoEditando = null;
+
+        // Navegação
+        function mudarAba(aba, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('aba-' + aba).classList.add('active');
+            btn.classList.add('active');
+
+            if(aba === 'insumos') {
+                document.getElementById('titulo-pagina').innerText = 'Gestão de Insumos';
+                carregarInsumos();
+            }
+            if(aba === 'produtos') {
+                document.getElementById('titulo-pagina').innerText = 'Gestão de Produtos';
+                carregarProdutos();
+            }
+        }
+
+        // ================= INSUMOS =================
+        document.getElementById('form-insumo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg-insumo');
+            const insumo = {
+                nome: document.getElementById('insumo-nome').value,
+                unidadeMedida: document.getElementById('insumo-unidade').value,
+                quantidadeEstoque: parseFloat(document.getElementById('insumo-estoque').value),
+                quantidadeMinima: parseFloat(document.getElementById('insumo-minima').value)
+            };
+
+            const url = idInsumoEditando ? `${API_INSUMOS}/${idInsumoEditando}` : API_INSUMOS;
+            const method = idInsumoEditando ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(insumo)
+                });
+
+                if (res.ok) {
+                    msg.innerHTML = `<span class="msg-sucesso">Insumo ${idInsumoEditando ? 'atualizado' : 'salvo'}!</span>`;
+                    cancelarEdicaoInsumo();
+                    carregarInsumos();
+                } else {
+                    const erro = await res.json().catch(() => ({}));
+                    msg.innerHTML = `<span class="msg-erro">Erro: ${erro.message || 'Verifique os dados'}</span>`;
+                }
+            } catch (err) {
+                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
+            }
+        });
+
+        async function carregarInsumos() {
+            const tbody = document.getElementById('tabela-insumos');
+            try {
+                const res = await fetch(API_INSUMOS);
+                const dados = await res.json();
+                tbody.innerHTML = '';
+                dados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td><strong>${item.nome}</strong></td>
+                            <td>${item.unidadeMedida}</td>
+                            <td>${item.quantidadeEstoque}</td>
+                            <td>${item.quantidadeMinima}</td>
+                            <td>
+                                <button class="btn-acao btn-editar" onclick="prepararEdicaoInsumo(${item.id}, '${item.nome}', '${item.unidadeMedida}', ${item.quantidadeEstoque}, ${item.quantidadeMinima})">Editar</button>
+                                <button class="btn-acao btn-excluir" onclick="excluirInsumo(${item.id})">Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6">Erro ao carregar.</td></tr>';
+            }
+        }
+
+        function prepararEdicaoInsumo(id, nome, unidade, estoque, minima) {
+            idInsumoEditando = id;
+            document.getElementById('insumo-nome').value = nome;
+            document.getElementById('insumo-unidade').value = unidade;
+            document.getElementById('insumo-estoque').value = estoque;
+            document.getElementById('insumo-minima').value = minima;
+            document.getElementById('titulo-form-insumo').innerText = 'Editando Insumo ID: ' + id;
+            document.getElementById('btn-salvar-insumo').innerText = 'Atualizar Insumo';
+            document.getElementById('btn-cancelar-insumo').style.display = 'inline-block';
+        }
+
+        function cancelarEdicaoInsumo() {
+            idInsumoEditando = null;
+            document.getElementById('form-insumo').reset();
+            document.getElementById('titulo-form-insumo').innerText = 'Cadastrar Novo Insumo';
+            document.getElementById('btn-salvar-insumo').innerText = 'Salvar Insumo';
+            document.getElementById('btn-cancelar-insumo').style.display = 'none';
+            document.getElementById('msg-insumo').innerHTML = '';
+        }
+
+        async function excluirInsumo(id) {
+            if (!confirm('Tem certeza que deseja excluir este insumo?')) return;
+            try {
+                const res = await fetch(`${API_INSUMOS}/${id}`, { method: 'DELETE' });
+                if (res.ok) carregarInsumos();
+                else alert('Erro ao excluir.');
+            } catch (err) { alert('Erro de conexão.'); }
+        }
+
+        // ================= PRODUTOS =================
+        document.getElementById('form-produto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg-produto');
+            const produto = {
+                nome: document.getElementById('prod-nome').value,
+                preco: parseFloat(document.getElementById('prod-preco').value),
+                categoria: document.getElementById('prod-categoria').value
+            };
+
+            const url = idProdutoEditando ? `${API_PRODUTOS}/${idProdutoEditando}` : API_PRODUTOS;
+            const method = idProdutoEditando ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(produto)
+                });
+
+                if (res.ok) {
+                    msg.innerHTML = `<span class="msg-sucesso">Produto ${idProdutoEditando ? 'atualizado' : 'salvo'}!</span>`;
+                    cancelarEdicaoProduto();
+                    carregarProdutos();
+                } else {
+                    msg.innerHTML = '<span class="msg-erro">Erro ao salvar produto.</span>';
+                }
+            } catch (err) {
+                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
+            }
+        });
+
+        async function carregarProdutos() {
+            const tbody = document.getElementById('tabela-produtos');
+            try {
+                const res = await fetch(API_PRODUTOS);
+                const dados = await res.json();
+                tbody.innerHTML = '';
+                dados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td><strong>${item.nome}</strong></td>
+                            <td>R$ ${item.preco.toFixed(2)}</td>
+                            <td>${item.categoria}</td>
+                            <td>
+                                <button class="btn-acao btn-editar" onclick="prepararEdicaoProduto(${item.id}, '${item.nome}', ${item.preco}, '${item.categoria}')">Editar</button>
+                                <button class="btn-acao btn-excluir" onclick="excluirProduto(${item.id})">Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="5">Erro ao carregar.</td></tr>';
+            }
+        }
+
+        function prepararEdicaoProduto(id, nome, preco, categoria) {
+            idProdutoEditando = id;
+            document.getElementById('prod-nome').value = nome;
+            document.getElementById('prod-preco').value = preco;
+            document.getElementById('prod-categoria').value = categoria;
+            document.getElementById('titulo-form-produto').innerText = 'Editando Produto ID: ' + id;
+            document.getElementById('btn-salvar-produto').innerText = 'Atualizar Produto';
+            document.getElementById('btn-cancelar-produto').style.display = 'inline-block';
+        }
+
+        function cancelarEdicaoProduto() {
+            idProdutoEditando = null;
+            document.getElementById('form-produto').reset();
+            document.getElementById('titulo-form-produto').innerText = 'Cadastrar Novo Produto';
+            document.getElementById('btn-salvar-produto').innerText = 'Salvar Produto';
+            document.getElementById('btn-cancelar-produto').style.display = 'none';
+            document.getElementById('msg-produto').innerHTML = '';
+        }
+
+        async function excluirProduto(id) {
+            if (!confirm('Tem certeza que deseja excluir este produto?')) return;
+            try {
+                const res = await fetch(`${API_PRODUTOS}/${id}`, { method: 'DELETE' });
+                if (res.ok) carregarProdutos();
+                else alert('Erro ao excluir.');
+            } catch (err) { alert('Erro de conexão.'); }
+        }
+
+        // Inicializa
+        carregarInsumos();
+    </script>
+</body>
+</html>
