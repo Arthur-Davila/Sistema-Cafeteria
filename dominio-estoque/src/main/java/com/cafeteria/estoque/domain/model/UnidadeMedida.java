@@ -1,7 +1,6 @@
 package com.cafeteria.estoque.domain.model;
 
 public enum UnidadeMedida {
-
     GRAMA("g"),
     QUILOGRAMA("kg"),
     MILILITRO("ml"),

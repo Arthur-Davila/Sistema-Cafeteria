@@ -19,6 +19,8 @@ public class Insumo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String codigo;
+
     private String nome;
 
     @Enumerated(EnumType.STRING)
@@ -33,12 +35,28 @@ public class Insumo {
     protected Insumo() {
     }
 
+    public Insumo(String codigo, String nome, UnidadeMedida unidadeMedida) {
+        this.codigo = exigirTexto(codigo, "codigo");
+        this.nome = exigirTexto(nome, "nome");
+        if (unidadeMedida == null) {
+            throw new IllegalArgumentException("unidadeMedida nao pode ser nula");
+        }
+        this.unidadeMedida = unidadeMedida;
+    }
+
     public Insumo(String nome, UnidadeMedida unidadeMedida, BigDecimal quantidadeEstoque, BigDecimal quantidadeMinima) {
-        this.nome = nome;
+        this.nome = exigirTexto(nome, "nome");
+        if (unidadeMedida == null) {
+            throw new IllegalArgumentException("unidadeMedida nao pode ser nula");
+        }
         this.unidadeMedida = unidadeMedida;
         this.quantidadeEstoque = quantidadeEstoque;
         this.dataCadastro = LocalDateTime.now();
         this.quantidadeMinima = quantidadeMinima;
+    }
+
+    public String getCodigo() {
+        return codigo;
     }
 
     public Long getId() {
@@ -78,5 +96,12 @@ public class Insumo {
 
     public void setQuantidadeMinima(BigDecimal quantidadeMinima) {
         this.quantidadeMinima = quantidadeMinima;
+    }
+
+    static String exigirTexto(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(campo + " nao pode ser vazio");
+        }
+        return valor.trim();
     }
 }
