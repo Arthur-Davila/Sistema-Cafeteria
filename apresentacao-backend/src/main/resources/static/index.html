@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#38211f">
+    <title>Cafeteria — Pedidos e estoque</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="app-switcher">
+    <a class="brand app-brand" href="/" aria-label="Cafeteria, pedidos">
+        <span class="brand-mark">c.</span>
+        <span>Cafeteria<small>CAFÉ & MOMENTOS</small></span>
+    </a>
+    <div class="app-switcher-actions" aria-label="Áreas do sistema">
+        <button class="app-switch-button active" type="button" data-app-view="orders" aria-pressed="true">Pedidos</button>
+        <button class="app-switch-button" type="button" data-app-view="stock" aria-pressed="false">Estoque</button>
+    </div>
+</header>
+
+<section class="order-preview" id="orders-app">
+    <div class="preview-heading">
+        <div>
+            <p class="eyebrow">EXPERIÊNCIA DO CLIENTE</p>
+            <h1>Um bom café, do seu jeito.</h1>
+            <p class="subheading">Prévia visual do fluxo de pedidos da cafeteria.</p>
+        </div>
+        <p class="prototype-note"><span aria-hidden="true">i</span> Os pedidos e pagamentos ainda não estão disponíveis. Acesse <strong>Estoque</strong> para usar os recursos existentes.</p>
+    </div>
+
+    <nav class="order-step-nav" aria-label="Telas do pedido">
+        <button class="order-step-button active" type="button" data-order-screen="home" aria-pressed="true" aria-current="step">
+            <span class="order-step-number">1</span><span>Início</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="customize" aria-pressed="false">
+            <span class="order-step-number">2</span><span>Personalizar</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="checkout" aria-pressed="false">
+            <span class="order-step-number">3</span><span>Finalizar</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="tracking" aria-pressed="false">
+            <span class="order-step-number">4</span><span>Acompanhar</span>
+        </button>
+    </nav>
+
+    <div class="order-stages">
+        <article class="order-stage active" data-order-stage="home">
+            <h2>Início e entrega</h2>
+            <section class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>● ▰ ▰</span></div>
+                <div class="phone-content">
+                    <header class="shop-header">
+                        <div><h3>Cafeteria</h3><span>Seu café do seu jeito.</span></div>
+                        <button class="round-icon demo-button" type="button" disabled aria-label="Sacola indisponível">♧</button>
+                    </header>
+                    <button class="delivery-card demo-button" type="button" disabled>
+                        <span class="delivery-label">⌖ &nbsp;ENTREGAR EM <strong>Trocar endereço</strong></span>
+                        <span>Rua das Flores, 120 · Boa Viagem</span>
+                    </button>
+                    <section class="loyalty-card">
+                        <div><span class="micro-label">CARTEIRA DE FIDELIDADE</span><strong>80 pontos</strong><span>Resgatar cupom &nbsp; ›</span></div>
+                        <span class="loyalty-icon" aria-hidden="true">♙</span>
+                    </section>
+                    <div class="welcome-copy"><h4>Uma pausa, um café.</h4><p>Feito na hora. Perfeito em qualquer caminho.</p></div>
+                    <div class="category-pills">
+                        <button class="selected demo-button" type="button" disabled>Cafés quentes</button>
+                        <button class="demo-button" type="button" disabled>Gelados</button>
+                        <button class="demo-button" type="button" disabled>Salgados</button>
+                    </div>
+                    <div class="menu-grid">
+                        <article class="menu-card">
+                            <div class="coffee-art cappuccino-art" aria-hidden="true"><img src="/images/cappuccino.png" alt=""></div>
+                            <strong>Cappuccino</strong><small>Cremoso e acolhedor</small>
+                            <div class="menu-card-footer"><b>R$ 12,50</b><button class="add-button demo-button" type="button" disabled aria-label="Adicionar cappuccino">+</button></div>
+                        </article>
+                        <article class="menu-card">
+                            <div class="coffee-art espresso-art" aria-hidden="true"><img src="/images/espresso.png" alt=""></div>
+                            <strong>Espresso</strong><small>Intenso na medida</small>
+                            <div class="menu-card-footer"><b>R$ 8,00</b><button class="add-button demo-button" type="button" disabled aria-label="Adicionar espresso">+</button></div>
+                        </article>
+                    </div>
+                    <div class="delivery-estimate"><span>◷ &nbsp;20–30 min</span><span>Café especial, de verdade.</span></div>
+                    <button class="order-summary-button demo-button" type="button" disabled><span>♧ &nbsp;Ver pedido</span><small>Indisponível</small></button>
+                </div>
+                <div class="phone-home-indicator"></div>
+            </section>
+        </article>
+
+        <article class="order-stage" data-order-stage="customize" hidden>
+            <h2>Personalizar cappuccino</h2>
+            <section class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>● ▰ ▰</span></div>
+                <div class="phone-content customize-content">
+                    <header class="shop-header"><div><h3>Cafeteria</h3><span>Seu café do seu jeito.</span></div></header>
+                    <div class="product-photo coffee-art cappuccino-detail-art"><img src="/images/cappuccino-detail.png" alt="Cappuccino com arte na espuma"><span class="photo-tag">CAFÉ ESPECIAL</span><button class="photo-close demo-button" type="button" disabled aria-label="Fechar">×</button></div>
+                    <div class="product-title"><div><h4>Cappuccino</h4><p>Espresso, leite cremoso e uma pitada que abraça. Preparado na hora · 200 ml</p></div><strong>R$ 12,50</strong></div>
+                    <section class="option-group">
+                        <div class="option-heading"><strong>Adicionais</strong><span>Opcional</span></div>
+                        <label class="option-row chosen"><input type="checkbox" checked disabled><span>Leite de Aveia</span><b>R$ 3,00</b></label>
+                        <label class="option-row"><input type="checkbox" disabled><span>Dose Extra</span><b>R$ 2,50</b></label>
+                        <label class="option-row"><input type="checkbox" disabled><span>Chantilly</span><b>R$ 2,00</b></label>
+                    </section>
+                    <div class="quantity-label"><strong>Quantidade</strong></div>
+                    <div class="quantity-control"><button class="demo-button" type="button" disabled aria-label="Diminuir quantidade">−</button><span>1</span><button class="demo-button" type="button" disabled aria-label="Aumentar quantidade">+</button></div>
+                    <button class="wide-order-button demo-button" type="button" disabled>Adicionar ao pedido · R$ 15,50</button>
+                    <p class="small-promise">Um carinho extra deixa tudo melhor.</p>
+                </div>
+                <div class="phone-home-indicator"></div>
+            </section>
+        </article>
+
+        <article class="order-stage" data-order-stage="checkout" hidden>
+            <h2>Finalizar pedido</h2>
+            <section class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>● ▰ ▰</span></div>
+                <div class="phone-content checkout-content">
+                    <header class="checkout-header"><button class="back-button demo-button" type="button" disabled aria-label="Voltar">‹</button><h3>Finalizar pedido</h3></header>
+                    <button class="delivery-card checkout-address demo-button" type="button" disabled><span class="delivery-label">⌖ &nbsp;ENTREGAR EM</span><span>Rua das Flores, 120 · Boa Viagem</span></button>
+                    <section class="checkout-section">
+                        <div class="checkout-section-title"><strong>Itens do pedido</strong><small>2 itens</small></div>
+                        <div class="checkout-item"><div class="mini-coffee cappuccino-art"><img src="/images/cappuccino.png" alt=""></div><div><strong>1× Cappuccino</strong><small>+ Leite de Aveia</small></div><b>R$ 15,50</b></div>
+                        <div class="checkout-item"><div class="mini-coffee espresso-art"><img src="/images/espresso.png" alt=""></div><div><strong>1× Espresso</strong><small>Sem adicionais</small></div><b>R$ 8,00</b></div>
+                    </section>
+                    <div class="coupon-row"><span>♧ &nbsp; Digite seu cupom</span><button class="demo-button" type="button" disabled>Aplicar</button></div>
+                    <div class="price-lines"><div><span>Subtotal</span><b>R$ 23,50</b></div><div><span>Taxa de entrega</span><b>R$ 5,00</b></div><div class="total-line"><strong>Total</strong><strong>R$ 28,50</strong></div></div>
+                    <section class="payment-section"><strong>Como prefere pagar?</strong><div><button class="payment-choice selected demo-button" type="button" disabled>◇ &nbsp; Pix <span>●</span></button><button class="payment-choice demo-button" type="button" disabled>▤ &nbsp; Cartão</button></div></section>
+                    <button class="wide-order-button demo-button" type="button" disabled><span>Confirmar pedido</span><b>R$ 28,50</b></button>
+                    <p class="small-promise">Pagamento seguro e café bem quentinho.</p>
+                </div>
+                <div class="phone-home-indicator"></div>
+            </section>
+        </article>
+
+        <article class="order-stage" data-order-stage="tracking" hidden>
+            <h2>Acompanhar pedido</h2>
+            <section class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>● ▰ ▰</span></div>
+                <div class="phone-content tracking-content">
+                    <header class="checkout-header"><button class="back-button demo-button" type="button" disabled aria-label="Voltar">‹</button><h3>Seu pedido</h3><span class="order-number">#0142</span></header>
+                    <section class="tracking-hero"><span class="micro-label">♨ &nbsp;ESTAMOS PREPARANDO</span><h4>Seu café está<br>quase aí.</h4><p>Chega entre 10:06 e 10:15</p><span class="tracking-cup" aria-hidden="true">☕</span></section>
+                    <h4 class="timeline-heading">Do balcão até você</h4>
+                    <ol class="order-timeline">
+                        <li class="complete"><span class="timeline-dot">✓</span><div><strong>Pago</strong><small>Pagamento aprovado às 9:41</small></div></li>
+                        <li class="current"><span class="timeline-dot">◷</span><div><strong>Em preparo</strong><small>Nosso barista está cuidando do seu pedido.</small></div></li>
+                        <li><span class="timeline-dot">·</span><div><strong>Pronto / Saiu para Entrega</strong><small>Logo, logo o caminho de você.</small></div></li>
+                        <li><span class="timeline-dot">·</span><div><strong>Entregue</strong><small>É hora da sua pausa.</small></div></li>
+                    </ol>
+                    <section class="tracking-summary"><div><strong>Seu pedido</strong><b>R$ 28,50</b></div><p>1× Cappuccino · Leite de Aveia</p><p>1× Espresso · sem adicionais</p><hr><small>⌖ &nbsp;Rua das Flores, 120 · Boa Viagem</small></section>
+                    <button class="cancel-order-button demo-button" type="button" disabled>Cancelar pedido</button>
+                    <p class="small-promise cancel-note">O acompanhamento de pedidos ainda não está disponível.</p>
+                </div>
+                <div class="phone-home-indicator"></div>
+            </section>
+        </article>
+    </div>
+</section>
+
+<div class="app-layout" id="stock-app" hidden>
+    <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Torra, início">
+            <span class="brand-mark">t.</span>
+            <span>torra<small>CAFÉ & GESTÃO</small></span>
+        </a>
+
+        <div class="workspace-switch">
+            <span class="workspace-dot"></span>
+            <span><strong>Café Central</strong><small>Unidade principal</small></span>
+            <span class="chevron">⌄</span>
+        </div>
+
+        <p class="nav-caption">OPERAÇÃO</p>
+        <nav class="main-nav" aria-label="Navegação principal">
+            <button class="nav-item active" type="button" data-view="overview">
+                <span class="nav-icon">⌂</span> Visão geral
+            </button>
+            <button class="nav-item" type="button" data-view="insumos">
+                <span class="nav-icon">▤</span> Insumos
+            </button>
+            <button class="nav-item" type="button" data-view="estoque">
+                <span class="nav-icon">▦</span> Estoque & lotes
+            </button>
+            <button class="nav-item" type="button" data-view="rastreio">
+                <span class="nav-icon">⌕</span> Rastreabilidade
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="api-indicator"><span></span> Conexão com a API</div>
+            <div class="profile">
+                <div class="avatar">CC</div>
+                <span><strong>Equipe do café</strong><small>Operação</small></span>
+                <span class="chevron">···</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-column">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="back-to-orders" type="button" data-app-view="orders">← Pedidos</button>
+                <span>Operação</span><b>/</b><strong id="page-title">Visão geral</strong>
+            </div>
+            <div class="topbar-actions">
+                <span class="today-label" id="today-label"></span>
+                <button class="icon-button" type="button" data-view="rastreio" aria-label="Consultar rastreabilidade">⌕</button>
+                <div class="avatar avatar-small">CC</div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+            <section class="page-view active" data-page="overview">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">PAINEL DE OPERAÇÃO</p>
+                        <h1>Estoque e auditoria</h1>
+                        <p class="subheading">Acompanhe seus insumos, lotes e a validade do que vai para a xícara.</p>
+                    </div>
+                    <button class="button button-primary" type="button" data-open-dialog="receive-dialog">
+                        <span>＋</span> Receber lote
+                    </button>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Insumos cadastrados</span><span class="stat-icon">▤</span></div>
+                        <strong id="stat-insumos">—</strong>
+                        <small>itens no cadastro</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Alertas de validade</span><span class="stat-icon warning-icon">◷</span></div>
+                        <strong id="stat-alertas">—</strong>
+                        <small>lotes com vencimento próximo</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Janela de alerta</span><span class="stat-icon">⌁</span></div>
+                        <strong><span id="stat-days">7</span><small class="stat-suffix"> dias</small></strong>
+                        <small>ajuste na lista de validade</small>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="surface alert-surface">
+                        <div class="section-heading">
+                            <div>
+                                <p class="eyebrow">ATENÇÃO AO ESTOQUE</p>
+                                <h2>Validade dos lotes</h2>
+                            </div>
+                            <div class="inline-controls">
+                                <label class="sr-only" for="alert-days">Dias para verificar</label>
+                                <input class="small-input" id="alert-days" type="number" min="0" value="7">
+                                <span>dias</span>
+                                <button class="button button-secondary button-compact" id="refresh-alerts" type="button">Atualizar</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr><th>Insumo / lote</th><th>Disponível</th><th>Validade</th><th>Fornecedor</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="alerts-table">
+                                <tr><td class="table-empty" colspan="5">Carregando alertas…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="surface-footnote">Os alertas mostram lotes disponíveis dentro do período escolhido.</p>
+                    </section>
+
+                    <section class="surface quick-actions">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">ATALHOS</p><h2>Ações de estoque</h2></div>
+                        </div>
+                        <button class="quick-action" type="button" data-open-dialog="receive-dialog">
+                            <span class="quick-icon">＋</span><span><strong>Receber insumo</strong><small>Registrar um novo lote</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-open-dialog="consume-dialog">
+                            <span class="quick-icon">⇢</span><span><strong>Registrar consumo</strong><small>Baixa automática pela regra FEFO</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-view="insumos">
+                            <span class="quick-icon">▤</span><span><strong>Ver insumos</strong><small>Consultar ou cadastrar itens</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-view="rastreio">
+                            <span class="quick-icon">⌕</span><span><strong>Rastrear um lote</strong><small>Histórico e relatório de recall</small></span><b>→</b>
+                        </button>
+                    </section>
+                </div>
+
+                <section class="note-banner">
+                    <span class="note-icon">i</span>
+                    <p><strong>Consumo FEFO ativo.</strong> Ao registrar uma saída, o sistema prioriza os lotes válidos que vencem primeiro.</p>
+                    <button class="text-button" type="button" data-view="estoque">Registrar consumo <span>→</span></button>
+                </section>
+            </section>
+
+            <section class="page-view" data-page="insumos" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">CADASTRO</p>
+                        <h1>Insumos</h1>
+                        <p class="subheading">Consulte e cadastre os ingredientes acompanhados pelo estoque.</p>
+                    </div>
+                    <button class="button button-primary" type="button" data-open-dialog="insumo-dialog"><span>＋</span> Novo insumo</button>
+                </div>
+                <section class="surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">CATÁLOGO DE ESTOQUE</p><h2>Itens cadastrados</h2></div>
+                        <button class="button button-secondary button-compact" id="refresh-insumos" type="button">Atualizar lista</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Insumo</th><th>Unidade</th><th>Estoque cadastrado</th><th>Estoque mínimo</th></tr></thead>
+                            <tbody id="insumos-table"><tr><td class="table-empty" colspan="4">Carregando insumos…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page-view" data-page="estoque" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">ENTRADAS E SAÍDAS</p>
+                        <h1>Estoque & lotes</h1>
+                        <p class="subheading">Registre recebimentos e consumos com baixa automática FEFO.</p>
+                    </div>
+                </div>
+                <div class="feature-grid">
+                    <section class="surface form-surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">ENTRADA</p><h2>Receber um lote</h2></div>
+                            <span class="soft-tag">Novo lote</span>
+                        </div>
+                        <p class="form-intro">Informe os dados do insumo e do lote recebido para iniciar a rastreabilidade.</p>
+                        <form id="receive-form" class="form-grid">
+                            <label>Código do lote<input name="codigoLote" required maxlength="80" placeholder="Ex.: LT-2026-001"></label>
+                            <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+                            <label class="span-2">Nome do insumo<input name="nomeInsumo" required maxlength="120" placeholder="Ex.: Café em grãos"></label>
+                            <label>Unidade de medida
+                                <select name="unidadeMedida" required>
+                                    <option value="QUILOGRAMA">Quilograma (kg)</option>
+                                    <option value="GRAMA">Grama (g)</option>
+                                    <option value="LITRO">Litro (L)</option>
+                                    <option value="MILILITRO">Mililitro (ml)</option>
+                                    <option value="UNIDADE">Unidade (un)</option>
+                                </select>
+                            </label>
+                            <label>Quantidade recebida<input name="quantidade" type="number" min="0.001" step="0.001" required placeholder="0,00"></label>
+                            <label>Data de entrada<input name="dataEntrada" type="date" required></label>
+                            <label>Data de validade<input name="dataValidade" type="date" required></label>
+                            <label>Data da torra <span class="optional">(opcional)</span><input name="dataTorra" type="date"></label>
+                            <label>Fornecedor<input name="fornecedorId" required maxlength="100" placeholder="Nome ou código"></label>
+                            <label class="span-2">Recebido por<input name="recebidoPor" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Salvar recebimento</button></div>
+                        </form>
+                    </section>
+
+                    <section class="surface form-surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">SAÍDA</p><h2>Registrar consumo</h2></div>
+                            <span class="soft-tag green-tag">FEFO</span>
+                        </div>
+                        <p class="form-intro">A quantidade será retirada dos lotes válidos com vencimento mais próximo.</p>
+                        <form id="consume-form" class="form-grid single-column">
+                            <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+                            <label>Quantidade a consumir<input name="quantidade" type="number" min="0.001" step="0.001" required placeholder="0,00"></label>
+                            <label>Identificação do pedido<input name="pedidoId" required maxlength="100" placeholder="Ex.: PED-1042"></label>
+                            <label>Cliente<input name="clienteId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <label>Responsável<input name="responsavelId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <div class="form-actions"><button class="button button-primary" type="submit">Registrar consumo FEFO</button></div>
+                        </form>
+                        <div class="result-box" id="consume-result" hidden></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page-view" data-page="rastreio" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">AUDITORIA</p>
+                        <h1>Rastreabilidade</h1>
+                        <p class="subheading">Consulte o histórico completo ou gere um relatório de recall por lote.</p>
+                    </div>
+                </div>
+                <section class="surface trace-search">
+                    <form id="trace-form">
+                        <label for="trace-code"><span class="eyebrow">CONSULTAR LOTE</span><strong>Código do lote</strong></label>
+                        <input id="trace-code" name="codigoLote" required maxlength="80" placeholder="Digite o código do lote">
+                        <button class="button button-primary" type="submit" data-trace-action="history">Ver histórico</button>
+                        <button class="button button-secondary" type="button" id="recall-button">Relatório de recall</button>
+                    </form>
+                </section>
+
+                <div class="trace-grid">
+                    <section class="surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">MOVIMENTAÇÕES</p><h2>Histórico do lote</h2></div>
+                            <span class="soft-tag" id="history-code">Aguardando consulta</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Data e hora</th><th>Movimentação</th><th>Quantidade</th><th>Responsável</th><th>Detalhe</th></tr></thead>
+                                <tbody id="history-table"><tr><td class="table-empty" colspan="5">Informe um lote para consultar o histórico.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="surface recall-surface">
+                        <div class="section-heading"><div><p class="eyebrow">SEGURANÇA</p><h2>Relatório de recall</h2></div></div>
+                        <div id="recall-result" class="empty-state">Consulte um lote para listar os consumos associados, o insumo e o fornecedor.</div>
+                    </section>
+                </div>
+
+                <section class="surface form-surface movement-surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">ATUALIZAR LOTE</p><h2>Registrar movimentação</h2></div>
+                        <span class="soft-tag">Use o código acima</span>
+                    </div>
+                    <p class="form-intro">Registre torra, abertura, perda ou descarte no histórico do lote consultado.</p>
+                    <form id="movement-form" class="form-grid movement-grid">
+                        <label>Tipo de movimentação
+                            <select name="tipo" id="movement-type">
+                                <option value="torragem">Registrar torra</option>
+                                <option value="abertura">Registrar abertura</option>
+                                <option value="perdas">Registrar perda</option>
+                                <option value="descartes">Registrar descarte</option>
+                            </select>
+                        </label>
+                        <label id="movement-date-field">Data da torra<input name="dataTorra" type="date"></label>
+                        <label id="movement-quantity-field" hidden>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001"></label>
+                        <label>Responsável<input name="responsavelId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                        <label class="span-2" id="movement-observation-field" hidden>Observação<input name="observacao" maxlength="240" placeholder="Motivo da movimentação"></label>
+                        <div class="form-actions span-2"><button class="button button-primary" type="submit">Salvar movimentação</button></div>
+                    </form>
+                </section>
+            </section>
+
+            <footer class="page-footer"><span>Torra · Gestão de estoque</span><span>Dados operacionais da unidade principal</span></footer>
+        </main>
+    </div>
+</div>
+
+<dialog class="modal" id="insumo-dialog">
+    <form id="insumo-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">CADASTRO</p><h2>Novo insumo</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">Cadastre o nome, a unidade e os níveis de estoque do insumo.</p>
+        <label>Nome do insumo<input name="nome" required maxlength="120" placeholder="Ex.: Café em grãos"></label>
+        <label>Unidade de medida
+            <select name="unidadeMedida" required>
+                <option value="QUILOGRAMA">Quilograma (kg)</option><option value="GRAMA">Grama (g)</option>
+                <option value="LITRO">Litro (L)</option><option value="MILILITRO">Mililitro (ml)</option><option value="UNIDADE">Unidade (un)</option>
+            </select>
+        </label>
+        <div class="form-grid">
+            <label>Estoque atual<input name="quantidadeEstoque" type="number" min="0" step="0.001" value="0" required></label>
+            <label>Estoque mínimo<input name="quantidadeMinima" type="number" min="0" step="0.001" value="0" required></label>
+        </div>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar insumo</button></div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="receive-dialog">
+    <form id="quick-receive-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">ENTRADA</p><h2>Receber lote</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">Cadastre um lote e sua data de validade para acompanhar o estoque.</p>
+        <label>Código do lote<input name="codigoLote" required maxlength="80" placeholder="Ex.: LT-2026-001"></label>
+        <div class="form-grid">
+            <label>Código do insumo<input name="codigoInsumo" required maxlength="80"></label>
+            <label>Nome do insumo<input name="nomeInsumo" required maxlength="120"></label>
+        </div>
+        <div class="form-grid">
+            <label>Unidade<select name="unidadeMedida"><option value="QUILOGRAMA">kg</option><option value="GRAMA">g</option><option value="LITRO">L</option><option value="MILILITRO">ml</option><option value="UNIDADE">un</option></select></label>
+            <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+        </div>
+        <div class="form-grid">
+            <label>Data de entrada<input name="dataEntrada" type="date" required></label>
+            <label>Data de validade<input name="dataValidade" type="date" required></label>
+        </div>
+        <div class="form-grid">
+            <label>Fornecedor<input name="fornecedorId" required maxlength="100"></label>
+            <label>Recebido por<input name="recebidoPor" required maxlength="100"></label>
+        </div>
+        <label>Data da torra <span class="optional">(opcional)</span><input name="dataTorra" type="date"></label>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar recebimento</button></div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="consume-dialog">
+    <form id="quick-consume-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">SAÍDA FEFO</p><h2>Registrar consumo</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">A retirada será distribuída automaticamente entre os lotes válidos que vencem primeiro.</p>
+        <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+        <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+        <label>Identificação do pedido<input name="pedidoId" required maxlength="100"></label>
+        <label>Cliente<input name="clienteId" required maxlength="100"></label>
+        <label>Responsável<input name="responsavelId" required maxlength="100"></label>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Confirmar consumo FEFO</button></div>
+    </form>
+</dialog>
+</body>
+</html>
