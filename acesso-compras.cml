@@ -1,0 +1,210 @@
+/*
+ * Modelo DDD dos contextos do integrante 6 (Context Mapper).
+ * F14 Gestao de Funcionarios (Acesso) · F16 Gestao de Fornecedores e F10 Gestao de Compras (Compras).
+ *
+ * O contexto Estoque aparece aqui so como referencia para o mapa de contextos;
+ * o modelo completo dele e do integrante 2. Ao juntar tudo no cafeteria.cml,
+ * mantenha uma unica definicao de "Estoque".
+ */
+
+ContextMap MapaSuprimentosEAcesso {
+    type = SYSTEM_LANDSCAPE
+    state = TO_BE
+    contains Acesso, Compras, Estoque
+
+    /* Todo o sistema usa a matricula de quem esta logado para registrar quem fez cada operacao. */
+    Acesso [U,OHS,PL] -> [D,CF] Compras {
+        implementationTechnology = "Cabecalho X-Matricula nas chamadas REST"
+    }
+
+    /*
+     * Compras e Estoque evoluem juntos: o Estoque pede reposicao (rascunho automatico, F03 RN3)
+     * e Compras, ao receber a mercadoria, da entrada nos lotes (F10 RN1) pelo evento OrdemCompraRecebida.
+     */
+    Compras [P] <-> [P] Estoque {
+        implementationTechnology = "Evento de dominio (Observer) + chamada ao EstoqueService"
+    }
+}
+
+Domain Cafeteria {
+    domainVisionStatement = "Gestao de uma cafeteria: vender, produzir, cuidar da qualidade do cafe e fidelizar clientes."
+
+    Subdomain GestaoDeAcesso {
+        type = GENERIC_SUBDOMAIN
+        domainVisionStatement = "Quem pode entrar no sistema e com qual perfil (Funcionario ou Gerente)."
+    }
+
+    Subdomain Suprimentos {
+        type = SUPPORTING_SUBDOMAIN
+        domainVisionStatement = "Cadastro de fornecedores e compra de insumos, com entrada no estoque por lote e validade."
+    }
+
+    Subdomain ControleDeEstoque {
+        type = CORE_DOMAIN
+        domainVisionStatement = "Lotes de insumos, consumo FEFO e rastreabilidade (integrante 2)."
+    }
+}
+
+BoundedContext Acesso implements GestaoDeAcesso {
+    type = FEATURE
+    domainVisionStatement = "Cadastro de funcionarios e login. Barista e Atendente sao cargos, nao perfis."
+    responsibilities = "Cadastrar funcionario", "Autenticar por matricula e senha", "Trocar senha", "Inativar funcionario"
+    implementationTechnology = "Java 17, Spring Boot, JPA"
+
+    Aggregate Funcionarios {
+        Entity Funcionario {
+            aggregateRoot
+            - Matricula matricula
+            String nome
+            - PerfilAcesso perfil
+            String senhaCodificada
+            boolean ativo
+
+            def boolean autenticar(String senhaPura);
+            def void alterarSenha(String senhaAtual, String novaSenha);
+            def void alterarPerfil(@PerfilAcesso novoPerfil);
+            def void inativar();
+            def void reativar();
+
+            Repository FuncionarioRepository {
+                boolean existePorMatricula(@Matricula matricula);
+                @Funcionario buscarPorMatricula(@Matricula matricula);
+                List<@Funcionario> listar();
+                boolean existeGerenteAtivo();
+                void salvar(@Funcionario funcionario);
+            }
+        }
+
+        /* RN1: identificador unico do funcionario (3 a 20 letras ou numeros). */
+        ValueObject Matricula {
+            String valor
+        }
+
+        /* RN2: perfil obrigatorio. */
+        enum PerfilAcesso {
+            FUNCIONARIO, GERENTE
+        }
+    }
+}
+
+BoundedContext Compras implements Suprimentos {
+    type = FEATURE
+    domainVisionStatement = "De quem a cafeteria compra e o que foi pedido e recebido."
+    responsibilities = "Manter fornecedores", "Emitir ordens de compra", "Receber mercadoria e dar entrada no estoque"
+    implementationTechnology = "Java 17, Spring Boot, JPA"
+
+    Aggregate Fornecedores {
+        Entity Fornecedor {
+            aggregateRoot
+            String id
+            - Cnpj cnpj
+            String razaoSocial
+            int prazoEntregaDias
+            - List<Contato> contatos
+            boolean ativo
+
+            def void atualizarContatos(List<@Contato> contatos);
+            def void atualizarDados(String razaoSocial, int prazoEntregaDias);
+            def void inativar();
+            def void reativar();
+
+            Repository FornecedorRepository {
+                boolean existePorCnpj(@Cnpj cnpj);
+                @Fornecedor buscarPorId(String id);
+                List<@Fornecedor> pesquisar(String termo);
+                void salvar(@Fornecedor fornecedor);
+                void excluir(String id);
+            }
+        }
+
+        /* F16 RN1: CNPJ valido (digitos verificadores) e unico. */
+        ValueObject Cnpj {
+            String numero
+            def String formatado();
+        }
+
+        ValueObject Contato {
+            String nome
+            String email
+            String telefone
+        }
+    }
+
+    Aggregate OrdensDeCompra {
+        Entity OrdemCompra {
+            aggregateRoot
+            String id
+            String fornecedorId
+            - OrigemOrdemCompra origem
+            - StatusOrdemCompra status
+            - List<ItemOrdemCompra> itens
+            String criadaPor
+            Date criadaEm
+            Date emitidaEm
+            Date recebidaEm
+            String recebidaPor
+
+            def void adicionarItem(@ItemOrdemCompra item);
+            def void removerItem(String codigoInsumo);
+            def void emitir();
+            def @OrdemCompraRecebida receber(List<@RecebimentoItem> recebimentos, String recebidoPor);
+            def void cancelar();
+
+            Repository OrdemCompraRepository {
+                @OrdemCompra buscarPorId(String id);
+                List<@OrdemCompra> listar(@StatusOrdemCompra status);
+                boolean existePorFornecedor(String fornecedorId);
+                boolean existeRascunhoAutomaticoComInsumo(String codigoInsumo);
+                void salvar(@OrdemCompra ordem);
+            }
+        }
+
+        Entity ItemOrdemCompra {
+            String codigoInsumo
+            String nomeInsumo
+            String unidadeMedida
+            BigDecimal quantidade
+            BigDecimal precoUnitario
+            String codigoLote
+            Date dataValidade
+        }
+
+        ValueObject RecebimentoItem {
+            String codigoInsumo
+            String codigoLote
+            Date dataValidade
+        }
+
+        /* F10 RN1: avisa quem observa (Estoque) que a mercadoria chegou. */
+        DomainEvent OrdemCompraRecebida {
+            String ordemId
+            String fornecedorId
+            String recebidaPor
+            Date dataRecebimento
+            - List<ItemRecebido> itens
+        }
+
+        ValueObject ItemRecebido {
+            String codigoInsumo
+            String nomeInsumo
+            String unidadeMedida
+            BigDecimal quantidade
+            String codigoLote
+            Date dataValidade
+        }
+
+        enum StatusOrdemCompra {
+            RASCUNHO, EMITIDA, RECEBIDA, CANCELADA
+        }
+
+        enum OrigemOrdemCompra {
+            MANUAL, AUTOMATICA
+        }
+    }
+}
+
+/* Referencia minima: o modelo completo do Estoque e do integrante 2. */
+BoundedContext Estoque implements ControleDeEstoque {
+    type = FEATURE
+    domainVisionStatement = "Lotes de insumos com validade, consumo FEFO e recall."
+}

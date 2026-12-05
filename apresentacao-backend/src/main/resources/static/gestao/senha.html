@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trocar senha · Cafeteria</title>
+    <link rel="stylesheet" href="gestao.css">
+</head>
+<body>
+<div class="layout">
+    <main>
+        <div class="cabecalho"><div><h1>Trocar senha</h1><p class="subtitulo">F14.5 · mínimo de 8 caracteres</p></div></div>
+        <form class="cartao" id="form-senha" style="max-width:420px">
+            <div class="grade" style="grid-template-columns:1fr">
+                <label>Senha atual <input name="senhaAtual" type="password" required></label>
+                <label>Nova senha <input name="novaSenha" type="password" minlength="8" required></label>
+                <label>Repita a nova senha <input name="confirmacao" type="password" minlength="8" required></label>
+            </div>
+            <div class="acoes"><button class="botao" type="submit">Salvar nova senha</button></div>
+        </form>
+    </main>
+</div>
+<script src="gestao.js"></script>
+<script>
+    Gestao.iniciar("senha.html", false);
+    document.getElementById("form-senha").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const d = Object.fromEntries(new FormData(evento.target));
+        if (d.novaSenha !== d.confirmacao) { Gestao.avisar("As senhas novas não conferem", "erro"); return; }
+        try {
+            await Gestao.tentar(() => Gestao.api("PUT", "/api/acesso/senha",
+                { senhaAtual: d.senhaAtual, novaSenha: d.novaSenha }), "Senha alterada");
+            evento.target.reset();
+        } catch (erro) { /* aviso ja mostrado */ }
+    });
+</script>
+</body>
+</html>

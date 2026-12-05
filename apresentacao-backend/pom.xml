@@ -30,6 +30,14 @@
         </dependency>
         <dependency>
             <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-acesso</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-compras</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
             <artifactId>aplicacao</artifactId>
         </dependency>
         <dependency>

@@ -11,11 +11,15 @@ import java.time.Clock;
 @SpringBootApplication(scanBasePackages = "com.cafeteria")
 @EntityScan(basePackages = {
         "com.cafeteria.infraestrutura.estoque.persistence",
-        "com.cafeteria.estoque.domain.model"
+        "com.cafeteria.estoque.domain.model",
+        "com.cafeteria.infraestrutura.acesso.persistence",
+        "com.cafeteria.infraestrutura.compras.persistence"
 })
 @EnableJpaRepositories(basePackages = {
         "com.cafeteria.infraestrutura.estoque.persistence",
-        "com.cafeteria.infraestrutura.persistence"
+        "com.cafeteria.infraestrutura.persistence",
+        "com.cafeteria.infraestrutura.acesso.persistence",
+        "com.cafeteria.infraestrutura.compras.persistence"
 })
 public class CafeteriaApplication {
     @Bean
