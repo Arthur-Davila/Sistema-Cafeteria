@@ -5,17 +5,25 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
 
 @SpringBootApplication(scanBasePackages = "com.cafeteria")
+@EnableScheduling
 @EntityScan(basePackages = {
+        "com.cafeteria.assinatura.domain.model",
         "com.cafeteria.infraestrutura.estoque.persistence",
-        "com.cafeteria.estoque.domain.model"
+        "com.cafeteria.estoque.domain.model",
+        "com.cafeteria.infraestrutura.acesso.persistence",
+        "com.cafeteria.infraestrutura.compras.persistence"
 })
 @EnableJpaRepositories(basePackages = {
+        "com.cafeteria.infraestrutura.assinatura.persistence",
         "com.cafeteria.infraestrutura.estoque.persistence",
-        "com.cafeteria.infraestrutura.persistence"
+        "com.cafeteria.infraestrutura.persistence",
+        "com.cafeteria.infraestrutura.acesso.persistence",
+        "com.cafeteria.infraestrutura.compras.persistence"
 })
 public class CafeteriaApplication {
     @Bean
