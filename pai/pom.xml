@@ -96,6 +96,11 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-promocoes</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
                 <artifactId>aplicacao</artifactId>
                 <version>${project.version}</version>
             </dependency>

@@ -13,6 +13,7 @@ import java.time.Clock;
 @EnableScheduling
 @EntityScan(basePackages = {
         "com.cafeteria.assinatura.domain.model",
+        "com.cafeteria.promocoes.domain.model",
         "com.cafeteria.infraestrutura.estoque.persistence",
         "com.cafeteria.estoque.domain.model",
         "com.cafeteria.infraestrutura.acesso.persistence",
@@ -20,6 +21,7 @@ import java.time.Clock;
 })
 @EnableJpaRepositories(basePackages = {
         "com.cafeteria.infraestrutura.assinatura.persistence",
+        "com.cafeteria.infraestrutura.promocoes.persistence",
         "com.cafeteria.infraestrutura.estoque.persistence",
         "com.cafeteria.infraestrutura.persistence",
         "com.cafeteria.infraestrutura.acesso.persistence",

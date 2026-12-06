@@ -17,6 +17,7 @@
         <module>dominio-estoque</module>
         <module>dominio-cardapio</module>
         <module>dominio-assinatura</module>
+        <module>dominio-promocoes</module>
         <module>aplicacao</module>
         <module>infraestrutura</module>
         <module>apresentacao-backend</module>
