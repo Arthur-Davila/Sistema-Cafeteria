@@ -21,6 +21,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <vaadin.version>24.9.0</vaadin.version>
         <cucumber.version>7.21.1</cucumber.version>
     </properties>
 
@@ -91,6 +92,21 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-compartilhado</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-pedido</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-pagamento</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
                 <artifactId>aplicacao</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -98,6 +114,24 @@
                 <groupId>com.cafeteria</groupId>
                 <artifactId>infraestrutura</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- Front-end: Vaadin 24 (baseline Java 17 / Spring Boot 3) -->
+            <dependency>
+                <groupId>com.vaadin</groupId>
+                <artifactId>vaadin-bom</artifactId>
+                <version>${vaadin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- BDD: Cucumber (versão compatível com Spring Boot 3.5 / JUnit 5) -->
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-bom</artifactId>
+                <version>${cucumber.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Dependências externas (como o professor) -->

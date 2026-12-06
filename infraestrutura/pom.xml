@@ -20,6 +20,14 @@
 
     <dependencies>
         <!-- Precisa dos domínios para implementar suas interfaces -->
+
+        <!-- Dependência da camada de aplicação -->
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>aplicacao</artifactId>
+        </dependency>
+
+        <!-- Domínios utilizados pela infraestrutura -->
         <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-estoque</artifactId>
@@ -30,7 +38,15 @@
         </dependency>
         <dependency>
             <groupId>com.cafeteria</groupId>
-            <artifactId>aplicacao</artifactId>
+            <artifactId>dominio-compartilhado</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-pedido</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-pagamento</artifactId>
         </dependency>
         <!-- Spring Data JPA (para repositórios) -->
         <dependency>
@@ -43,6 +59,18 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Testes de persistência (H2 em memória, sem Docker) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>
