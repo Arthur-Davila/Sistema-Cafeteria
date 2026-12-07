@@ -1,0 +1,80 @@
+/* Context Mapper: contextos de Pedido (F04) e Pagamento (F06).
+ * Fica em arquivo próprio para não sobrescrever o cafeteria.cml do grupo (que está vazio). Pode ser
+ * incorporado a ele quando o grupo consolidar o modelo. */
+ContextMap CafeteriaPedidoPagamento {
+    contains PedidoContext
+    contains PagamentoContext
+
+    PedidoContext [U]->[D] PagamentoContext   // o pagamento confirma o pedido (CheckoutServico)
+}
+
+BoundedContext PedidoContext {
+    Aggregate Pedido {
+        Entity Pedido {
+            aggregateRoot
+            - Canal canal                      // APP, TOTEM, BALCAO
+            - StatusPedido status              // AGUARDANDO_PAGAMENTO, RECEBIDO, EM_PREPARO, PRONTO, ENTREGUE, CANCELADO
+            - boolean emFilaDeEspera
+            - int minutosEstimados
+            - boolean cancelamentoPendenteDeAprovacao
+            - List<ItemPedido> itens
+            - List<RegistroDeStatus> historico
+        }
+        ValueObject ItemPedido {
+            ProdutoId produtoId
+            String nomeProduto
+            Dinheiro precoUnitario
+            int quantidade
+            int minutosDePreparo
+            TipoEstacao estacao
+        }
+        ValueObject RegistroDeStatus { StatusPedido status  Date em  String observacao }
+    }
+    Aggregate EstacaoDeProducao {
+        Entity EstacaoDeProducao {
+            aggregateRoot
+            - String nome
+            - TipoEstacao tipo                 // BAR, COZINHA
+            - boolean ativa
+            - List<EntradaNaFila> fila         // lotada quando a espera passa de 15 min (F04 RN1)
+        }
+        ValueObject EntradaNaFila { PedidoId pedidoId  int minutos  Date entrouEm }
+    }
+    Aggregate ReservaDeEstoque {
+        Entity ReservaDeEstoque {
+            aggregateRoot
+            - PedidoId pedidoId
+            - StatusDaReserva status           // validade de 10 min (F04 RN2)
+        }
+    }
+}
+
+BoundedContext PagamentoContext {
+    Aggregate Pagamento {
+        Entity Pagamento {
+            aggregateRoot
+            - PedidoId pedidoId
+            - Dinheiro valorTotal
+            - StatusDoPagamento status
+            - List<Transacao> transacoes       // split: a soma deve fechar o total (F06 RN1)
+        }
+        Entity Transacao {
+            - FormaDePagamento forma           // DINHEIRO, CARTAO_CREDITO, PONTOS_FIDELIDADE
+            - Dinheiro valor
+            - StatusDaTransacao status
+            - String chaveDeIdempotencia       // mesma chave, mesma resposta (F06 RN2)
+        }
+    }
+    Aggregate Caixa {
+        Entity Caixa {
+            aggregateRoot
+            - FuncionarioId operadorId
+            - Dinheiro valorInicial
+            - StatusDoCaixa status
+            - Dinheiro valorInformado
+            - QuebraDeCaixa quebra             // exige justificativa do gerente (F06 RN3)
+        }
+        ValueObject MovimentoDeCaixa { PedidoId pedidoId  Dinheiro valor  Date em }
+        ValueObject QuebraDeCaixa { BigDecimal diferenca  String justificativa  FuncionarioId justificadaPor }
+    }
+}

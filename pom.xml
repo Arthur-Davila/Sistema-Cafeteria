@@ -16,6 +16,9 @@
         <module>pai</module>
         <module>dominio-estoque</module>
         <module>dominio-cardapio</module>
+        <module>dominio-compartilhado</module>
+        <module>dominio-pedido</module>
+        <module>dominio-pagamento</module>
         <module>aplicacao</module>
         <module>infraestrutura</module>
         <module>apresentacao-backend</module>
