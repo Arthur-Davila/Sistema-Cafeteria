@@ -11,7 +11,8 @@ import java.time.Clock;
 @SpringBootApplication(scanBasePackages = "com.cafeteria")
 @EntityScan(basePackages = {
         "com.cafeteria.infraestrutura.estoque.persistence",
-        "com.cafeteria.estoque.domain.model"
+        "com.cafeteria.estoque.domain.model",
+        "com.cafeteria.infraestrutura.persistence"
 })
 @EnableJpaRepositories(basePackages = {
         "com.cafeteria.infraestrutura.estoque.persistence",

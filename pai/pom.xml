@@ -91,6 +91,21 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-compartilhado</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-pedido</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-pagamento</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
                 <artifactId>aplicacao</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -98,6 +113,15 @@
                 <groupId>com.cafeteria</groupId>
                 <artifactId>infraestrutura</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- BDD: Cucumber (versão compatível com Spring Boot 3.5 / JUnit 5) -->
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-bom</artifactId>
+                <version>${cucumber.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
 
             <!-- Dependências externas (como o professor) -->
