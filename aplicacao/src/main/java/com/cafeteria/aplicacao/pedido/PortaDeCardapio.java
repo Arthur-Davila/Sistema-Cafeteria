@@ -2,6 +2,7 @@ package com.cafeteria.aplicacao.pedido;
 
 import com.cafeteria.compartilhado.domain.ProdutoId;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -9,6 +10,8 @@ import java.util.Optional;
  * (cafeteria-web, pacote infraestrutura.simulados).
  */
 public interface PortaDeCardapio {
+
+    List<ProdutoDoCardapio> listar();
 
     Optional<ProdutoDoCardapio> buscar(ProdutoId id);
 }

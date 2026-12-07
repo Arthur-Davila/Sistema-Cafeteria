@@ -25,6 +25,11 @@ public class CardapioSimulado implements PortaDeCardapio {
     public static final List<ProdutoDoCardapio> PRODUTOS = List.of(CAPPUCCINO, ESPRESSO, PAO_DE_QUEIJO, CROISSANT);
 
     @Override
+    public List<ProdutoDoCardapio> listar() {
+        return PRODUTOS;
+    }
+
+    @Override
     public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
         return PRODUTOS.stream().filter(p -> p.id().equals(id)).findFirst();
     }

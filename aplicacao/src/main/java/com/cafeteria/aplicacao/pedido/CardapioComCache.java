@@ -5,6 +5,7 @@ import com.cafeteria.compartilhado.domain.ProdutoId;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,6 +29,11 @@ public class CardapioComCache implements PortaDeCardapio {
         this.real = real;
         this.validade = validade;
         this.relogio = relogio;
+    }
+
+    @Override
+    public List<ProdutoDoCardapio> listar() {
+        return real.listar();
     }
 
     @Override

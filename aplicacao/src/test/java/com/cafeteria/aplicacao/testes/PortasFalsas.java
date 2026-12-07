@@ -33,6 +33,11 @@ public final class PortasFalsas {
         }
 
         @Override
+        public List<ProdutoDoCardapio> listar() {
+            return List.copyOf(produtos.values());
+        }
+
+        @Override
         public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
             return Optional.ofNullable(produtos.get(id));
         }

@@ -15,7 +15,7 @@ Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repos
 | DDD e arquitetura limpa | módulos `dominio-*` (Java puro), `aplicacao`, `infraestrutura`, `apresentacao-backend` |
 | 4 ou mais padrões | **Strategy**, **Observer**, **Template Method**, **Decorator** e **Proxy** (ver abaixo) |
 | Persistência objeto-relacional | `infraestrutura/.../persistence/pedido` e `.../pagamento` (JPA) |
-| Apresentação web | API REST documentada com Swagger; telas não incluídas nesta integração |
+| Apresentação web | API REST com Swagger e interface estática integrada em `apresentacao-backend/src/main/resources/static/` |
 | IA | registrar a conversa em `docs/ia/` (modelo em `_modelo.md`) |
 
 ## Padrões de projeto da parte 1
@@ -37,7 +37,7 @@ Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repos
 | `dominio-pagamento` (novo) | `Pagamento`, `Transacao`, `Caixa`, `QuebraDeCaixa` + repositórios (interfaces) |
 | `aplicacao` | serviços e portas de pedido, pagamento, caixa, checkout, cancelamento e consulta financeira; os cinco padrões; testes JUnit e BDD |
 | `infraestrutura` | `persistence/pedido` e `persistence/pagamento`: entidades JPA separadas do domínio e adaptadores |
-| `apresentacao-backend` | controllers REST (+ Swagger), tratador de erros, `ConfiguracaoDeServicos`, adaptadores simulados |
+| `apresentacao-backend` | controllers REST (+ Swagger), interface de pedidos/pagamentos, tratador de erros, `ConfiguracaoDeServicos`, adaptadores simulados |
 | poms | novos módulos e `cucumber-bom` no `pai`; a `aplicacao` **deixou de depender** da `infraestrutura` |
 
 Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
@@ -47,7 +47,7 @@ Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
 1. `docker compose up -d` (PostgreSQL).
 2. `mvn clean verify` com JDK 17.
 3. Execute `mvn -pl apresentacao-backend -am package` e depois `java -jar apresentacao-backend/target/apresentacao-backend-1.0.0-SNAPSHOT.jar`.
-4. A API e o Swagger ficam disponíveis em `http://localhost:8080` e `/swagger-ui.html`. As telas Vaadin da branch original foram deixadas de fora.
+4. A interface e a API ficam disponíveis em `http://localhost:8080`; o Swagger fica em `/swagger-ui.html`. As telas Vaadin da branch original foram deixadas de fora.
 
 ## Decisões que o grupo precisa confirmar
 
@@ -58,11 +58,11 @@ Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
 3. Não há login: a API recebe os identificadores de cliente, funcionário e gerente nas requisições. "Só o gerente aprova ou
    justifica" ainda não é garantido.
 4. Justificativa de quebra: mínimo de 10 caracteres (suposição nossa).
-5. Os protótipos em `docs/prototipos/` são apenas referências visuais; nenhuma interface foi integrada para F04/F06.
+5. Os protótipos em `docs/prototipos/` são referências visuais. A interface executável de F04/F06 usa os endpoints REST.
 
 ## O que foi verificado e o que não foi
 
 - Verificado na entrega original: compilação em Java 17 de domínio, aplicação, controllers e configuração (contra stubs de
   Spring) e **87 testes unitários** de domínio e aplicação passando.
-- A validação da integração atual depende de executar `mvn verify`, subir o Spring, o Hibernate/H2 (testes de persistência),
-  os cenários Cucumber e as chamadas HTTP.
+- A validação da integração atual inclui `mvn test` em todos os módulos. A subida final do Spring e as chamadas HTTP do
+  fluxo completo ainda devem ser verificadas no ambiente da aplicação.
