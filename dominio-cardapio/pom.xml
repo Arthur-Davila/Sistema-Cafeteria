@@ -17,4 +17,11 @@
 
     <name>Dominio Cardapio</name>
     <description>Entidades e regras de negócio do cardápio</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+    </dependencies>
 </project>
