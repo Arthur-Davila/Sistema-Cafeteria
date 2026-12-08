@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/insumos")
@@ -33,18 +34,34 @@ public class InsumoController {
                 request.quantidadeEstoque(),
                 request.quantidadeMinima()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(insumoService.cadastrar(insumo));
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(insumoService.cadastrar(insumo));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Insumo> atualizar(@PathVariable Long id, @RequestBody InsumoRequest request) {
+    public ResponseEntity<Insumo> atualizar(
+            @PathVariable Long id,
+            @RequestBody InsumoRequest request) {
+
         Insumo insumo = new Insumo(
                 request.nome(),
                 request.unidadeMedida(),
                 request.quantidadeEstoque(),
                 request.quantidadeMinima()
         );
+
         return ResponseEntity.ok(insumoService.atualizar(id, insumo));
+    }
+
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<Insumo> inativar(@PathVariable Long id) {
+        return ResponseEntity.ok(insumoService.inativar(id));
+    }
+
+    @PatchMapping("/{id}/ativar")
+    public ResponseEntity<Insumo> ativar(@PathVariable Long id) {
+        return ResponseEntity.ok(insumoService.ativar(id));
     }
 
     @DeleteMapping("/{id}")
@@ -53,5 +70,22 @@ public class InsumoController {
         return ResponseEntity.noContent().build();
     }
 
-    public record InsumoRequest(String nome, UnidadeMedida unidadeMedida, BigDecimal quantidadeEstoque, BigDecimal quantidadeMinima) {}
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            IllegalStateException.class
+    })
+    public ResponseEntity<Map<String, String>> tratarRegraNegocio(
+            RuntimeException ex) {
+
+        return ResponseEntity.badRequest()
+                .body(Map.of("erro", ex.getMessage()));
+    }
+
+    public record InsumoRequest(
+            String nome,
+            UnidadeMedida unidadeMedida,
+            BigDecimal quantidadeEstoque,
+            BigDecimal quantidadeMinima
+    ) {
+    }
 }

@@ -2,7 +2,7 @@ package com.cafeteria.aplicacao.estoque.service;
 
 import com.cafeteria.aplicacao.estoque.model.AlertaValidade;
 import com.cafeteria.aplicacao.estoque.model.RelatorioRecall;
-import com.cafeteria.aplicacao.estoque.port.LoteEstoqueRepository;
+import com.cafeteria.estoque.domain.repository.LoteEstoqueRepository;
 import com.cafeteria.estoque.domain.model.ConsumoLote;
 import com.cafeteria.estoque.domain.model.EstoqueInsuficienteException;
 import com.cafeteria.estoque.domain.model.Insumo;

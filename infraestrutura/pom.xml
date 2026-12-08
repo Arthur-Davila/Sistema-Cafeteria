@@ -16,18 +16,9 @@
     <packaging>jar</packaging>
 
     <name>Infraestrutura</name>
-    <description>Repositórios JPA, banco de dados e implementações de infraestrutura</description>
+    <description>Repositórios JPA, banco de dados e implementações de infraestrutura.</description>
 
     <dependencies>
-        <!-- Precisa dos domínios para implementar suas interfaces -->
-
-        <!-- Dependência da camada de aplicação -->
-        <dependency>
-            <groupId>com.cafeteria</groupId>
-            <artifactId>aplicacao</artifactId>
-        </dependency>
-
-        <!-- Domínios utilizados pela infraestrutura -->
         <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-estoque</artifactId>
@@ -48,20 +39,16 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-pagamento</artifactId>
         </dependency>
-        <!-- Spring Data JPA (para repositórios) -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-
-        <!-- Driver do PostgreSQL (banco relacional) -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- Testes de persistência (H2 em memória, sem Docker) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

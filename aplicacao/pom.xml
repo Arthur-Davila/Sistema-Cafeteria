@@ -16,7 +16,7 @@
     <packaging>jar</packaging>
 
     <name>Aplicacao</name>
-    <description>Casos de uso, portas para outros contextos/sistemas externos e testes BDD (Cucumber) de F04 e F06.</description>
+    <description>Casos de uso, portas para outros contextos e serviços externos.</description>
 
     <dependencies>
         <dependency>
@@ -39,15 +39,16 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-pagamento</artifactId>
         </dependency>
+
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
         </dependency>
-        <!-- só para @Transactional; as regras de negócio continuam sem Spring -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

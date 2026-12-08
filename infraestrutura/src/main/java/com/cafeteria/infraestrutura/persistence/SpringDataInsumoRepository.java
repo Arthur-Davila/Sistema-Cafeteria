@@ -4,5 +4,5 @@ import com.cafeteria.estoque.domain.model.Insumo;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SpringDataInsumoRepository extends JpaRepository<Insumo, Long> {
-    boolean existsByNome(String nome);
+    boolean existsByNomeIgnoreCase(String nome);
 }

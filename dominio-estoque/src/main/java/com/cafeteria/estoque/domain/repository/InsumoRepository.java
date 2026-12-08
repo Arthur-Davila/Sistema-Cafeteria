@@ -1,4 +1,4 @@
-package com.cafeteria.aplicacao.estoque.port;
+package com.cafeteria.estoque.domain.repository;
 
 import com.cafeteria.estoque.domain.model.Insumo;
 

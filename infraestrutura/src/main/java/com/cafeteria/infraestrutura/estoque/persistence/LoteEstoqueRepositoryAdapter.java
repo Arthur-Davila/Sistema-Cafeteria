@@ -1,6 +1,6 @@
 package com.cafeteria.infraestrutura.estoque.persistence;
 
-import com.cafeteria.aplicacao.estoque.port.LoteEstoqueRepository;
+import com.cafeteria.estoque.domain.repository.LoteEstoqueRepository;
 import com.cafeteria.estoque.domain.model.LoteEstoque;
 import org.springframework.stereotype.Repository;
 

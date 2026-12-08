@@ -1,6 +1,6 @@
 package com.cafeteria.infraestrutura.persistence;
 
-import com.cafeteria.aplicacao.estoque.port.InsumoRepository;
+import com.cafeteria.estoque.domain.repository.InsumoRepository;
 import com.cafeteria.estoque.domain.model.Insumo;
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +18,7 @@ public class InsumoRepositoryAdapter implements InsumoRepository {
 
     @Override
     public boolean existePorNome(String nome) {
-        return repository.existsByNome(nome);
+        return repository.existsByNomeIgnoreCase(nome);
     }
 
     @Override
