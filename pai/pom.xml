@@ -21,7 +21,6 @@
 
     <properties>
         <java.version>17</java.version>
-        <vaadin.version>24.9.0</vaadin.version>
         <cucumber.version>7.21.1</cucumber.version>
     </properties>
 
@@ -134,17 +133,7 @@
                 <artifactId>infraestrutura</artifactId>
                 <version>${project.version}</version>
             </dependency>
-
-            <!-- Front-end: Vaadin 24 -->
-            <dependency>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-bom</artifactId>
-                <version>${vaadin.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- BDD: Cucumber -->
+            <!-- BDD: Cucumber (versao compativel com Spring Boot 3.5 / JUnit 5) -->
             <dependency>
                 <groupId>io.cucumber</groupId>
                 <artifactId>cucumber-bom</artifactId>

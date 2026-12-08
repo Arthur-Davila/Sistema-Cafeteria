@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -59,6 +60,15 @@ public class CaixaController {
     @Operation(summary = "Abre o caixa com o valor inicial da gaveta")
     public CaixaDto abrir(@RequestBody AberturaDeCaixa corpo) {
         return CaixaDto.de(caixas.abrir(new FuncionarioId(corpo.operadorId()), new Dinheiro(corpo.valorInicial())));
+    }
+
+    @GetMapping("/caixas/aberto")
+    @Operation(summary = "Consulta o caixa aberto de um operador")
+    public ResponseEntity<CaixaDto> aberto(@RequestParam UUID operadorId) {
+        return caixas.buscarAbertoDoOperador(new FuncionarioId(operadorId))
+                .map(CaixaDto::de)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/caixas/{id}")

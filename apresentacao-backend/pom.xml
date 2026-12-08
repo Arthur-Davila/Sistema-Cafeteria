@@ -64,12 +64,6 @@
             <artifactId>infraestrutura</artifactId>
         </dependency>
 
-        <!-- Telas web (F04/F06) em Vaadin -->
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-spring-boot-starter</artifactId>
-        </dependency>
-
         <!-- Web (Spring MVC + Tomcat embutido + Jackson) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -95,18 +89,6 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-            <plugin>
-                <groupId>com.vaadin</groupId>
-                <artifactId>vaadin-maven-plugin</artifactId>
-                <version>${vaadin.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>prepare-frontend</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>

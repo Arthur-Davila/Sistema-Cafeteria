@@ -3,7 +3,7 @@ package com.cafeteria.aplicacao.pedido;
 import com.cafeteria.pedido.domain.model.Pedido;
 import com.cafeteria.pedido.domain.model.StatusPedido;
 
-/** Avisos ao cliente (app/painel). A implementação real é da camada web (ex.: Vaadin Push). */
+/** Avisos ao cliente (app/painel). */
 public interface PortaDeNotificacao {
 
     void statusAlterado(Pedido pedido, StatusPedido anterior);

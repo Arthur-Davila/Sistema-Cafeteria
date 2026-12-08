@@ -15,7 +15,7 @@ Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repos
 | DDD e arquitetura limpa | módulos `dominio-*` (Java puro), `aplicacao`, `infraestrutura`, `apresentacao-backend` |
 | 4 ou mais padrões | **Strategy**, **Observer**, **Template Method**, **Decorator** e **Proxy** (ver abaixo) |
 | Persistência objeto-relacional | `infraestrutura/.../persistence/pedido` e `.../pagamento` (JPA) |
-| Apresentação web | telas **Vaadin** em `apresentacao-backend/.../view` e API REST com Swagger |
+| Apresentação web | API REST com Swagger e interface estática integrada em `apresentacao-backend/src/main/resources/static/` |
 | IA | registrar a conversa em `docs/ia/` (modelo em `_modelo.md`) |
 
 ## Padrões de projeto da parte 1
@@ -37,8 +37,8 @@ Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repos
 | `dominio-pagamento` (novo) | `Pagamento`, `Transacao`, `Caixa`, `QuebraDeCaixa` + repositórios (interfaces) |
 | `aplicacao` | serviços e portas de pedido, pagamento, caixa, checkout, cancelamento e consulta financeira; os cinco padrões; testes JUnit e BDD |
 | `infraestrutura` | `persistence/pedido` e `persistence/pagamento`: entidades JPA separadas do domínio e adaptadores |
-| `apresentacao-backend` | controllers REST (+ Swagger), **telas Vaadin**, tratador de erros, `ConfiguracaoDeServicos`, adaptadores simulados |
-| poms | novos módulos; `vaadin-bom` (24.9.0) e `cucumber-bom` no `pai`; Vaadin no `apresentacao-backend`; a `aplicacao` **deixou de depender** da `infraestrutura` |
+| `apresentacao-backend` | controllers REST (+ Swagger), interface de pedidos/pagamentos, tratador de erros, `ConfiguracaoDeServicos`, adaptadores simulados |
+| poms | novos módulos e `cucumber-bom` no `pai`; a `aplicacao` **deixou de depender** da `infraestrutura` |
 
 Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
 
@@ -46,8 +46,8 @@ Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
 
 1. `docker compose up -d` (PostgreSQL).
 2. `mvn clean verify` com JDK 17.
-3. `mvn -pl apresentacao-backend spring-boot:run`. Na primeira vez o Vaadin baixa o Node (precisa de internet).
-4. Telas em `http://localhost:8080/` (`/pedido`, `/fila`, `/caixa`, `/financeiro`) e Swagger em `/swagger-ui.html`.
+3. Execute `mvn -pl apresentacao-backend -am package` e depois `java -jar apresentacao-backend/target/apresentacao-backend-1.0.0-SNAPSHOT.jar`.
+4. A interface e a API ficam disponíveis em `http://localhost:8080`; o Swagger fica em `/swagger-ui.html`. As telas Vaadin da branch original foram deixadas de fora.
 
 ## Decisões que o grupo precisa confirmar
 
@@ -55,16 +55,14 @@ Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
    basta implementar a porta correspondente e trocar o `@Bean`.
 2. F04.4: o produto é roteado à estação pelo **tipo** (BAR/COZINHA) informado pelo cardápio, não por um cadastro
    produto-por-estação. O cadastro de estações existe só na API REST.
-3. Não há login: as telas usam cliente, funcionário e gerente fixos (`UsuarioDeDemonstracao`). "Só o gerente aprova ou
+3. Não há login: a API recebe os identificadores de cliente, funcionário e gerente nas requisições. "Só o gerente aprova ou
    justifica" ainda não é garantido.
 4. Justificativa de quebra: mínimo de 10 caracteres (suposição nossa).
-5. As telas Vaadin ficam no módulo `apresentacao-backend`, junto da API REST, para usar a mesma configuração de serviços.
-   Se o grupo preferir outro módulo ou outra tecnologia, as views são a única parte a mudar.
+5. Os protótipos em `docs/prototipos/` são referências visuais. A interface executável de F04/F06 usa os endpoints REST.
 
 ## O que foi verificado e o que não foi
 
-- Verificado: compilação em Java 17 de domínio, aplicação, controllers, configuração e telas (contra stubs de Spring e de
-  Vaadin escritos por mim) e **87 testes unitários** de domínio e aplicação passando.
-- **Não executado**: `mvn verify`, a subida do Spring, o Hibernate/H2 (testes de persistência), os cenários Cucumber, o
-  Vaadin real (as telas nunca foram abertas num navegador) e as chamadas HTTP. A versão `24.9.0` do Vaadin foi escolhida por
-  existir e usar Java 17 / Spring Boot 3; confirme que ela resolve com o Spring Boot 3.5.7 ao rodar o `mvn`.
+- Verificado na entrega original: compilação em Java 17 de domínio, aplicação, controllers e configuração (contra stubs de
+  Spring) e **87 testes unitários** de domínio e aplicação passando.
+- A validação da integração atual inclui `mvn test` em todos os módulos. A subida final do Spring e as chamadas HTTP do
+  fluxo completo ainda devem ser verificadas no ambiente da aplicação.

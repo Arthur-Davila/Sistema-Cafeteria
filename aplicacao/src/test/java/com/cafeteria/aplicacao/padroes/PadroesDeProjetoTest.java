@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -113,9 +114,19 @@ class PadroesDeProjetoTest {
         RelogioMutavel relogio = new RelogioMutavel(Instant.parse("2026-12-01T10:00:00Z"));
         ProdutoId id = ProdutoId.novo();
         AtomicInteger consultas = new AtomicInteger();
-        PortaDeCardapio real = produto -> {
-            consultas.incrementAndGet();
-            return Optional.of(new ProdutoDoCardapio(produto, "Café", Dinheiro.reais(5), 2, TipoEstacao.BAR, true));
+        ProdutoDoCardapio produtoEsperado = new ProdutoDoCardapio(
+                id, "Café", Dinheiro.reais(5), 2, TipoEstacao.BAR, true);
+        PortaDeCardapio real = new PortaDeCardapio() {
+            @Override
+            public List<ProdutoDoCardapio> listar() {
+                return List.of(produtoEsperado);
+            }
+
+            @Override
+            public Optional<ProdutoDoCardapio> buscar(ProdutoId produto) {
+                consultas.incrementAndGet();
+                return Optional.of(produtoEsperado);
+            }
         };
         CardapioComCache proxy = new CardapioComCache(real, Duration.ofMinutes(1), relogio);
 

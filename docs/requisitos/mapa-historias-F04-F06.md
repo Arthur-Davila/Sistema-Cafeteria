@@ -15,21 +15,21 @@ Atores: **Cliente**, **Funcionário** (bar/cozinha/caixa) e **Gerente**.
 
 ## Situação de cada história nesta entrega
 
-| História | Regra | API REST | Tela Vaadin | Observação |
+| História | Regra | API REST | Interface integrada | Observação |
 |---|---|---|---|---|
-| F04.1 | RN2 | `POST /api/pedidos`, `/itens` | Novo pedido | Canal escolhido na tela. |
-| F04.2 | RN2 | `POST /itens` recusa item sem estoque | Novo pedido | Recusa ao adicionar; o cardápio é simulado. A lista de produtos ainda não filtra por estoque. |
-| F04.3 | RN1 | `GET /api/pedidos/{id}` | Novo pedido (resumo) | Prazo = espera da estação + preparo. |
-| F04.4 | RN1 | `POST /api/estacoes` | (sem tela) | Roteamento por **tipo** de estação (BAR/COZINHA); não há cadastro produto-por-estação. |
-| F04.5 | RN1 | `GET /api/estacoes/{id}/fila` | Fila de produção | Fila e ocupação de cada estação. |
-| F04.6 | — | `/iniciar-preparo`, `/pronto`, `/entregar` | Fila de produção | |
-| F04.7 | — | `GET /api/pedidos/{id}` | (sem tela dedicada) | Observer notifica a cada mudança (hoje no log). |
-| F04.8 | RN3 | `POST /cancelamento` | Novo pedido | Estorna e devolve o estoque. |
-| F04.9 | RN3 | `/cancelamento/aprovar`, `/negar` | Fila de produção | Gerente fixo, sem login. |
-| F06.1 | RN3 | `POST /api/caixas` | Caixa | |
-| F06.2 | RN1 | `POST /api/pedidos/{id}/pagamento` | Novo pedido | Soma das formas deve fechar o total. |
-| F06.3 | RN2 | mesma chamada | Novo pedido | Mesma chave de idempotência devolve o 1º resultado. |
-| F06.4 | RN3 | `POST /api/caixas/{id}/fechamento` | Caixa | |
-| F06.5 | RN3 | `/quebra/justificativa` | Caixa | Mínimo de 10 caracteres (suposição). |
-| F06.6 | RN4 | na mesma chamada de pagamento | Novo pedido (mensagem) | Estorno total automático. |
-| F06.7 | RN1, RN3 | `GET /api/financeiro/*` | Financeiro | Período [de, até). |
+| F04.1 | RN2 | `POST /api/pedidos`, `/itens` | Cardápio e sacola | Canal escolhido na interface. |
+| F04.2 | RN2 | `POST /itens` recusa item sem estoque | Ao adicionar ao pedido | Estoque e cardápio são simulados. |
+| F04.3 | RN1 | `GET /api/pedidos/{id}` | Acompanhar pedido | Mostra prazo estimado. |
+| F04.4 | RN1 | `POST /api/estacoes` | Não incluída | Roteamento por tipo BAR/COZINHA. |
+| F04.5 | RN1 | `GET /api/estacoes/{id}/fila` | Ações por pedido; sem lista da fila | Consulta da fila continua disponível na API. |
+| F04.6 | — | `/iniciar-preparo`, `/pronto`, `/entregar` | Acompanhar pedido | Atualiza o ciclo de preparo. |
+| F04.7 | — | `GET /api/pedidos/{id}` | Acompanhar pedido | Atualização manual; avisos também aparecem no log. |
+| F04.8 | RN3 | `POST /cancelamento` | Acompanhar pedido | Estorna e devolve o estoque simulado. |
+| F04.9 | RN3 | `/cancelamento/aprovar`, `/negar` | Acompanhar pedido | Gerente demonstrativo, sem autenticação. |
+| F06.1 | RN3 | `POST /api/caixas` | Pagamento → Caixa | |
+| F06.2 | RN1 | `POST /api/pedidos/{id}/pagamento` | Pagamento | Permite dividir entre formas. |
+| F06.3 | RN2 | mesma chamada | Pagamento | Reutiliza a chave se a chamada falhar sem resposta. |
+| F06.4 | RN3 | `POST /api/caixas/{id}/fechamento` | Pagamento → Caixa | |
+| F06.5 | RN3 | `/quebra/justificativa` | Pagamento → Caixa | Gerente demonstrativo, mínimo de 10 caracteres. |
+| F06.6 | RN4 | na mesma chamada de pagamento | Pagamento | Estorno total automático. |
+| F06.7 | RN1, RN3 | `GET /api/financeiro/*` | Não incluída | Período [de, até). |

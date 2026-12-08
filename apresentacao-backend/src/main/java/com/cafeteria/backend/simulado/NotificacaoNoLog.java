@@ -4,7 +4,7 @@ import com.cafeteria.aplicacao.pedido.PortaDeNotificacao;
 import com.cafeteria.pedido.domain.model.Pedido;
 import com.cafeteria.pedido.domain.model.StatusPedido;
 
-/** Notificação "de mentira": escreve no log. A versão final deve avisar o app/painel (ex.: Vaadin Push). */
+/** Notificação simulada que registra os avisos no log. */
 public class NotificacaoNoLog implements PortaDeNotificacao {
 
     private static final System.Logger LOG = System.getLogger("notificacao");

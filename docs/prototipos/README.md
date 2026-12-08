@@ -1,7 +1,7 @@
 # Protótipos de alta fidelidade (parte 1: F04 e F06)
 
-Páginas HTML estáticas, no mesmo fluxo e com os mesmos campos das telas Vaadin (`apresentacao-backend/.../view`).
-Abra no navegador. As imagens `.png` ao lado são capturas de cada tela.
+Páginas HTML estáticas de referência para F04 e F06. Não estão conectadas à API e não fazem parte da aplicação executável.
+Abra no navegador. As imagens `.png` ao lado são capturas dos protótipos.
 
 | Tela | Arquivo | Histórias |
 |---|---|---|
@@ -10,4 +10,4 @@ Abra no navegador. As imagens `.png` ao lado são capturas de cada tela.
 | Caixa | `03-caixa.html` | F06.1, F06.4, F06.5 |
 | Financeiro | `04-financeiro.html` | F06.7 |
 
-As telas Vaadin usam o tema padrão (Lumo); a identidade visual (cores, tipografia) dos protótipos é a referência para o grupo.
+As cores e a tipografia dos protótipos podem servir de referência para uma futura interface.
