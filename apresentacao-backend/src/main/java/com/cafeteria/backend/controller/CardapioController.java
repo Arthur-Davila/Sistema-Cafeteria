@@ -16,10 +16,12 @@ import java.util.UUID;
 @RequestMapping("/api/cardapio")
 @Tag(name = "Cardápio")
 public class CardapioController {
-    public record ProdutoDto(UUID id, String nome, BigDecimal preco, int minutosDePreparo, String estacao) {
+    public record ProdutoDto(UUID id, String nome, BigDecimal preco, int minutosDePreparo, String estacao,
+                             Long promocaoProdutoId, String categoria) {
         static ProdutoDto de(ProdutoDoCardapio produto) {
             return new ProdutoDto(produto.id().valor(), produto.nome(), produto.preco().valor(),
-                    produto.minutosDePreparo(), produto.estacao().name());
+                    produto.minutosDePreparo(), produto.estacao().name(), produto.promocaoProdutoId(),
+                    produto.categoria());
         }
     }
 

@@ -49,6 +49,10 @@ public class PagamentoServico {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pagamento não encontrado para o pedido " + pedidoId));
     }
 
+    public boolean existeParaPedido(PedidoId pedidoId) {
+        return pagamentos.buscarPorPedido(pedidoId).isPresent();
+    }
+
     public ResultadoDoPagamento pagar(SolicitacaoDePagamento s) {
         Pagamento pagamento = buscarPorPedido(s.pedidoId());
 

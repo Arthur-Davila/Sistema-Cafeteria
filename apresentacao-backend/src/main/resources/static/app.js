@@ -2,14 +2,18 @@ const API = {
     insumos: "/api/insumos",
     alertas: "/api/estoque/alertas/validade",
     cardapio: "/api/cardapio",
-    pedidos: "/api/pedidos"
+    pedidos: "/api/pedidos",
+    assinaturas: "/api/assinaturas",
+    promocoes: "/api/promocoes"
 };
 
 const pageInfo = {
     overview: { title: "Visão geral" },
     insumos: { title: "Insumos" },
     estoque: { title: "Estoque & lotes" },
-    rastreio: { title: "Rastreabilidade" }
+    rastreio: { title: "Rastreabilidade" },
+    assinaturas: { title: "Assinaturas" },
+    promocoes: { title: "Promoções" }
 };
 
 const state = {
@@ -19,7 +23,21 @@ const state = {
     currentOrder: null,
     payment: null,
     cashboxId: null,
-    closedCashboxId: null
+    closedCashboxId: null,
+    planosAssinatura: [],
+    graosAssinatura: [],
+    assinaturas: [],
+    faixasCepAssinatura: [],
+    feriadosAssinatura: [],
+    notificacoesAssinatura: [],
+    campanhas: [],
+    cupons: [],
+    promoProducts: [],
+    promoCartItems: [],
+    promoCartId: null,
+    promoCartResult: null,
+    promoCartFinalized: false,
+    orderPromoResult: null
 };
 const toastRegion = document.getElementById("toast-region");
 const orderToastRegion = document.getElementById("order-toast-region");
@@ -347,7 +365,8 @@ function renderMenu() {
         menu.innerHTML = '<p class="empty-state">Nenhum produto disponível no cardápio.</p>';
         return;
     }
-    const pedidoAberto = !state.currentOrder || state.currentOrder.status === "AGUARDANDO_PAGAMENTO";
+    const pedidoAberto = (!state.currentOrder || state.currentOrder.status === "AGUARDANDO_PAGAMENTO")
+        && !state.payment;
     menu.innerHTML = state.menu.map(product => `<article class="order-menu-card">
         <div class="order-menu-icon" aria-hidden="true">${product.estacao === "BAR" ? "☕" : "🥐"}</div>
         <div class="order-menu-info">
@@ -369,7 +388,8 @@ function renderOrder() {
                 <small>${escapeHtml(item.estacao || "")}</small></div>
             <b>${formatMoney(item.subtotal)}</b>
             <button type="button" class="remove-order-item" data-remove-product="${escapeHtml(item.produtoId)}"
-                    aria-label="Remover ${escapeHtml(item.nome)}" ${order.status === "AGUARDANDO_PAGAMENTO" ? "" : "disabled"}>×</button>
+                    aria-label="Remover ${escapeHtml(item.nome)}"
+                    ${order.status === "AGUARDANDO_PAGAMENTO" && !state.payment ? "" : "disabled"}>×</button>
         </div>`).join("")
         : '<p class="empty-state">Adicione um produto para começar.</p>';
 
@@ -386,9 +406,79 @@ function renderOrder() {
     document.getElementById("go-to-payment").disabled = !items.length || order.status !== "AGUARDANDO_PAGAMENTO";
     document.getElementById("order-channel").disabled = Boolean(order);
     document.getElementById("track-order-id").value = order?.id || "";
+    renderOrderPromotions();
     renderMenu();
     renderPayment();
     renderTracking();
+}
+
+function renderOrderPromotions() {
+    const summary = document.getElementById("order-promo-summary");
+    const removeButton = document.getElementById("remover-cupom-pedido");
+    const form = document.getElementById("pedido-cupom-form");
+    const result = state.orderPromoResult;
+    const podeAlterar = state.currentOrder?.status === "AGUARDANDO_PAGAMENTO"
+        && Boolean(state.currentOrder?.itens?.length) && !state.payment;
+    removeButton.hidden = !state.currentOrder?.itens?.length || !podeAlterar;
+    form.querySelectorAll("input, button").forEach(control => {
+        control.disabled = !podeAlterar;
+    });
+    if (!result) {
+        summary.hidden = true;
+        return;
+    }
+    summary.innerHTML = `<strong>Resumo atualizado</strong><br>
+        Subtotal: ${formatMoney(result.subtotal)} · Campanhas: ${formatMoney(result.descontosCampanhas)}<br>
+        Cupom${result.cupomAplicado ? ` (${escapeHtml(result.cupomAplicado)})` : ""}: ${formatMoney(result.descontoCupom)}<br>
+        <strong>Total com descontos: ${formatMoney(result.total)}</strong>
+        ${result.campanhasAplicadas?.length ? `<br>Campanhas aplicadas: ${escapeHtml(result.campanhasAplicadas.join(", "))}` : ""}`;
+    summary.hidden = false;
+}
+
+async function atualizarPromocoesPedido() {
+    const order = state.currentOrder;
+    if (!order?.id) throw new Error("Crie um pedido antes de calcular promoções.");
+    if (state.payment) return;
+    const cpf = document.querySelector("#pedido-cupom-form [name='cpf']").value.trim();
+    state.orderPromoResult = await request(
+        `${API.pedidos}/${encodeURIComponent(order.id)}/promocoes/cotacao`,
+        { method: "POST", body: JSON.stringify({ cpf: cpf || null }) }
+    );
+    state.currentOrder = await request(`${API.pedidos}/${encodeURIComponent(order.id)}`);
+    renderOrder();
+    renderPaymentRows(state.currentOrder.total);
+}
+
+async function aplicarCupomAoPedido(form) {
+    const order = state.currentOrder;
+    if (!order?.id) throw new Error("Crie um pedido antes de aplicar um cupom.");
+    if (state.payment) throw new Error("Não é possível alterar promoções depois de iniciar o pagamento.");
+    const values = formValues(form);
+    state.orderPromoResult = await request(
+        `${API.pedidos}/${encodeURIComponent(order.id)}/promocoes/cupom`,
+        {
+            method: "POST",
+            body: JSON.stringify({ cpf: values.cpf.trim(), codigo: values.codigo.trim() })
+        }
+    );
+    state.currentOrder = await request(`${API.pedidos}/${encodeURIComponent(order.id)}`);
+    renderOrder();
+    renderPaymentRows(state.currentOrder.total);
+    showToast("Cupom aplicado ao pedido.");
+}
+
+async function removerCupomDoPedido() {
+    const order = state.currentOrder;
+    if (!order?.id) throw new Error("Nenhum pedido carregado.");
+    if (state.payment) throw new Error("Não é possível alterar promoções depois de iniciar o pagamento.");
+    state.orderPromoResult = await request(
+        `${API.pedidos}/${encodeURIComponent(order.id)}/promocoes/cupom`,
+        { method: "DELETE" }
+    );
+    state.currentOrder = await request(`${API.pedidos}/${encodeURIComponent(order.id)}`);
+    renderOrder();
+    renderPaymentRows(state.currentOrder.total);
+    showToast("Cupom removido do pedido.");
 }
 
 function renderPaymentRows(amount = state.payment?.valorRestante ?? state.currentOrder?.total ?? 0) {
@@ -425,9 +515,13 @@ function addPaymentRow(forma = "CARTAO_CREDITO", amount = 0) {
 
 function renderPayment() {
     const order = state.currentOrder;
+    const temItens = Boolean(order?.itens?.length);
+    const pedidoAberto = order?.status === "AGUARDANDO_PAGAMENTO";
+    const totalZero = Number(order?.total) === 0;
     document.getElementById("payment-order-id").textContent = order?.id || "—";
     document.getElementById("payment-total").textContent = formatMoney(order?.total);
-    document.getElementById("payment-form").hidden = !order?.itens?.length || order.status !== "AGUARDANDO_PAGAMENTO";
+    document.getElementById("payment-form").hidden = !temItens || !pedidoAberto || totalZero;
+    document.getElementById("confirmar-pedido-gratuito").hidden = !temItens || !pedidoAberto || !totalZero;
     document.getElementById("cashbox-status").textContent = state.cashboxId
         ? `Caixa aberto: ${state.cashboxId}`
         : "Abra um caixa para registrar pagamentos em dinheiro.";
@@ -462,6 +556,9 @@ function renderTracking() {
     detail.innerHTML = `<div class="tracking-order-summary">
         <div><span class="status-pill good">${escapeHtml(statusLabel(order.status))}</span>
             <strong>${formatMoney(order.total)}</strong></div>
+        ${Number(order.descontoPromocional) > 0
+            ? `<p>Subtotal ${formatMoney(order.subtotal)} · Descontos promocionais ${formatMoney(order.descontoPromocional)}</p>`
+            : ""}
         <p>Pedido ${escapeHtml(order.id)} · ${escapeHtml(order.canal)}</p>
         <p>${order.emFilaDeEspera ? "Na fila de espera" : `Previsão: ${formatNumber(order.minutosEstimados)} min`}</p>
         ${state.payment ? `<p>Pagamento: ${escapeHtml(state.payment.status)} · ${formatMoney(state.payment.valorAprovado)} pago</p>` : ""}
@@ -516,6 +613,7 @@ async function addProduct(productId) {
         method: "POST",
         body: JSON.stringify({ produtoId: productId, quantidade: 1 })
     });
+    state.orderPromoResult = null;
     renderOrder();
     showToast("Produto adicionado ao pedido.");
 }
@@ -530,7 +628,7 @@ async function searchOrder(orderId) {
     const order = await request(`${API.pedidos}/${encodeURIComponent(orderId)}`);
     state.currentOrder = order;
     state.payment = null;
-    if (["RECEBIDO", "EM_PREPARO", "PRONTO", "ENTREGUE"].includes(order.status)) {
+    if (Number(order.total) > 0 && ["RECEBIDO", "EM_PREPARO", "PRONTO", "ENTREGUE"].includes(order.status)) {
         state.payment = await request(`${API.pedidos}/${encodeURIComponent(order.id)}/pagamento`);
     }
     renderOrder();
@@ -542,6 +640,7 @@ async function removeOrderProduct(productId) {
     state.currentOrder = await request(`${API.pedidos}/${encodeURIComponent(order.id)}/itens/${encodeURIComponent(productId)}`, {
         method: "DELETE"
     });
+    state.orderPromoResult = null;
     renderOrder();
 }
 
@@ -577,6 +676,24 @@ async function submitPayment(form) {
     paymentResult.hidden = false;
     if (result.pagamento?.valorRestante > 0) renderPaymentRows(result.pagamento.valorRestante);
     showToast(result.mensagem, result.situacao === "TRANSACAO_RECUSADA");
+}
+
+async function confirmarPedidoGratuito() {
+    const order = state.currentOrder;
+    if (!order?.id || Number(order.total) !== 0 || order.status !== "AGUARDANDO_PAGAMENTO") {
+        throw new Error("O pedido não está pronto para confirmação sem cobrança.");
+    }
+    const result = await request(`${API.pedidos}/${encodeURIComponent(order.id)}/pagamento`, {
+        method: "POST",
+        body: JSON.stringify([])
+    });
+    state.currentOrder = result.pedido;
+    state.payment = result.pagamento;
+    renderOrder();
+    const paymentResult = document.getElementById("payment-result");
+    paymentResult.textContent = result.mensagem;
+    paymentResult.hidden = false;
+    showToast(result.mensagem, result.situacao !== "CONFIRMADO");
 }
 
 async function performOrderAction(action) {
@@ -669,8 +786,544 @@ function updateMovementFields() {
     observationInput.required = requiresObservation;
 }
 
+function formatAssinaturaStatus(status) {
+    return ({
+        PENDENTE_PAGAMENTO: "Pendente de pagamento",
+        ATIVA: "Ativa",
+        PAUSADA: "Pausada",
+        INADIMPLENTE: "Inadimplente",
+        SUSPENSA: "Suspensa",
+        CANCELADA: "Cancelada"
+    })[status] || status || "Desconhecido";
+}
+
+function renderAssinaturas() {
+    const activePlans = state.planosAssinatura.filter(plan => plan.ativo);
+    document.getElementById("stat-planos-assinatura").textContent = activePlans.length;
+    document.getElementById("stat-assinaturas").textContent = state.assinaturas.length;
+    document.getElementById("stat-assinaturas-ativas").textContent =
+        state.assinaturas.filter(subscription => subscription.status === "ATIVA").length;
+
+    const planOptions = activePlans.length
+        ? `<option value="">Selecione um plano</option>${activePlans.map(plan =>
+            `<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.nome)} · ${formatMoney(plan.valorBase)}</option>`
+        ).join("")}`
+        : '<option value="">Nenhum plano ativo disponível</option>';
+    document.getElementById("assinatura-plano").innerHTML = planOptions;
+
+    const grainOptions = state.graosAssinatura.length
+        ? `<option value="">Selecione um grão</option>${state.graosAssinatura.filter(grain => grain.ativo).map(grain =>
+            `<option value="${escapeHtml(grain.id)}">${escapeHtml(grain.nome)} · ${escapeHtml(grain.torra)}</option>`
+        ).join("")}`
+        : '<option value="">Nenhum grão ativo disponível</option>';
+    document.querySelectorAll(".assinatura-grao-select").forEach(select => {
+        select.innerHTML = grainOptions;
+    });
+
+    const plansTable = document.getElementById("planos-assinatura-list");
+    if (!state.planosAssinatura.length) {
+        plansTable.innerHTML = '<tr><td class="table-empty" colspan="6">Nenhum plano cadastrado.</td></tr>';
+    } else {
+        plansTable.innerHTML = state.planosAssinatura.map(plan => `<tr>
+            <td><strong>${escapeHtml(plan.nome)}</strong><small>ID ${escapeHtml(plan.id)}</small></td>
+            <td>${escapeHtml(plan.periodicidade)}</td>
+            <td>${formatMoney(plan.valorBase)}</td>
+            <td>${formatMoney(plan.valorFrete)}</td>
+            <td><span class="status-pill ${plan.ativo ? "good" : ""}">${plan.ativo ? "Ativo" : "Inativo"}</span></td>
+            <td><div class="table-actions">
+                <button class="button button-secondary button-compact" type="button" data-plan-edit="${escapeHtml(plan.id)}">Editar</button>
+                <button class="button button-secondary button-compact" type="button"
+                    data-plan-action="${plan.ativo ? "desativar" : "ativar"}" data-plan-id="${escapeHtml(plan.id)}">
+                    ${plan.ativo ? "Desativar" : "Ativar"}</button>
+            </div></td>
+        </tr>`).join("");
+    }
+
+    const subscriptionsList = document.getElementById("assinaturas-list");
+    if (!state.assinaturas.length) {
+        subscriptionsList.innerHTML = '<p class="empty-state">Nenhuma assinatura cadastrada.</p>';
+        return;
+    }
+    subscriptionsList.innerHTML = state.assinaturas.map(subscription => {
+        const plan = state.planosAssinatura.find(item => String(item.id) === String(subscription.planoId));
+        const pauseAction = subscription.status === "ATIVA"
+            ? `<label>Retomada prevista<input type="date" min="${new Date().toISOString().slice(0, 10)}"
+                data-pause-date="${escapeHtml(subscription.id)}"></label>
+                <button class="button button-secondary" type="button" data-assinatura-action="pausar"
+                    data-assinatura-id="${escapeHtml(subscription.id)}">Pausar</button>`
+            : "";
+        const resumeAction = subscription.status === "PAUSADA"
+            ? `<button class="button button-secondary" type="button" data-assinatura-action="retomar"
+                data-assinatura-id="${escapeHtml(subscription.id)}">Retomar</button>`
+            : "";
+        const regularizeAction = subscription.status === "SUSPENSA"
+            ? `<button class="button button-secondary" type="button" data-assinatura-action="regularizar"
+                data-assinatura-id="${escapeHtml(subscription.id)}">Solicitar regularização</button>`
+            : "";
+        const cancelAction = subscription.status !== "CANCELADA"
+            ? `<button class="button button-secondary" type="button" data-assinatura-action="cancelar"
+                data-assinatura-id="${escapeHtml(subscription.id)}">Cancelar</button>`
+            : "";
+        return `<article class="management-card">
+            <div class="management-card-head">
+                <div><strong>Assinatura #${escapeHtml(subscription.id)} · ${escapeHtml(subscription.clienteId)}</strong>
+                    <small>${escapeHtml(plan?.nome || `Plano ${subscription.planoId}`)} · ${escapeHtml(subscription.status)}</small></div>
+                <span class="status-pill ${subscription.status === "ATIVA" ? "good" : ""}">${escapeHtml(formatAssinaturaStatus(subscription.status))}</span>
+            </div>
+            <div class="management-meta">
+                <span>CEP ${escapeHtml(subscription.cep)}</span>
+                <span>Grão #${escapeHtml(subscription.graoId)}</span>
+                <span>${escapeHtml(subscription.torra)} · ${escapeHtml(subscription.moagem)}</span>
+                <span>Próxima cobrança: ${formatDate(subscription.proximaCobranca)}</span>
+            </div>
+            <div class="management-actions">
+                <button class="button button-secondary" type="button" data-assinatura-action="cotacao"
+                    data-assinatura-id="${escapeHtml(subscription.id)}">Ver cotação</button>
+                <button class="button button-secondary" type="button" data-assinatura-action="pedidos"
+                    data-assinatura-id="${escapeHtml(subscription.id)}">Ver pedidos recorrentes</button>
+                <button class="button button-secondary" type="button" data-assinatura-action="tentativas"
+                    data-assinatura-id="${escapeHtml(subscription.id)}">Ver tentativas</button>
+                ${pauseAction}${resumeAction}${regularizeAction}${cancelAction}
+            </div>
+        </article>`;
+    }).join("");
+}
+
+function renderAssinaturaSupportData() {
+    const grainsTable = document.getElementById("graos-assinatura-list");
+    grainsTable.innerHTML = state.graosAssinatura.length
+        ? state.graosAssinatura.map(grain => `<tr>
+            <td><strong>${escapeHtml(grain.nome)}</strong><small>ID ${escapeHtml(grain.id)} · ${grain.ativo ? "Ativo" : "Inativo"}</small></td>
+            <td>${escapeHtml(grain.torra)}<small>${escapeHtml((grain.notasSensoriais || []).join(", "))}</small></td>
+            <td><input aria-label="Estoque de ${escapeHtml(grain.nome)}" type="number" min="0" step="1"
+                value="${escapeHtml(grain.estoqueUnidades)}" data-grain-stock="${escapeHtml(grain.id)}"></td>
+            <td><div class="table-actions">
+                <button class="button button-secondary button-compact" type="button" data-grain-edit="${escapeHtml(grain.id)}">Editar</button>
+                <button class="button button-secondary button-compact" type="button" data-grain-save-stock="${escapeHtml(grain.id)}">Salvar estoque</button>
+            </div></td>
+        </tr>`).join("")
+        : '<tr><td class="table-empty" colspan="4">Nenhum grão cadastrado.</td></tr>';
+
+    const ranges = document.getElementById("faixas-cep-list");
+    ranges.innerHTML = state.faixasCepAssinatura.length
+        ? state.faixasCepAssinatura.map(range => `<article class="management-card">
+            <div class="management-card-head"><div><strong>${escapeHtml(range.regiao)}</strong>
+                <small>CEP ${escapeHtml(range.cepInicial)} a ${escapeHtml(range.cepFinal)}</small></div>
+                <button class="button button-secondary button-compact" type="button" data-cep-delete="${escapeHtml(range.id)}">Excluir</button></div>
+        </article>`).join("")
+        : '<p class="empty-state">Nenhuma faixa de CEP cadastrada.</p>';
+
+    const holidays = document.getElementById("feriados-assinatura-list");
+    holidays.innerHTML = state.feriadosAssinatura.length
+        ? state.feriadosAssinatura.map(holiday => `<article class="management-card">
+            <div class="management-card-head"><div><strong>${escapeHtml(holiday.descricao)}</strong>
+                <small>${formatDate(holiday.data)} · ${holiday.nacional ? "Nacional" : escapeHtml(holiday.municipio)}</small></div>
+                <button class="button button-secondary button-compact" type="button" data-holiday-delete="${escapeHtml(holiday.id)}">Excluir</button></div>
+        </article>`).join("")
+        : '<p class="empty-state">Nenhum feriado cadastrado.</p>';
+
+    const notifications = document.getElementById("notificacoes-assinatura-list");
+    notifications.innerHTML = state.notificacoesAssinatura.length
+        ? state.notificacoesAssinatura.map(notification => `<article class="management-card">
+            <div class="management-card-head"><div><strong>Assinatura #${escapeHtml(notification.assinaturaId)} · ${escapeHtml(notification.clienteId)}</strong>
+                <small>${formatDateTime(notification.criadaEm)}</small></div>
+                <button class="button button-secondary button-compact" type="button" data-notification-sent="${escapeHtml(notification.id)}">Marcar enviada</button></div>
+            <div class="management-meta"><span>${escapeHtml(notification.mensagem)}</span></div>
+        </article>`).join("")
+        : '<p class="empty-state">Nenhuma notificação pendente.</p>';
+}
+
+function updateSignatureRoast(grainSelect) {
+    const grain = state.graosAssinatura.find(item => String(item.id) === String(grainSelect.value));
+    if (grain) grainSelect.closest("form").elements.torra.value = grain.torra;
+}
+
+function validateSignatureRoast(grainId, roast) {
+    const grain = state.graosAssinatura.find(item => String(item.id) === String(grainId));
+    if (!grain || !grain.ativo) throw new Error("Selecione um grão ativo.");
+    if (grain.torra !== roast) throw new Error("A torra selecionada deve corresponder à torra cadastrada para este grão.");
+}
+
+function resetGraoForm() {
+    const form = document.getElementById("grao-assinatura-form");
+    form.reset();
+    form.elements.id.value = "";
+    document.getElementById("salvar-grao").textContent = "Cadastrar grão";
+}
+
+function editGrao(id) {
+    const grain = state.graosAssinatura.find(item => String(item.id) === String(id));
+    if (!grain) throw new Error("Grão não encontrado na lista carregada.");
+    const form = document.getElementById("grao-assinatura-form");
+    form.elements.id.value = grain.id;
+    form.elements.nome.value = grain.nome;
+    form.elements.torra.value = grain.torra;
+    form.elements.notasSensoriais.value = (grain.notasSensoriais || []).join(", ");
+    form.elements.estoqueUnidades.value = grain.estoqueUnidades;
+    document.getElementById("salvar-grao").textContent = "Salvar alterações";
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function updateHolidayMunicipalityField() {
+    const form = document.getElementById("feriado-assinatura-form");
+    form.elements.municipio.required = !form.elements.nacional.checked;
+}
+
+function resetPlanForm() {
+    const form = document.getElementById("plano-assinatura-form");
+    form.reset();
+    form.elements.id.value = "";
+    document.getElementById("salvar-plano").textContent = "Cadastrar plano";
+    document.getElementById("cancelar-edicao-plano").hidden = true;
+}
+
+function editPlan(id) {
+    const plan = state.planosAssinatura.find(item => String(item.id) === String(id));
+    if (!plan) throw new Error("Plano não encontrado na lista carregada.");
+    const form = document.getElementById("plano-assinatura-form");
+    form.elements.id.value = plan.id;
+    form.elements.nome.value = plan.nome;
+    form.elements.periodicidade.value = plan.periodicidade;
+    form.elements.valorBase.value = plan.valorBase;
+    form.elements.valorFrete.value = plan.valorFrete;
+    document.getElementById("salvar-plano").textContent = "Salvar alterações";
+    document.getElementById("cancelar-edicao-plano").hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function loadAssinaturas() {
+    const [plans, grains, subscriptions, ranges, holidays, notifications] = await Promise.all([
+        request(`${API.assinaturas}/planos?incluirInativos=true`),
+        request(`${API.assinaturas}/graos`),
+        request(API.assinaturas),
+        request(`${API.assinaturas}/faixas-cep`),
+        request(`${API.assinaturas}/feriados`),
+        request(`${API.assinaturas}/notificacoes/pendentes`)
+    ]);
+    if (![plans, grains, subscriptions, ranges, holidays, notifications].every(Array.isArray)) {
+        throw new Error("A API retornou dados inválidos para assinaturas.");
+    }
+    state.planosAssinatura = plans;
+    state.graosAssinatura = grains;
+    state.assinaturas = subscriptions;
+    state.faixasCepAssinatura = ranges;
+    state.feriadosAssinatura = holidays;
+    state.notificacoesAssinatura = notifications;
+    renderAssinaturas();
+    renderAssinaturaSupportData();
+}
+
+async function runAssinaturaAction(action, id) {
+    const base = `${API.assinaturas}/${encodeURIComponent(id)}`;
+    if (action === "cotacao") {
+        const quote = await request(`${base}/cotacao`);
+        const result = document.getElementById("cotacao-assinatura-result");
+        result.innerHTML = `<strong>Cotação da assinatura #${escapeHtml(id)}</strong><br>
+            Valor base: ${formatMoney(quote.valorBase)} · Desconto progressivo: ${formatNumber(quote.descontoProgressivoPercentual)}%<br>
+            Plano com desconto: ${formatMoney(quote.valorPlanoComDesconto)} · Frete: ${formatMoney(quote.valorFrete)}<br>
+            <strong>Total: ${formatMoney(quote.valorTotal)}</strong>`;
+        result.hidden = false;
+        return;
+    }
+    if (action === "pedidos" || action === "tentativas") {
+        const resource = action === "pedidos" ? "pedidos" : "tentativas-pagamento";
+        const records = await request(`${base}/${resource}`);
+        if (!Array.isArray(records)) throw new Error("A API retornou um histórico inválido.");
+        const result = document.getElementById("assinatura-operacao-result");
+        const heading = action === "pedidos" ? "Pedidos recorrentes" : "Tentativas de pagamento";
+        const rows = records.length ? records.map(record => action === "pedidos"
+            ? `<div class="promo-cart-line"><span><strong>Pedido #${escapeHtml(record.id)}</strong> · cobrança ${formatDate(record.dataFaturamento)} · grão entregue #${escapeHtml(record.graoEntregueId)}${record.graoSubstituido ? " (substituído)" : ""}</span><strong>${formatMoney(record.valorTotal)}</strong></div>`
+            : `<div class="promo-cart-line"><span><strong>${record.aprovada ? "Aprovada" : "Recusada"}</strong> · tentativa ${formatDate(record.dataTentativa)} · cobrança ${formatDate(record.dataFaturamento)}</span><strong>${formatMoney(record.valor)}</strong></div>`
+        ).join("") : '<p class="empty-state">Nenhum registro encontrado.</p>';
+        result.innerHTML = `<strong>${heading} da assinatura #${escapeHtml(id)}</strong>${rows}`;
+        result.hidden = false;
+        result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+    }
+    if (action === "pausar") {
+        const dateInput = document.querySelector(`[data-pause-date="${CSS.escape(String(id))}"]`);
+        const retomadaPrevista = dateInput?.value;
+        if (!retomadaPrevista) throw new Error("Informe a data prevista para retomar a assinatura.");
+        await request(`${base}/pausas`, {
+            method: "POST",
+            body: JSON.stringify({ retomadaPrevista })
+        });
+    } else if (action === "retomar" || action === "cancelar" || action === "regularizar") {
+        if (action === "cancelar" && !window.confirm(`Cancelar a assinatura #${id}?`)) return;
+        const route = {
+            retomar: "retomada",
+            cancelar: "cancelamento",
+            regularizar: "regularizacao"
+        }[action];
+        await request(`${base}/${route}`, { method: "POST" });
+    } else {
+        throw new Error("Ação de assinatura inválida.");
+    }
+    await loadAssinaturas();
+    showToast(`Assinatura #${id} atualizada.`);
+}
+
+async function runPlanAction(action, id) {
+    const route = `${API.assinaturas}/planos/${encodeURIComponent(id)}`;
+    await request(action === "ativar" ? `${route}/ativacao` : route, {
+        method: action === "ativar" ? "POST" : "DELETE"
+    });
+    await loadAssinaturas();
+    showToast("Status do plano atualizado.");
+}
+
+function renderCampanhas() {
+    const container = document.getElementById("campanhas-list");
+    if (!state.campanhas.length) {
+        container.innerHTML = '<p class="empty-state">Nenhuma campanha cadastrada.</p>';
+        return;
+    }
+    container.innerHTML = state.campanhas.map(campaign => {
+        const details = [
+            campaign.percentual != null ? `${formatNumber(campaign.percentual)}% de desconto` : null,
+            campaign.inicio || campaign.fim ? `${formatDate(campaign.inicio)} a ${formatDate(campaign.fim)}` : null,
+            campaign.horaInicio || campaign.horaFim ? `${campaign.horaInicio || "—"} às ${campaign.horaFim || "—"}` : null,
+            campaign.produtosElegiveis?.length ? `Produtos: ${campaign.produtosElegiveis.join(", ")}` : null
+        ].filter(Boolean);
+        const action = campaign.status === "ATIVA" ? "pausa" : campaign.status === "PAUSADA" ? "ativacao" : "";
+        return `<article class="management-card">
+            <div class="management-card-head">
+                <div><strong>${escapeHtml(campaign.nome)}</strong><small>ID ${escapeHtml(campaign.id)} · ${escapeHtml(campaign.tipo)} · ${escapeHtml(campaign.modalidade)}</small></div>
+                <span class="status-pill ${campaign.status === "ATIVA" ? "good" : ""}">${escapeHtml(campaign.status)}</span>
+            </div>
+            <div class="management-meta">${details.length ? details.map(item => `<span>${escapeHtml(item)}</span>`).join("") : "<span>Sem detalhes adicionais</span>"}</div>
+            <div class="management-actions">
+                ${action ? `<button class="button button-secondary" type="button" data-promo-action="${action}"
+                    data-promo-kind="campanhas" data-promo-id="${escapeHtml(campaign.id)}">${action === "pausa" ? "Pausar" : "Ativar"}</button>` : ""}
+                ${campaign.status !== "ENCERRADA" ? `<button class="button button-secondary" type="button" data-promo-action="encerramento"
+                    data-promo-kind="campanhas" data-promo-id="${escapeHtml(campaign.id)}">Encerrar</button>` : ""}
+            </div>
+        </article>`;
+    }).join("");
+}
+
+function renderCupons() {
+    const container = document.getElementById("cupons-list");
+    if (!state.cupons.length) {
+        container.innerHTML = '<p class="empty-state">Nenhum cupom cadastrado.</p>';
+        return;
+    }
+    container.innerHTML = state.cupons.map(coupon => {
+        const action = coupon.ativo ? "pausa" : "ativacao";
+        return `<article class="management-card">
+            <div class="management-card-head">
+                <div><strong>${escapeHtml(coupon.codigo)}</strong><small>ID ${escapeHtml(coupon.id)} · ${escapeHtml(coupon.tipo)} · ${formatNumber(coupon.valor)}${coupon.tipo === "PERCENTUAL" ? "%" : ""}</small></div>
+                <span class="status-pill ${coupon.ativo ? "good" : ""}">${coupon.ativo ? "Ativo" : "Inativo"}</span>
+            </div>
+            <div class="management-meta">
+                <span>Subtotal mínimo: ${formatMoney(coupon.valorMinimo)}</span>
+                <span>Usos: ${formatNumber(coupon.usos)}${coupon.limiteUsos ? ` / ${formatNumber(coupon.limiteUsos)}` : ""}</span>
+                <span>Validade: ${formatDate(coupon.inicio)} a ${formatDate(coupon.fim)}</span>
+            </div>
+            <div class="management-actions">
+                <button class="button button-secondary" type="button" data-promo-action="${action}"
+                    data-promo-kind="cupons" data-promo-id="${escapeHtml(coupon.id)}">${coupon.ativo ? "Pausar" : "Ativar"}</button>
+                ${coupon.ativo ? `<button class="button button-secondary" type="button" data-promo-action="encerramento"
+                    data-promo-kind="cupons" data-promo-id="${escapeHtml(coupon.id)}">Encerrar</button>` : ""}
+            </div>
+        </article>`;
+    }).join("");
+}
+
+function renderPromoProducts() {
+    const select = document.getElementById("promo-product-select");
+    select.innerHTML = state.promoProducts.length
+        ? `<option value="">Selecione um produto</option>${state.promoProducts.map(product =>
+            `<option value="${escapeHtml(product.id)}">ID ${escapeHtml(product.id)} · ${escapeHtml(product.nome)} · ${formatMoney(product.preco)}</option>`
+        ).join("")}`
+        : '<option value="">Nenhum produto ativo no cardápio</option>';
+}
+
+function renderPromoCartItems() {
+    const container = document.getElementById("promo-cart-items");
+    if (!state.promoCartItems.length) {
+        container.className = "span-2 empty-state";
+        container.textContent = "Adicione produtos para calcular os descontos.";
+        return;
+    }
+    container.className = "span-2";
+    container.innerHTML = state.promoCartItems.map(item => `<div class="promo-cart-line">
+        <span><strong>${formatNumber(item.quantidade)}× ${escapeHtml(item.nome)}</strong> · ${formatMoney(item.precoUnitario)} cada</span>
+        <button class="remove-order-item" type="button" data-remove-promo-product="${escapeHtml(item.produtoId)}" aria-label="Remover ${escapeHtml(item.nome)}">×</button>
+    </div>`).join("");
+}
+
+function renderPromoCartResult(result) {
+    state.promoCartResult = result;
+    const container = document.getElementById("promo-cart-result");
+    const items = Array.isArray(result.itens) ? result.itens : [];
+    container.innerHTML = `<strong>Resumo do carrinho ${escapeHtml(result.carrinhoId)}</strong><br>
+        Subtotal: ${formatMoney(result.subtotal)} · Descontos de campanhas: ${formatMoney(result.descontosCampanhas)}<br>
+        Desconto de cupom${result.cupomAplicado ? ` (${escapeHtml(result.cupomAplicado)})` : ""}: ${formatMoney(result.descontoCupom)}<br>
+        <strong>Total: ${formatMoney(result.total)}</strong>
+        ${result.campanhasAplicadas?.length ? `<br>Campanhas aplicadas: ${escapeHtml(result.campanhasAplicadas.join(", "))}` : ""}
+        ${items.length ? `<div class="promo-cart-breakdown">${items.map(item =>
+            `<div class="promo-cart-line"><span>${formatNumber(item.quantidade)}× ${escapeHtml(item.nome)} · desconto ${formatMoney(item.descontoUnitario)} por unidade</span><strong>${formatMoney(item.total)}</strong></div>`
+        ).join("")}</div>` : ""}`;
+    container.hidden = false;
+    document.getElementById("finalizar-carrinho").disabled =
+        !result.cupomAplicado || state.promoCartFinalized;
+}
+
+async function loadPromocoes() {
+    const [campaigns, coupons, products] = await Promise.all([
+        request(`${API.promocoes}/campanhas`),
+        request(`${API.promocoes}/cupons`),
+        request("/api/produtos/cardapio")
+    ]);
+    if (!Array.isArray(campaigns) || !Array.isArray(coupons) || !Array.isArray(products)) {
+        throw new Error("A API retornou dados inválidos para promoções.");
+    }
+    state.campanhas = campaigns;
+    state.cupons = coupons;
+    state.promoProducts = products;
+    renderCampanhas();
+    renderCupons();
+    renderPromoProducts();
+}
+
+async function runPromoStatusAction(kind, action, id) {
+    const route = `${API.promocoes}/${kind}/${encodeURIComponent(id)}/${action}`;
+    await request(route, { method: "POST" });
+    await loadPromocoes();
+    showToast(`${kind === "campanhas" ? "Campanha" : "Cupom"} atualizado.`);
+}
+
+function updateCampaignFields() {
+    const form = document.getElementById("campanha-form");
+    const type = form.elements.tipo.value;
+    form.elements.percentual.required = type !== "LEVE_3_PAGUE_2";
+}
+
+function optionalNumber(value) {
+    return value === "" || value === undefined ? null : Number(value);
+}
+
+async function submitCampaign(form) {
+    const values = formValues(form);
+    const type = values.tipo;
+    const hasTrigger = values.produtoGatilhoId || values.categoriaGatilho?.trim();
+    const hasTarget = values.produtoAlvoId || values.categoriaAlvo?.trim();
+    if (type === "COMBO" && (!hasTrigger || !hasTarget)) {
+        throw new Error("Informe um produto ou uma categoria para o gatilho e para o alvo do combo.");
+    }
+    if (type === "HAPPY_HOUR" && (!values.horaInicio || !values.horaFim)) {
+        throw new Error("Informe o horário inicial e final do happy hour.");
+    }
+    const eligibleProducts = values.produtosElegiveis
+        .split(",").map(value => value.trim()).filter(Boolean).map(Number);
+    if (eligibleProducts.some(id => !Number.isInteger(id) || id <= 0)) {
+        throw new Error("Os IDs de produtos elegíveis devem ser números inteiros positivos separados por vírgula.");
+    }
+    await request(`${API.promocoes}/campanhas`, {
+        method: "POST",
+        body: JSON.stringify({
+            nome: values.nome.trim(),
+            tipo,
+            modalidade: values.modalidade,
+            inicio: optionalValue(values.inicio),
+            fim: optionalValue(values.fim),
+            percentual: optionalNumber(values.percentual),
+            valorDesconto: null,
+            produtosElegiveis: eligibleProducts,
+            produtoGatilhoId: optionalNumber(values.produtoGatilhoId),
+            produtoAlvoId: optionalNumber(values.produtoAlvoId),
+            categoriaGatilho: optionalValue(values.categoriaGatilho?.trim()),
+            categoriaAlvo: optionalValue(values.categoriaAlvo?.trim()),
+            horaInicio: optionalValue(values.horaInicio),
+            horaFim: optionalValue(values.horaFim)
+        })
+    });
+    form.reset();
+    updateCampaignFields();
+    await loadPromocoes();
+    showToast("Campanha criada com sucesso.");
+}
+
+async function submitCoupon(form) {
+    const values = formValues(form);
+    await request(`${API.promocoes}/cupons`, {
+        method: "POST",
+        body: JSON.stringify({
+            codigo: values.codigo.trim(),
+            tipo: values.tipo,
+            valor: Number(values.valor),
+            valorMinimo: Number(values.valorMinimo),
+            inicio: optionalValue(values.inicio),
+            fim: optionalValue(values.fim),
+            limiteUsos: optionalNumber(values.limiteUsos)
+        })
+    });
+    form.reset();
+    await loadPromocoes();
+    showToast("Cupom cadastrado com sucesso.");
+}
+
+async function submitPromoCart(form) {
+    if (!state.promoCartItems.length) throw new Error("Adicione pelo menos um produto ao carrinho.");
+    const values = formValues(form);
+    const requestedId = values.id.trim();
+    if (!state.promoCartId) {
+        const cartId = await request(`${API.promocoes}/carrinhos`, {
+            method: "POST",
+            body: JSON.stringify({ id: requestedId, cpf: values.cpf.trim() || null })
+        });
+        state.promoCartId = typeof cartId === "string" ? cartId : requestedId;
+    } else if (requestedId !== state.promoCartId) {
+        throw new Error("Este carrinho já foi criado. Use “Novo carrinho” para iniciar outro.");
+    }
+    const result = await request(`${API.promocoes}/carrinhos/${encodeURIComponent(state.promoCartId)}/itens`, {
+        method: "POST",
+        body: JSON.stringify({ itens: state.promoCartItems })
+    });
+    state.promoCartFinalized = false;
+    renderPromoCartResult(result);
+    showToast("Carrinho calculado com as campanhas vigentes.");
+}
+
+function addPromoCartItem() {
+    const productId = Number(document.getElementById("promo-product-select").value);
+    const quantity = Number(document.getElementById("promo-product-quantity").value);
+    const product = state.promoProducts.find(item => Number(item.id) === productId);
+    if (!product) throw new Error("Selecione um produto ativo do cardápio.");
+    if (!Number.isInteger(quantity) || quantity <= 0) throw new Error("A quantidade deve ser um inteiro positivo.");
+    const category = product.categoria?.nome || product.categoria || "geral";
+    const existing = state.promoCartItems.find(item => Number(item.produtoId) === productId);
+    if (existing) existing.quantidade += quantity;
+    else state.promoCartItems.push({
+        produtoId: productId,
+        nome: product.nome,
+        categoria: String(category),
+        precoUnitario: Number(product.preco),
+        quantidade
+    });
+    renderPromoCartItems();
+}
+
+function resetPromoCart() {
+    state.promoCartItems = [];
+    state.promoCartId = null;
+    state.promoCartResult = null;
+    state.promoCartFinalized = false;
+    document.getElementById("carrinho-form").reset();
+    document.getElementById("promo-cart-id").value = newIdempotencyKey();
+    document.getElementById("promo-cart-result").hidden = true;
+    document.getElementById("finalizar-carrinho").disabled = true;
+    renderPromoCartItems();
+}
+
 document.querySelectorAll("[data-view]").forEach(button => {
-    button.addEventListener("click", () => showView(button.dataset.view));
+    button.addEventListener("click", () => {
+        const view = button.dataset.view;
+        showView(view);
+        if (view === "assinaturas") runAction(null, loadAssinaturas);
+        if (view === "promocoes") runAction(null, loadPromocoes);
+    });
 });
 
 document.querySelectorAll("[data-app-view]").forEach(button => {
@@ -678,7 +1331,17 @@ document.querySelectorAll("[data-app-view]").forEach(button => {
 });
 
 document.querySelectorAll("[data-order-screen]").forEach(button => {
-    button.addEventListener("click", () => showOrderStage(button.dataset.orderScreen));
+    button.addEventListener("click", () => {
+        if (button.dataset.orderScreen === "checkout" && state.currentOrder?.itens?.length) {
+            runAction(button, async () => {
+                await atualizarPromocoesPedido();
+                renderPaymentRows();
+                showOrderStage("checkout");
+            });
+            return;
+        }
+        showOrderStage(button.dataset.orderScreen);
+    });
 });
 
 document.getElementById("refresh-menu").addEventListener("click", event => {
@@ -712,9 +1375,22 @@ document.getElementById("review-order").addEventListener("click", () => {
     showOrderStage("customize");
 });
 
-document.getElementById("go-to-payment").addEventListener("click", () => {
-    renderPaymentRows();
-    showOrderStage("checkout");
+document.getElementById("go-to-payment").addEventListener("click", event => {
+    runAction(event.currentTarget, async () => {
+        await atualizarPromocoesPedido();
+        renderPaymentRows();
+        showOrderStage("checkout");
+    });
+});
+
+document.getElementById("pedido-cupom-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), () => aplicarCupomAoPedido(form));
+});
+
+document.getElementById("remover-cupom-pedido").addEventListener("click", event => {
+    runAction(event.currentTarget, removerCupomDoPedido);
 });
 
 document.getElementById("add-payment-row").addEventListener("click", () => {
@@ -725,6 +1401,10 @@ document.getElementById("payment-form").addEventListener("submit", event => {
     event.preventDefault();
     const form = event.currentTarget;
     runAction(form.querySelector('[type="submit"]'), () => submitPayment(form));
+});
+
+document.getElementById("confirmar-pedido-gratuito").addEventListener("click", event => {
+    runAction(event.currentTarget, confirmarPedidoGratuito);
 });
 
 document.getElementById("cashbox-open-form").addEventListener("submit", event => {
@@ -893,11 +1573,359 @@ document.getElementById("movement-form").addEventListener("submit", event => {
     });
 });
 
+document.getElementById("refresh-assinaturas").addEventListener("click", event => {
+    runAction(event.currentTarget, async () => {
+        await loadAssinaturas();
+        showToast("Dados de assinaturas atualizados.");
+    });
+});
+
+document.getElementById("plano-assinatura-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        const editing = Boolean(values.id);
+        await request(editing
+            ? `${API.assinaturas}/planos/${encodeURIComponent(values.id)}`
+            : `${API.assinaturas}/planos`, {
+            method: editing ? "PUT" : "POST",
+            body: JSON.stringify({
+                nome: values.nome.trim(),
+                periodicidade: values.periodicidade,
+                valorBase: Number(values.valorBase),
+                valorFrete: Number(values.valorFrete)
+            })
+        });
+        resetPlanForm();
+        await loadAssinaturas();
+        showToast(editing ? "Plano atualizado." : "Plano cadastrado com sucesso.");
+    });
+});
+
+document.getElementById("grao-assinatura-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        const notasSensoriais = values.notasSensoriais.split(",").map(note => note.trim()).filter(Boolean);
+        if (!notasSensoriais.length) throw new Error("Informe pelo menos uma nota sensorial.");
+        const editing = Boolean(values.id);
+        const payload = {
+            nome: values.nome.trim(),
+            torra: values.torra,
+            notasSensoriais,
+            estoqueUnidades: Number(values.estoqueUnidades)
+        };
+        await request(editing
+            ? `${API.assinaturas}/graos/${encodeURIComponent(values.id)}`
+            : `${API.assinaturas}/graos`, {
+            method: editing ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
+        resetGraoForm();
+        await loadAssinaturas();
+        showToast(editing ? "Grão atualizado." : "Grão cadastrado com sucesso.");
+    });
+});
+
+document.getElementById("graos-assinatura-list").addEventListener("click", event => {
+    const editButton = event.target.closest("[data-grain-edit]");
+    if (editButton) {
+        runAction(editButton, () => editGrao(editButton.dataset.grainEdit));
+        return;
+    }
+    const stockButton = event.target.closest("[data-grain-save-stock]");
+    if (!stockButton) return;
+    runAction(stockButton, async () => {
+        const id = stockButton.dataset.grainSaveStock;
+        const input = document.querySelector(`[data-grain-stock="${CSS.escape(id)}"]`);
+        const estoqueUnidades = Number(input?.value);
+        if (!Number.isInteger(estoqueUnidades) || estoqueUnidades < 0) {
+            throw new Error("O estoque deve ser um número inteiro igual ou maior que zero.");
+        }
+        await request(`${API.assinaturas}/graos/${encodeURIComponent(id)}/estoque`, {
+            method: "PATCH",
+            body: JSON.stringify({ estoqueUnidades })
+        });
+        await loadAssinaturas();
+        showToast("Estoque do grão atualizado.");
+    });
+});
+
+document.getElementById("faixa-cep-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        await request(`${API.assinaturas}/faixas-cep`, {
+            method: "POST",
+            body: JSON.stringify({
+                cepInicial: values.cepInicial.trim(),
+                cepFinal: values.cepFinal.trim(),
+                regiao: values.regiao.trim()
+            })
+        });
+        form.reset();
+        await loadAssinaturas();
+        showToast("Faixa de CEP cadastrada.");
+    });
+});
+
+document.getElementById("faixas-cep-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-cep-delete]");
+    if (!button) return;
+    runAction(button, async () => {
+        await request(`${API.assinaturas}/faixas-cep/${encodeURIComponent(button.dataset.cepDelete)}`, {
+            method: "DELETE"
+        });
+        await loadAssinaturas();
+        showToast("Faixa de CEP removida.");
+    });
+});
+
+document.getElementById("feriado-assinatura-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        const nacional = form.elements.nacional.checked;
+        await request(`${API.assinaturas}/feriados`, {
+            method: "POST",
+            body: JSON.stringify({
+                data: values.data,
+                descricao: values.descricao.trim(),
+                nacional,
+                municipio: nacional ? "" : values.municipio.trim()
+            })
+        });
+        form.reset();
+        updateHolidayMunicipalityField();
+        await loadAssinaturas();
+        showToast("Feriado cadastrado.");
+    });
+});
+
+document.getElementById("feriado-assinatura-form").elements.nacional.addEventListener("change", updateHolidayMunicipalityField);
+
+document.getElementById("feriados-assinatura-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-holiday-delete]");
+    if (!button) return;
+    runAction(button, async () => {
+        await request(`${API.assinaturas}/feriados/${encodeURIComponent(button.dataset.holidayDelete)}`, {
+            method: "DELETE"
+        });
+        await loadAssinaturas();
+        showToast("Feriado removido.");
+    });
+});
+
+document.getElementById("notificacoes-assinatura-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-notification-sent]");
+    if (!button) return;
+    runAction(button, async () => {
+        await request(`${API.assinaturas}/notificacoes/${encodeURIComponent(button.dataset.notificationSent)}/enviada`, {
+            method: "POST"
+        });
+        await loadAssinaturas();
+        showToast("Notificação marcada como enviada.");
+    });
+});
+
+document.getElementById("processar-cobrancas").addEventListener("click", event => {
+    runAction(event.currentTarget, async () => {
+        const orders = await request(`${API.assinaturas}/cobrancas/processar`, { method: "POST" });
+        if (!Array.isArray(orders)) throw new Error("A API retornou uma lista de cobranças inválida.");
+        const result = document.getElementById("cobrancas-result");
+        result.innerHTML = `<strong>Processamento concluído.</strong><br>${orders.length} cobrança(s) processada(s).`;
+        result.hidden = false;
+        await loadAssinaturas();
+        showToast("Cobranças agendadas processadas.");
+    });
+});
+
+document.getElementById("planos-assinatura-list").addEventListener("click", event => {
+    const editButton = event.target.closest("[data-plan-edit]");
+    if (editButton) {
+        runAction(editButton, () => editPlan(editButton.dataset.planEdit));
+        return;
+    }
+    const button = event.target.closest("[data-plan-action]");
+    if (button) runAction(button, () => runPlanAction(button.dataset.planAction, button.dataset.planId));
+});
+
+document.getElementById("cancelar-edicao-plano").addEventListener("click", resetPlanForm);
+
+document.getElementById("contratar-assinatura-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        validateSignatureRoast(values.graoId, values.torra);
+        await request(API.assinaturas, {
+            method: "POST",
+            body: JSON.stringify({
+                clienteId: values.clienteId.trim(),
+                planoId: Number(values.planoId),
+                cep: values.cep.trim(),
+                graoId: Number(values.graoId),
+                torra: values.torra,
+                moagem: values.moagem
+            })
+        });
+        form.reset();
+        await loadAssinaturas();
+        showToast("Solicitação de assinatura registrada.");
+    });
+});
+
+document.getElementById("assinaturas-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-assinatura-action]");
+    if (button) {
+        runAction(button, () => runAssinaturaAction(
+            button.dataset.assinaturaAction, button.dataset.assinaturaId
+        ));
+    }
+});
+
+document.getElementById("preferencias-assinatura-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        validateSignatureRoast(values.graoId, values.torra);
+        await request(`${API.assinaturas}/${encodeURIComponent(values.id)}/preferencias`, {
+            method: "PUT",
+            body: JSON.stringify({
+                cep: values.cep.trim(),
+                graoId: Number(values.graoId),
+                torra: values.torra,
+                moagem: values.moagem
+            })
+        });
+        await loadAssinaturas();
+        showToast("Preferências da assinatura atualizadas.");
+    });
+});
+
+document.getElementById("assinatura-grao").addEventListener("change", event => {
+    updateSignatureRoast(event.currentTarget);
+});
+
+document.querySelectorAll(".assinatura-grao-select").forEach(select => {
+    select.addEventListener("change", () => updateSignatureRoast(select));
+});
+
+document.getElementById("refresh-promocoes").addEventListener("click", event => {
+    runAction(event.currentTarget, async () => {
+        await loadPromocoes();
+        showToast("Campanhas, cupons e produtos atualizados.");
+    });
+});
+
+document.getElementById("campanha-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), () => submitCampaign(form));
+});
+
+document.getElementById("campanha-form").elements.tipo.addEventListener("change", updateCampaignFields);
+
+document.getElementById("cupom-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), () => submitCoupon(form));
+});
+
+document.getElementById("campanhas-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-promo-action]");
+    if (button) runAction(button, () => runPromoStatusAction(
+        button.dataset.promoKind, button.dataset.promoAction, button.dataset.promoId
+    ));
+});
+
+document.getElementById("cupons-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-promo-action]");
+    if (button) runAction(button, () => runPromoStatusAction(
+        button.dataset.promoKind, button.dataset.promoAction, button.dataset.promoId
+    ));
+});
+
+document.getElementById("ocupacao-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        const values = formValues(form);
+        await request(`${API.promocoes}/ocupacao`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                comandasAbertas: Number(values.comandasAbertas),
+                capacidade: Number(values.capacidade)
+            })
+        });
+        showToast("Ocupação da loja atualizada.");
+    });
+});
+
+document.getElementById("add-promo-product").addEventListener("click", event => {
+    runAction(event.currentTarget, addPromoCartItem);
+});
+
+document.getElementById("promo-cart-items").addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-promo-product]");
+    if (!button) return;
+    state.promoCartItems = state.promoCartItems.filter(
+        item => String(item.produtoId) !== button.dataset.removePromoProduct
+    );
+    renderPromoCartItems();
+});
+
+document.getElementById("carrinho-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), () => submitPromoCart(form));
+});
+
+document.getElementById("cupom-aplicar-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        if (!state.promoCartId) throw new Error("Calcule o carrinho antes de aplicar um cupom.");
+        const values = formValues(form);
+        const result = await request(`${API.promocoes}/carrinhos/${encodeURIComponent(state.promoCartId)}/cupom`, {
+            method: "POST",
+            body: JSON.stringify({ codigo: values.codigo.trim() })
+        });
+        state.promoCartFinalized = false;
+        renderPromoCartResult(result);
+        showToast(`Cupom ${values.codigo.trim()} aplicado.`);
+    });
+});
+
+document.getElementById("finalizar-carrinho").addEventListener("click", event => {
+    runAction(event.currentTarget, async () => {
+        if (!state.promoCartId || !state.promoCartResult?.cupomAplicado) {
+            throw new Error("Aplique um cupom válido antes de confirmar seu uso.");
+        }
+        const result = await request(`${API.promocoes}/carrinhos/${encodeURIComponent(state.promoCartId)}/finalizacao`, {
+            method: "POST"
+        });
+        state.promoCartFinalized = true;
+        renderPromoCartResult(result);
+        showToast("Uso do cupom registrado. Nenhum pedido ou pagamento foi criado.");
+    });
+});
+
+document.getElementById("novo-promo-carrinho").addEventListener("click", resetPromoCart);
+
 document.getElementById("today-label").textContent = new Intl.DateTimeFormat("pt-BR", {
     weekday: "short", day: "2-digit", month: "short", year: "numeric"
 }).format(new Date());
 
 updateMovementFields();
+updateCampaignFields();
+updateHolidayMunicipalityField();
+resetPromoCart();
 renderPaymentRows();
 renderOrder();
 runAction(null, loadMenu);

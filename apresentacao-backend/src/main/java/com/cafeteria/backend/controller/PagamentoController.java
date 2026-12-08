@@ -5,6 +5,7 @@ import com.cafeteria.aplicacao.checkout.ParcelaDePagamento;
 import com.cafeteria.aplicacao.checkout.ResultadoDoCheckout;
 import com.cafeteria.aplicacao.checkout.SituacaoDoCheckout;
 import com.cafeteria.aplicacao.pagamento.PagamentoServico;
+import com.cafeteria.aplicacao.promocoes.service.PedidoPromocaoServico;
 import com.cafeteria.compartilhado.domain.ClienteId;
 import com.cafeteria.compartilhado.domain.Dinheiro;
 import com.cafeteria.compartilhado.domain.PedidoId;
@@ -47,20 +48,30 @@ public class PagamentoController {
 
     private final CheckoutServico checkout;
     private final PagamentoServico pagamentos;
+    private final PedidoPromocaoServico promocoes;
 
-    public PagamentoController(CheckoutServico checkout, PagamentoServico pagamentos) {
+    public PagamentoController(
+            CheckoutServico checkout, PagamentoServico pagamentos, PedidoPromocaoServico promocoes) {
         this.checkout = checkout;
         this.pagamentos = pagamentos;
+        this.promocoes = promocoes;
     }
 
     @PostMapping
     @Operation(summary = "Paga o pedido com uma ou mais formas (split). Repetir a chave de idempotência devolve o 1º resultado")
     public ResultadoDto pagar(@PathVariable UUID pedidoId, @RequestBody List<Parcela> parcelas) {
+        PedidoId id = new PedidoId(pedidoId);
+        if (!pagamentos.existeParaPedido(id)) {
+            promocoes.recalcularParaPagamento(id);
+        }
         List<ParcelaDePagamento> entrada = parcelas.stream().map(p -> new ParcelaDePagamento(p.forma(),
                 new Dinheiro(p.valor()), p.chaveDeIdempotencia(),
                 p.clienteId() == null ? null : new ClienteId(p.clienteId()),
                 p.caixaId() == null ? null : new CaixaId(p.caixaId()))).toList();
-        ResultadoDoCheckout r = checkout.pagar(new PedidoId(pedidoId), entrada);
+        ResultadoDoCheckout r = checkout.pagar(id, entrada);
+        if (r.situacao() == SituacaoDoCheckout.CONFIRMADO) {
+            promocoes.registrarUsoDoCupom(id);
+        }
         return new ResultadoDto(r.situacao(), r.mensagem(), PedidoController.PedidoDto.de(r.pedido()),
                 r.pagamento() == null ? null : PagamentoDto.de(r.pagamento()));
     }

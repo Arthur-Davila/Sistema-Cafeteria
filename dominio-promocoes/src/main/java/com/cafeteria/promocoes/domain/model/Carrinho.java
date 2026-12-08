@@ -39,6 +39,9 @@ public class Carrinho {
     }
     public void aplicarCupom(Long cupomId) { this.cupomId = cupomId; }
     public void removerCupom() { this.cupomId = null; }
+    public void atualizarClienteCpf(String cpf) {
+        this.clienteCpf = cpf == null ? null : cpf.replaceAll("\\D", "");
+    }
     public String getId() { return id; }
     public String getClienteCpf() { return clienteCpf; }
     public Long getCupomId() { return cupomId; }

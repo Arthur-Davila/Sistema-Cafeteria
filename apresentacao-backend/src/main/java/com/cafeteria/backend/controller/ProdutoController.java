@@ -58,7 +58,7 @@ public class ProdutoController {
         return cardapioService.listarTodosProdutos();
     }
 
-    @GetMapping("/cardapio")
+    @GetMapping("/produtos/cardapio")
     public List<Produto> consultarCardapio(@RequestParam(required = false) Long categoriaId) {
         if (categoriaId != null) {
             return cardapioService.listarCardapioPorCategoria(categoriaId);

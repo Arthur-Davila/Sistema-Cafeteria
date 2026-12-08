@@ -24,6 +24,11 @@ public class TratadorDeErros {
         return resposta(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> estadoInvalido(IllegalStateException e) {
+        return resposta(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    }
+
     @ExceptionHandler({IllegalArgumentException.class, NullPointerException.class})
     public ResponseEntity<Map<String, String>> requisicaoInvalida(RuntimeException e) {
         return resposta(HttpStatus.BAD_REQUEST, e.getMessage() == null ? "Requisição inválida." : e.getMessage());

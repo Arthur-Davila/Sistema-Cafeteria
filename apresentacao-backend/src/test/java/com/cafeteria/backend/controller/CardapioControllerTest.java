@@ -17,7 +17,7 @@ class CardapioControllerTest {
     @Test
     void listaSomenteProdutosAtivosComDadosParaAInterface() {
         ProdutoDoCardapio ativo = new ProdutoDoCardapio(
-                ProdutoId.novo(), "Café", Dinheiro.reais(12), 3, TipoEstacao.BAR, true);
+                ProdutoId.novo(), "Café", Dinheiro.reais(12), 3, TipoEstacao.BAR, true, 17L, "bebidas");
         ProdutoDoCardapio inativo = new ProdutoDoCardapio(
                 ProdutoId.novo(), "Produto indisponível", Dinheiro.reais(8), 2, TipoEstacao.BAR, false);
         PortaDeCardapio cardapio = new PortaDeCardapio() {
@@ -38,5 +38,7 @@ class CardapioControllerTest {
         assertEquals(ativo.id().valor(), produtos.get(0).id());
         assertEquals("Café", produtos.get(0).nome());
         assertEquals(0, Dinheiro.reais(12).valor().compareTo(produtos.get(0).preco()));
+        assertEquals(17L, produtos.get(0).promocaoProdutoId());
+        assertEquals("bebidas", produtos.get(0).categoria());
     }
 }

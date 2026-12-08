@@ -2,6 +2,12 @@
 
 A funcionalidade está disponível na API REST sob `/api/assinaturas`. Os clientes são identificados pelo `clienteId` fornecido na requisição; autenticação e cadastro de clientes não fazem parte do sistema atual.
 
+## Interface web
+
+Na interface principal, abra **Estoque** e escolha **Assinaturas** na navegação lateral. A tela permite cadastrar e editar planos e grãos, ajustar estoque, manter faixas de CEP e feriados, contratar e administrar assinaturas, consultar cotações e históricos, e acompanhar notificações pendentes.
+
+O processamento de cobranças depende de um gateway configurado. Marcar uma notificação como enviada não dispara e-mail ou SMS; faça isso somente depois que a integração de entrega confirmar o envio.
+
 ## Operação
 
 - Planos: `GET/POST /planos`, `PUT/DELETE /planos/{id}`, `POST /planos/{id}/ativacao`. A exclusão desativa o plano; `GET /planos?incluirInativos=true` inclui planos inativos.
