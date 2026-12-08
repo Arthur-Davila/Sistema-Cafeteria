@@ -26,12 +26,14 @@ public class Pedido {
     private StatusPedido status;
     private final List<ItemPedido> itens;
     private final List<RegistroDeStatus> historico;
+    private Dinheiro descontoPromocional;
     private boolean emFilaDeEspera;
     private int minutosEstimados;
     private boolean cancelamentoPendenteDeAprovacao;
 
     private Pedido(PedidoId id, Canal canal, ClienteId clienteId, Instant criadoEm, StatusPedido status,
-                   List<ItemPedido> itens, List<RegistroDeStatus> historico, boolean emFilaDeEspera,
+                   List<ItemPedido> itens, List<RegistroDeStatus> historico, Dinheiro descontoPromocional,
+                   boolean emFilaDeEspera,
                    int minutosEstimados, boolean cancelamentoPendenteDeAprovacao) {
         this.id = Objects.requireNonNull(id);
         this.canal = Objects.requireNonNull(canal, "O canal é obrigatório.");
@@ -40,6 +42,7 @@ public class Pedido {
         this.status = Objects.requireNonNull(status);
         this.itens = new ArrayList<>(itens);
         this.historico = new ArrayList<>(historico);
+        this.descontoPromocional = Objects.requireNonNull(descontoPromocional);
         this.emFilaDeEspera = emFilaDeEspera;
         this.minutosEstimados = minutosEstimados;
         this.cancelamentoPendenteDeAprovacao = cancelamentoPendenteDeAprovacao;
@@ -48,7 +51,7 @@ public class Pedido {
     /** Cria um pedido novo, ainda no carrinho (AGUARDANDO_PAGAMENTO). */
     public static Pedido novo(Canal canal, ClienteId clienteId, Instant agora) {
         Pedido pedido = new Pedido(PedidoId.novo(), canal, clienteId, agora, StatusPedido.AGUARDANDO_PAGAMENTO,
-                List.of(), List.of(), false, 0, false);
+                List.of(), List.of(), Dinheiro.ZERO, false, 0, false);
         pedido.historico.add(new RegistroDeStatus(StatusPedido.AGUARDANDO_PAGAMENTO, agora, "Pedido criado"));
         return pedido;
     }
@@ -56,9 +59,10 @@ public class Pedido {
     /** Usado pela camada de persistência para recriar o agregado sem passar pelas regras. */
     public static Pedido reconstituir(PedidoId id, Canal canal, ClienteId clienteId, Instant criadoEm,
                                       StatusPedido status, List<ItemPedido> itens, List<RegistroDeStatus> historico,
-                                      boolean emFilaDeEspera, int minutosEstimados,
+                                      Dinheiro descontoPromocional, boolean emFilaDeEspera, int minutosEstimados,
                                       boolean cancelamentoPendenteDeAprovacao) {
-        return new Pedido(id, canal, clienteId, criadoEm, status, itens, historico, emFilaDeEspera,
+        return new Pedido(id, canal, clienteId, criadoEm, status, itens, historico, descontoPromocional,
+                emFilaDeEspera,
                 minutosEstimados, cancelamentoPendenteDeAprovacao);
     }
 
@@ -73,6 +77,7 @@ public class Pedido {
 
     public void adicionarItem(ItemPedido novo) {
         garantirQuePodeSerAlterado();
+        descontoPromocional = Dinheiro.ZERO;
         for (int i = 0; i < itens.size(); i++) {
             ItemPedido existente = itens.get(i);
             if (existente.produtoId().equals(novo.produtoId())) {
@@ -89,10 +94,24 @@ public class Pedido {
         if (!removido) {
             throw new RegraDeNegocioException("O produto não está no pedido.");
         }
+        descontoPromocional = Dinheiro.ZERO;
+    }
+
+    public void aplicarDescontoPromocional(Dinheiro desconto) {
+        garantirQuePodeSerAlterado();
+        Objects.requireNonNull(desconto, "O desconto promocional é obrigatório.");
+        if (desconto.ehNegativo() || desconto.ehMaiorQue(subtotal())) {
+            throw new RegraDeNegocioException("O desconto promocional deve estar entre zero e o subtotal do pedido.");
+        }
+        descontoPromocional = desconto;
+    }
+
+    public Dinheiro subtotal() {
+        return itens.stream().map(ItemPedido::subtotal).reduce(Dinheiro.ZERO, Dinheiro::somar);
     }
 
     public Dinheiro total() {
-        return itens.stream().map(ItemPedido::subtotal).reduce(Dinheiro.ZERO, Dinheiro::somar);
+        return subtotal().subtrair(descontoPromocional);
     }
 
     // ------------------------------------------------------------------ ciclo de vida
@@ -196,6 +215,7 @@ public class Pedido {
     public boolean emFilaDeEspera() { return emFilaDeEspera; }
     public int minutosEstimados() { return minutosEstimados; }
     public boolean cancelamentoPendenteDeAprovacao() { return cancelamentoPendenteDeAprovacao; }
+    public Dinheiro descontoPromocional() { return descontoPromocional; }
     public List<ItemPedido> itens() { return Collections.unmodifiableList(itens); }
     public List<RegistroDeStatus> historico() { return Collections.unmodifiableList(historico); }
 

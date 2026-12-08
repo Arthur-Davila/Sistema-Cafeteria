@@ -19,6 +19,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,6 +73,20 @@ class CheckoutServicoTest {
         assertEquals(SituacaoDoCheckout.PAGAMENTO_PENDENTE, resultado.situacao());
         assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, c.pedidoServico.buscar(pedido.id()).status());
         assertEquals(50, c.estoque.quantidade(c.cappuccino.id()));
+    }
+
+    @Test
+    void pedidoComDescontoTotalPodeSerConfirmadoSemTransacaoDePagamento() {
+        Pedido pedido = c.pedidoServico.iniciar(Canal.APP, null);
+        c.pedidoServico.adicionarItem(pedido.id(), c.cappuccino.id(), 1);
+        c.pedidoServico.aplicarDescontoPromocional(pedido.id(), pedido.subtotal());
+
+        ResultadoDoCheckout resultado = c.checkout.pagar(pedido.id(), List.of());
+
+        assertEquals(SituacaoDoCheckout.CONFIRMADO, resultado.situacao());
+        assertEquals(Dinheiro.ZERO, resultado.pedido().total());
+        assertNull(resultado.pagamento());
+        assertEquals(StatusPedido.RECEBIDO, resultado.pedido().status());
     }
 
     @Test

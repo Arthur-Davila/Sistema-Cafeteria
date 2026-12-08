@@ -37,11 +37,13 @@ public class PedidoController {
                           String setor) {}
     public record HistoricoDto(StatusPedido status, Instant em, String observacao) {}
     public record PedidoDto(UUID id, Canal canal, StatusPedido status, boolean emFilaDeEspera, int minutosEstimados,
-                            boolean cancelamentoPendenteDeAprovacao, BigDecimal total, List<ItemDto> itens,
+                            boolean cancelamentoPendenteDeAprovacao, BigDecimal subtotal,
+                            BigDecimal descontoPromocional, BigDecimal total, List<ItemDto> itens,
                             List<HistoricoDto> historico) {
         static PedidoDto de(Pedido p, Map<SetorId, String> nomesDosSetores) {
             return new PedidoDto(p.id().valor(), p.canal(), p.status(), p.emFilaDeEspera(), p.minutosEstimados(),
-                    p.cancelamentoPendenteDeAprovacao(), p.total().valor(),
+                    p.cancelamentoPendenteDeAprovacao(), p.subtotal().valor(), p.descontoPromocional().valor(),
+                    p.total().valor(),
                     p.itens().stream().map(i -> new ItemDto(i.produtoId().valor(), i.nomeProduto(),
                             i.precoUnitario().valor(), i.quantidade(), i.subtotal().valor(),
                             nomesDosSetores.getOrDefault(i.setor(), i.setor().toString()))).toList(),

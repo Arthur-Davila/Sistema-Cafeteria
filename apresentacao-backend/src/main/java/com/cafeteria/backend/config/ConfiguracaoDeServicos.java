@@ -2,7 +2,7 @@ package com.cafeteria.backend.config;
 
 import com.cafeteria.aplicacao.checkout.CancelamentoServico;
 import com.cafeteria.aplicacao.checkout.CheckoutServico;
-import com.cafeteria.backend.simulado.CardapioSimulado;
+import com.cafeteria.backend.adapter.CardapioProdutoAdapter;
 import com.cafeteria.backend.simulado.CarteiraDeFidelidadeSimulada;
 import com.cafeteria.backend.simulado.EstoqueSimulado;
 import com.cafeteria.backend.simulado.GatewayDeCartaoSimulado;
@@ -27,6 +27,7 @@ import com.cafeteria.aplicacao.pedido.EstacaoServico;
 import com.cafeteria.aplicacao.pedido.NotificadorDeStatus;
 import com.cafeteria.aplicacao.pedido.PedidoServico;
 import com.cafeteria.aplicacao.pedido.PortaDeCardapio;
+import com.cafeteria.aplicacao.cardapio.service.CardapioService;
 import com.cafeteria.aplicacao.pedido.PortaDeEstoque;
 import com.cafeteria.aplicacao.pedido.PortaDeNotificacao;
 import com.cafeteria.aplicacao.pedido.PublicadorDeStatusDePedido;
@@ -73,14 +74,13 @@ public class ConfiguracaoDeServicos {
     // ------------------------------------------------------------------ portas SIMULADAS (trocar quando os outros contextos existirem)
 
     @Bean
-    PortaDeCardapio portaDeCardapio(Clock relogio) {
-        // PROXY de cache na frente do cardápio (F12, simulado enquanto o outro integrante não entrega)
-        return new CardapioComCache(new CardapioSimulado(), Duration.ofMinutes(1), relogio);
+    PortaDeCardapio portaDeCardapio(CardapioService cardapio, Clock relogio) {
+        return new CardapioComCache(new CardapioProdutoAdapter(cardapio), Duration.ofMinutes(1), relogio);
     }
 
     @Bean
-    PortaDeEstoque portaDeEstoque() {
-        return new EstoqueSimulado();       // F03 Estoque
+    PortaDeEstoque portaDeEstoque(PortaDeCardapio cardapio) {
+        return new EstoqueSimulado(cardapio.listarAtivos());       // F03 Estoque
     }
 
     @Bean

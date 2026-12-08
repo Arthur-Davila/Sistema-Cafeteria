@@ -3,7 +3,9 @@ package com.cafeteria.backend.simulado;
 import com.cafeteria.compartilhado.domain.PedidoId;
 import com.cafeteria.compartilhado.domain.ProdutoId;
 import com.cafeteria.aplicacao.pedido.PortaDeEstoque;
+import com.cafeteria.aplicacao.pedido.ProdutoDoCardapio;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,9 +21,13 @@ public class EstoqueSimulado implements PortaDeEstoque {
         quantidades.put(CardapioSimulado.CROISSANT.id(), 5);
     }
 
+    public EstoqueSimulado(List<ProdutoDoCardapio> produtos) {
+        produtos.forEach(produto -> quantidades.put(produto.id(), 100));
+    }
+
     @Override
     public int quantidadeFisicaDisponivel(ProdutoId produtoId) {
-        return quantidades.getOrDefault(produtoId, 0);
+        return quantidades.computeIfAbsent(produtoId, ignored -> 100);
     }
 
     @Override

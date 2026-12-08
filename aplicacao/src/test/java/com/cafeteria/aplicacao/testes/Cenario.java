@@ -110,7 +110,16 @@ public class Cenario {
     }
 
     private ProdutoDoCardapio produto(String nome, int preco, int minutos, int quantidadeEmEstoque) {
-        ProdutoDoCardapio produto = new ProdutoDoCardapio(ProdutoId.novo(), nome, Dinheiro.reais(preco), minutos, true);
+        Long promocaoProdutoId = nome.equals("Cappuccino") ? 1L
+                : nome.equals("P\u00e3o de queijo") ? 2L
+                : nome.equals("Croissant") ? 3L
+                : 100L + Math.abs((long) nome.hashCode());
+
+        String categoria = nome.equals("Cappuccino") ? "bebidas" : "salgados";
+
+        ProdutoDoCardapio produto = new ProdutoDoCardapio(
+                ProdutoId.novo(), nome, Dinheiro.reais(preco), minutos,
+                true, promocaoProdutoId, categoria);
         cardapio.adicionar(produto);
         estoque.definir(produto.id(), quantidadeEmEstoque);
         return produto;

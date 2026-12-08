@@ -69,6 +69,21 @@ public class PromocaoService {
         return carrinhos.salvar(carrinho);
     }
 
+    @Transactional
+    public Carrinho sincronizarCarrinhoPedido(String carrinhoId, String cpf, List<ItemCarrinhoRequest> itens) {
+        Carrinho carrinho = carrinhos.buscarPorId(carrinhoId)
+                .orElseGet(() -> new Carrinho(carrinhoId, cpf));
+        if (cpf != null && !cpf.isBlank()) {
+            carrinho.atualizarClienteCpf(cpf);
+        }
+        carrinho.limpar();
+        for (ItemCarrinhoRequest item : itens) {
+            carrinho.adicionar(new ItemCarrinho(
+                    item.produtoId(), item.nome(), item.categoria(), item.precoUnitario(), item.quantidade()));
+        }
+        return carrinhos.salvar(carrinho);
+    }
+
     @Transactional(readOnly = true)
     public ResultadoCarrinho calcular(String carrinhoId) {
         Carrinho carrinho = obterCarrinho(carrinhoId);
@@ -100,6 +115,24 @@ public class PromocaoService {
             usos.salvar(new CupomUso(cupom.getId(), carrinho.getClienteCpf(), carrinhoId));
         }
         return resultado;
+    }
+
+    @Transactional
+    public ResultadoCarrinho removerCupom(String carrinhoId) {
+        Carrinho carrinho = obterCarrinho(carrinhoId);
+        carrinho.removerCupom();
+        carrinhos.salvar(carrinho);
+        return calcularCarrinho(carrinho, LocalDate.now(clock), LocalTime.now(clock));
+    }
+
+    @Transactional(readOnly = true)
+    public void validarCupomParaCheckout(String carrinhoId) {
+        Carrinho carrinho = obterCarrinho(carrinhoId);
+        if (carrinho.getCupomId() == null) return;
+        Cupom cupom = cupons.buscarPorId(carrinho.getCupomId())
+                .orElseThrow(() -> new IllegalStateException("Cupom do carrinho nao encontrado"));
+        BigDecimal subtotal = calcularCarrinho(carrinho, LocalDate.now(clock), LocalTime.now(clock)).subtotal();
+        validarCupom(cupom, carrinho, subtotal);
     }
 
     @Transactional

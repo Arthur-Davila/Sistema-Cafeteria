@@ -2,6 +2,7 @@ package com.cafeteria.aplicacao.pedido;
 
 import com.cafeteria.aplicacao.compartilhado.RecursoNaoEncontradoException;
 import com.cafeteria.compartilhado.domain.ClienteId;
+import com.cafeteria.compartilhado.domain.Dinheiro;
 import com.cafeteria.compartilhado.domain.FuncionarioId;
 import com.cafeteria.compartilhado.domain.PedidoId;
 import com.cafeteria.compartilhado.domain.ProdutoId;
@@ -139,6 +140,12 @@ public class PedidoServico {
         Pedido pedido = buscar(pedidoId);
         pedido.removerItem(produtoId);
         liberarReservasDoProduto(pedidoId, produtoId);
+        return pedidos.salvar(pedido);
+    }
+
+    public Pedido aplicarDescontoPromocional(PedidoId pedidoId, Dinheiro desconto) {
+        Pedido pedido = buscar(pedidoId);
+        pedido.aplicarDescontoPromocional(desconto);
         return pedidos.salvar(pedido);
     }
 

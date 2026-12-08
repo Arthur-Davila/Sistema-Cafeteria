@@ -35,6 +35,18 @@ public class CheckoutServico {
         if (pedido.status() != StatusPedido.AGUARDANDO_PAGAMENTO) {
             throw new RegraDeNegocioException("O pedido não está aguardando pagamento (status " + pedido.status() + ").");
         }
+        if (pedido.total().ehZero()) {
+            try {
+                pedido = pedidos.confirmarPagamento(pedidoId);
+                return new ResultadoDoCheckout(
+                        SituacaoDoCheckout.CONFIRMADO, pedido, null, "Pedido recebido; o desconto cobriu o total.");
+            } catch (ItemIndisponivelException e) {
+                pedido = pedidos.cancelarPorSistema(pedidoId, "Item esgotado: " + e.nomeProduto());
+                return new ResultadoDoCheckout(
+                        SituacaoDoCheckout.ESTORNADO_POR_FALTA_DE_ESTOQUE, pedido, null,
+                        e.getMessage() + " O pedido foi cancelado sem cobrança.");
+            }
+        }
         Pagamento pagamento = pagamentos.abrirPara(pedidoId, pedido.total());
 
         for (ParcelaDePagamento parcela : parcelas) {

@@ -45,8 +45,11 @@ class MapeamentosTest {
     @Test
     void pedidoSobreviveAIdaEVolta() {
         Pedido original = Pedido.novo(Canal.APP, ClienteId.novo(), AGORA);
-        original.adicionarItem(new ItemPedido(ProdutoId.novo(), "Cappuccino", Dinheiro.de("12.50"), 2, 3, SetorId.novo()));
-        original.adicionarItem(new ItemPedido(ProdutoId.novo(), "Pão de queijo", Dinheiro.reais(6), 1, 4, SetorId.novo()));
+        original.adicionarItem(new ItemPedido(
+                ProdutoId.novo(), "Cappuccino", Dinheiro.de("12.50"), 2, 3, SetorId.novo()));
+        original.adicionarItem(new ItemPedido(
+                ProdutoId.novo(), "P\u00e3o de queijo", Dinheiro.reais(6), 1, 4, SetorId.novo()));
+        original.aplicarDescontoPromocional(Dinheiro.reais(5));
         original.confirmarPagamento(AGORA);
         original.definirRoteamento(false, 7);
         original.iniciarPreparo(AGORA);
@@ -59,7 +62,9 @@ class MapeamentosTest {
         assertEquals(original.canal(), volta.canal());
         assertEquals(original.clienteId(), volta.clienteId());
         assertEquals(original.itens(), volta.itens());
-        assertEquals(Dinheiro.de("31.00"), volta.total());
+        assertEquals(Dinheiro.de("31.00"), volta.subtotal());
+        assertEquals(Dinheiro.reais(5), volta.descontoPromocional());
+        assertEquals(Dinheiro.de("26.00"), volta.total());
         assertEquals(original.historico(), volta.historico());
         assertEquals(7, volta.minutosEstimados());
         assertTrue(volta.cancelamentoPendenteDeAprovacao());

@@ -209,8 +209,29 @@ input[type="date"] { color: #766b64; }
 .optional { display: inline; color: #aaa19a; font-size: 9px; font-weight: 400; }
 .span-2 { grid-column: span 2; }
 .form-actions { display: flex; justify-content: flex-end; margin-top: 3px; }
+.table-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.checkbox-label { display: flex; align-items: center; gap: 8px; }
+.checkbox-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--espresso); }
+.subsection-title { margin: 18px 0 10px; color: #49352f; font-family: "Playfair Display", Georgia, serif; font-size: 15px; }
 .result-box { margin-top: 16px; padding: 12px; border: 1px solid #d9eae1; border-radius: 7px; background: #f3faf6; color: #426a57; font-size: 10px; line-height: 1.7; }
 .result-box strong { color: #2e5744; }
+.spaced-surface { margin-top: 15px; }
+.compact-form { margin-top: 15px; }
+.management-list { display: grid; gap: 10px; }
+.management-card { display: grid; gap: 10px; padding: 14px; border: 1px solid #f0eae4; border-radius: 8px; background: #fff; }
+.management-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.management-card-head strong { color: #44332e; font-size: 11px; }
+.management-card-head small { display: block; margin-top: 4px; color: #96877d; font-size: 9px; }
+.management-meta { display: flex; flex-wrap: wrap; gap: 7px 15px; color: #7e7169; font-size: 9px; }
+.management-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; }
+.management-actions label { width: min(185px, 100%); }
+.management-actions .button { min-height: 32px; padding: 0 10px; font-size: 9px; }
+.management-card .result-box { margin-top: 0; }
+.promo-cart-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1eeeb; color: #5b524d; font-size: 10px; }
+.promo-cart-line:last-child { border-bottom: 0; }
+.promo-cart-line strong { color: #44332e; }
+.promo-cart-line button { flex: 0 0 auto; }
+.management-list .empty-state { padding: 14px 4px; }
 
 .trace-search { margin-bottom: 15px; padding: 16px 19px; }
 .trace-search form { display: grid; grid-template-columns: minmax(175px, .8fr) minmax(180px, 1.3fr) auto auto; align-items: end; gap: 10px; }
@@ -288,6 +309,9 @@ input[type="date"] { color: #766b64; }
     .note-banner .text-button { margin-left: 31px; }
     .form-grid, .movement-grid { grid-template-columns: 1fr; }
     .span-2 { grid-column: auto; }
+    .management-card-head { flex-direction: column; }
+    .management-actions { align-items: stretch; }
+    .management-actions label { width: 100%; }
     .trace-search form { grid-template-columns: 1fr 1fr; }
     .trace-search label, .trace-search input { grid-column: span 2; }
     .trace-search .button { padding: 0 8px; font-size: 10px; }
@@ -361,6 +385,15 @@ input[type="date"] { color: #766b64; }
 .order-stage-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .order-detail-surface, .cashbox-surface { min-width: 0; }
 .order-detail-surface > h2, .cashbox-surface > h2 { margin-bottom: 8px; }
+.order-promotions { margin-top: 16px; padding: 14px; border: 1px solid #e8dfd7; border-radius: 9px; background: #fffaf4; }
+.order-promotions .section-heading { margin-bottom: 5px; }
+.order-promotions .section-heading h3 { margin: 0; color: var(--espresso); font-family: "Playfair Display", Georgia, serif; font-size: 15px; }
+.order-promotions .form-intro { margin: 7px 0 12px; }
+.order-promo-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 9px; }
+.order-promo-form label { font-size: 10px; }
+.order-promo-form input { height: 38px; font-size: 11px; }
+.order-promo-form button { min-height: 38px; padding: 0 11px; font-size: 10px; }
+.order-promotions .result-box { margin-top: 12px; font-size: 10px; line-height: 1.7; }
 .payment-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, .7fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; }
 .payment-row label { font-size: 11px; }
 .payment-row input, .payment-row select { height: 40px; font-size: 12px; }
@@ -527,7 +560,7 @@ input[type="date"] { color: #766b64; }
     .order-step-nav { gap: 4px; margin-bottom: 12px; }
     .order-step-button { min-height: 38px; gap: 4px; padding: 4px; font-size: 8px; }
     .order-step-number { width: 17px; height: 17px; font-size: 8px; }
-    .order-options, .payment-row { grid-template-columns: 1fr; }
+    .order-options, .order-promo-form, .payment-row { grid-template-columns: 1fr; }
     .payment-row { align-items: stretch; }
     .order-search { grid-template-columns: 1fr auto; }
     .order-search label { grid-column: 1 / -1; padding-bottom: 0; }

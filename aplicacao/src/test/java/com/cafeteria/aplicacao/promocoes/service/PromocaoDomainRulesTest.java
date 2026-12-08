@@ -7,6 +7,13 @@ import com.cafeteria.aplicacao.promocoes.port.CupomRepository;
 import com.cafeteria.aplicacao.promocoes.port.CupomUsoRepository;
 import com.cafeteria.aplicacao.promocoes.port.OcupacaoLojaPort;
 import com.cafeteria.aplicacao.promocoes.port.OcupacaoLojaPort;
+import com.cafeteria.aplicacao.promocoes.service.PedidoPromocaoServico;
+import com.cafeteria.aplicacao.testes.Cenario;
+import com.cafeteria.compartilhado.domain.ClienteId;
+import com.cafeteria.compartilhado.domain.Dinheiro;
+import com.cafeteria.pagamento.domain.model.FormaDePagamento;
+import com.cafeteria.pedido.domain.model.Canal;
+import com.cafeteria.pedido.domain.model.StatusPedido;
 import com.cafeteria.promocoes.domain.model.Campanha;
 import com.cafeteria.promocoes.domain.model.Carrinho;
 import com.cafeteria.promocoes.domain.model.Cupom;
@@ -86,6 +93,45 @@ class PromocaoDomainRulesTest {
         assertTrue(resultado.happyHourAplicado());
         assertEquals(new BigDecimal("2.00"), resultado.descontosCampanhas());
         assertEquals(new BigDecimal("8.00"), resultado.total());
+    }
+
+    @Test
+    void campanhaECupomSaoAplicadosAoPedidoEPagamentoReal() {
+        Fixtures fixtures = new Fixtures();
+        Cenario cenario = new Cenario();
+        ClienteId cliente = ClienteId.novo();
+        var pedido = cenario.pedidoServico.iniciar(Canal.APP, cliente);
+        cenario.pedidoServico.adicionarItem(pedido.id(), cenario.cappuccino.id(), 1);
+        fixtures.service.criarCampanha(
+                "Desconto café", TipoPromocao.PERCENTUAL, ModalidadeDesconto.CUMULATIVA,
+                null, null, new BigDecimal("20"), null, Set.of(1L),
+                null, null, null, null, null, null);
+        fixtures.service.criarCupom(
+                "CAFE10", TipoCupom.PERCENTUAL, new BigDecimal("10"),
+                BigDecimal.ZERO, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), 10);
+        PedidoPromocaoServico pedidoPromocao = new PedidoPromocaoServico(
+                cenario.pedidoServico, cenario.cardapio, fixtures.service, cenario.pagamentoServico);
+
+        ResultadoCarrinho cotacao = pedidoPromocao.aplicarCupom(
+                pedido.id(), "12345678901", "CAFE10");
+
+        assertEquals(new BigDecimal("7.20"), cotacao.total());
+        assertEquals(Dinheiro.de("7.20"), cenario.pedidoServico.buscar(pedido.id()).total());
+        assertTrue(fixtures.usos.isEmpty());
+
+        var resultadoPagamento = cenario.checkout.pagar(pedido.id(), List.of(
+                new com.cafeteria.aplicacao.checkout.ParcelaDePagamento(
+                        FormaDePagamento.CARTAO_CREDITO, Dinheiro.de("7.20"), "promo-order", cliente, null)));
+
+        assertEquals(new BigDecimal("7.20"), resultadoPagamento.pagamento().valorTotal().valor());
+        assertEquals(StatusPedido.RECEBIDO, resultadoPagamento.pedido().status());
+        pedidoPromocao.registrarUsoDoCupom(pedido.id());
+        assertEquals(1, fixtures.usos.size());
+
+        var outroPedido = cenario.pedidoServico.iniciar(Canal.APP, cliente);
+        cenario.pedidoServico.adicionarItem(outroPedido.id(), cenario.cappuccino.id(), 1);
+        assertThrows(IllegalStateException.class, () -> pedidoPromocao.aplicarCupom(
+                outroPedido.id(), "12345678901", "CAFE10"));
     }
 
     private static class Fixtures {

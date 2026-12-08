@@ -57,6 +57,8 @@ public class PedidoJpa {
     private boolean emFilaDeEspera;
     private int minutosEstimados;
     private boolean cancelamentoPendente;
+    @Column(precision = 12, scale = 2)
+    private BigDecimal descontoPromocional = BigDecimal.ZERO;
 
     // @OrderColumn evita o erro "cannot simultaneously fetch multiple bags" com duas coleções EAGER
     @ElementCollection(fetch = FetchType.EAGER)
@@ -108,6 +110,7 @@ public class PedidoJpa {
         jpa.emFilaDeEspera = pedido.emFilaDeEspera();
         jpa.minutosEstimados = pedido.minutosEstimados();
         jpa.cancelamentoPendente = pedido.cancelamentoPendenteDeAprovacao();
+        jpa.descontoPromocional = pedido.descontoPromocional().valor();
         for (ItemPedido item : pedido.itens()) {
             ItemJpa i = new ItemJpa();
             i.produtoId = item.produtoId().valor();
@@ -137,7 +140,9 @@ public class PedidoJpa {
                 .map(r -> new RegistroDeStatus(r.status, r.registradoEm, r.observacao))
                 .toList();
         return Pedido.reconstituir(new PedidoId(id), canal, clienteId == null ? null : new ClienteId(clienteId),
-                criadoEm, status, itensDominio, historicoDominio, emFilaDeEspera, minutosEstimados,
+                criadoEm, status, itensDominio, historicoDominio,
+                new Dinheiro(descontoPromocional == null ? BigDecimal.ZERO : descontoPromocional),
+                emFilaDeEspera, minutosEstimados,
                 cancelamentoPendente);
     }
 
