@@ -4,13 +4,12 @@ import com.cafeteria.compartilhado.domain.RegraDeNegocioException;
 
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Serviço de domínio do roteamento (RN1 do F04): para cada tipo de estação usado pelo pedido escolhe a
- * estação ativa com menor espera. Se a escolhida já passa de 15 minutos de espera, o pedido deve ir para a
+ * Serviço de domínio do roteamento (RN1 do F04): para cada setor usado pelo pedido escolhe a
+ * estação ativa do setor com menor espera. Se a escolhida já passa de 15 minutos de espera, o pedido deve ir para a
  * fila de espera. Não altera nada: só calcula.
  */
 public final class RoteadorDeProducao {
@@ -19,21 +18,21 @@ public final class RoteadorDeProducao {
         if (pedido.itens().isEmpty()) {
             throw new RegraDeNegocioException("Não há itens para rotear.");
         }
-        Map<TipoEstacao, Integer> minutosPorTipo = new EnumMap<>(TipoEstacao.class);
+        Map<SetorId, Integer> minutosPorSetor = new LinkedHashMap<>();
         for (ItemPedido item : pedido.itens()) {
-            minutosPorTipo.merge(item.estacao(), item.minutosTotaisDePreparo(), Integer::sum);
+            minutosPorSetor.merge(item.setor(), item.minutosTotaisDePreparo(), Integer::sum);
         }
 
         Map<EstacaoId, Integer> alocacao = new LinkedHashMap<>();
         boolean filaDeEspera = false;
         int minutosEstimados = 0;
 
-        for (Map.Entry<TipoEstacao, Integer> parte : minutosPorTipo.entrySet()) {
-            TipoEstacao tipo = parte.getKey();
+        for (Map.Entry<SetorId, Integer> parte : minutosPorSetor.entrySet()) {
+            SetorId setor = parte.getKey();
             EstacaoDeProducao escolhida = estacoes.stream()
-                    .filter(e -> e.tipo() == tipo && e.ativa())
+                    .filter(e -> e.setorId().equals(setor) && e.ativa())
                     .min(Comparator.comparingInt(EstacaoDeProducao::minutosDeEspera))
-                    .orElseThrow(() -> new RegraDeNegocioException("Não há estação ativa para " + tipo + "."));
+                    .orElseThrow(() -> new RegraDeNegocioException("Não há estação ativa para o setor " + setor + "."));
             if (escolhida.lotada()) {
                 filaDeEspera = true;
             }

@@ -3,14 +3,12 @@ package com.cafeteria.infraestrutura.persistence.pedido;
 import com.cafeteria.compartilhado.domain.PedidoId;
 import com.cafeteria.pedido.domain.model.EstacaoDeProducao;
 import com.cafeteria.pedido.domain.model.EstacaoId;
-import com.cafeteria.pedido.domain.model.TipoEstacao;
+import com.cafeteria.pedido.domain.model.SetorId;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -32,9 +30,8 @@ public class EstacaoJpa {
     @Column(nullable = false)
     private String nome;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private TipoEstacao tipo;
+    @Column(name = "setor_id", nullable = false)
+    private UUID setorId;
 
     private boolean ativa;
 
@@ -60,7 +57,7 @@ public class EstacaoJpa {
         EstacaoJpa jpa = new EstacaoJpa();
         jpa.id = estacao.id().valor();
         jpa.nome = estacao.nome();
-        jpa.tipo = estacao.tipo();
+        jpa.setorId = estacao.setorId().valor();
         jpa.ativa = estacao.ativa();
         for (EstacaoDeProducao.EntradaNaFila entrada : estacao.fila()) {
             EntradaJpa e = new EntradaJpa();
@@ -76,6 +73,6 @@ public class EstacaoJpa {
         List<EstacaoDeProducao.EntradaNaFila> entradas = fila.stream()
                 .map(e -> new EstacaoDeProducao.EntradaNaFila(new PedidoId(e.pedidoId), e.minutos, e.entrouEm))
                 .toList();
-        return EstacaoDeProducao.reconstituir(new EstacaoId(id), nome, tipo, ativa, entradas);
+        return EstacaoDeProducao.reconstituir(new EstacaoId(id), nome, new SetorId(setorId), ativa, entradas);
     }
 }

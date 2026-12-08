@@ -5,6 +5,7 @@ import com.cafeteria.aplicacao.checkout.ParcelaDePagamento;
 import com.cafeteria.aplicacao.checkout.ResultadoDoCheckout;
 import com.cafeteria.aplicacao.checkout.SituacaoDoCheckout;
 import com.cafeteria.aplicacao.pagamento.PagamentoServico;
+import com.cafeteria.aplicacao.pedido.SetorServico;
 import com.cafeteria.compartilhado.domain.ClienteId;
 import com.cafeteria.compartilhado.domain.Dinheiro;
 import com.cafeteria.compartilhado.domain.PedidoId;
@@ -47,10 +48,12 @@ public class PagamentoController {
 
     private final CheckoutServico checkout;
     private final PagamentoServico pagamentos;
+    private final SetorServico setores;
 
-    public PagamentoController(CheckoutServico checkout, PagamentoServico pagamentos) {
+    public PagamentoController(CheckoutServico checkout, PagamentoServico pagamentos, SetorServico setores) {
         this.checkout = checkout;
         this.pagamentos = pagamentos;
+        this.setores = setores;
     }
 
     @PostMapping
@@ -61,7 +64,7 @@ public class PagamentoController {
                 p.clienteId() == null ? null : new ClienteId(p.clienteId()),
                 p.caixaId() == null ? null : new CaixaId(p.caixaId()))).toList();
         ResultadoDoCheckout r = checkout.pagar(new PedidoId(pedidoId), entrada);
-        return new ResultadoDto(r.situacao(), r.mensagem(), PedidoController.PedidoDto.de(r.pedido()),
+        return new ResultadoDto(r.situacao(), r.mensagem(), PedidoController.PedidoDto.de(r.pedido(), setores.nomesPorId()),
                 r.pagamento() == null ? null : PagamentoDto.de(r.pagamento()));
     }
 

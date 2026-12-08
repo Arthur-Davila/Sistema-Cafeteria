@@ -32,11 +32,6 @@ public class CardapioComCache implements PortaDeCardapio {
     }
 
     @Override
-    public List<ProdutoDoCardapio> listar() {
-        return real.listar();
-    }
-
-    @Override
     public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
         Instant agora = Instant.now(relogio);
         Entrada guardada = cache.get(id);
@@ -46,6 +41,11 @@ public class CardapioComCache implements PortaDeCardapio {
         Optional<ProdutoDoCardapio> atual = real.buscar(id);
         cache.put(id, new Entrada(atual, agora.plus(validade)));
         return atual;
+    }
+
+    @Override
+    public List<ProdutoDoCardapio> listarAtivos() {
+        return real.listarAtivos();   // a listagem completa não é guardada: muda mais e é pouco consultada
     }
 
     /** Descarta o que está guardado (por exemplo, quando o cardápio muda). */

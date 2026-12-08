@@ -26,7 +26,7 @@ BoundedContext PedidoContext {
             Dinheiro precoUnitario
             int quantidade
             int minutosDePreparo
-            TipoEstacao estacao
+            SetorId setor
         }
         ValueObject RegistroDeStatus { StatusPedido status  Date em  String observacao }
     }
@@ -34,11 +34,19 @@ BoundedContext PedidoContext {
         Entity EstacaoDeProducao {
             aggregateRoot
             - String nome
-            - TipoEstacao tipo                 // BAR, COZINHA
+            - SetorId setorId                  // setor produtivo da estação (F04.4)
             - boolean ativa
             - List<EntradaNaFila> fila         // lotada quando a espera passa de 15 min (F04 RN1)
         }
         ValueObject EntradaNaFila { PedidoId pedidoId  int minutos  Date entrouEm }
+    }
+    Aggregate SetorDeProducao {
+        Entity SetorDeProducao {
+            aggregateRoot
+            - String nome                      // cadastrado pelo gerente: Bar, Cozinha, Confeitaria...
+            - boolean ativo
+        }
+        ValueObject ProdutoSetor { ProdutoId produtoId  SetorId setorId }   // qual setor produz o produto
     }
     Aggregate ReservaDeEstoque {
         Entity ReservaDeEstoque {
@@ -75,6 +83,18 @@ BoundedContext PagamentoContext {
             - QuebraDeCaixa quebra             // exige justificativa do gerente (F06 RN3)
         }
         ValueObject MovimentoDeCaixa { PedidoId pedidoId  Dinheiro valor  Date em }
+        ValueObject AjusteDeCaixa { TipoDeAjuste tipo  Dinheiro valor  String motivo  FuncionarioId responsavel  Date em }   // sangria ou suprimento (F06 RN6)
         ValueObject QuebraDeCaixa { BigDecimal diferenca  String justificativa  FuncionarioId justificadaPor }
+    }
+    Aggregate DescontoEmFolha {
+        Entity DescontoEmFolha {
+            aggregateRoot
+            - CaixaId caixaId
+            - FuncionarioId operadorId
+            - Dinheiro valor                   // até o valor da falta, já justificada (F06 RN5)
+            - String motivo
+            - FuncionarioId decididoPor
+            - StatusDoDesconto status          // PENDENTE, APLICADO, CANCELADO
+        }
     }
 }

@@ -9,7 +9,7 @@ import com.cafeteria.pedido.domain.model.ItemPedido;
 import com.cafeteria.pedido.domain.model.Pedido;
 import com.cafeteria.pedido.domain.model.RegistroDeStatus;
 import com.cafeteria.pedido.domain.model.StatusPedido;
-import com.cafeteria.pedido.domain.model.TipoEstacao;
+import com.cafeteria.pedido.domain.model.SetorId;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -80,8 +80,8 @@ public class PedidoJpa {
         private BigDecimal precoUnitario;
         private int quantidade;
         private int minutosDePreparo;
-        @Enumerated(EnumType.STRING)
-        private TipoEstacao estacao;
+        @Column(name = "setor_id")
+        private UUID setorId;
 
         protected ItemJpa() {
         }
@@ -115,7 +115,7 @@ public class PedidoJpa {
             i.precoUnitario = item.precoUnitario().valor();
             i.quantidade = item.quantidade();
             i.minutosDePreparo = item.minutosDePreparo();
-            i.estacao = item.estacao();
+            i.setorId = item.setor().valor();
             jpa.itens.add(i);
         }
         for (RegistroDeStatus registro : pedido.historico()) {
@@ -131,7 +131,7 @@ public class PedidoJpa {
     public Pedido paraDominio() {
         List<ItemPedido> itensDominio = itens.stream()
                 .map(i -> new ItemPedido(new ProdutoId(i.produtoId), i.nomeProduto, new Dinheiro(i.precoUnitario),
-                        i.quantidade, i.minutosDePreparo, i.estacao))
+                        i.quantidade, i.minutosDePreparo, new SetorId(i.setorId)))
                 .toList();
         List<RegistroDeStatus> historicoDominio = historico.stream()
                 .map(r -> new RegistroDeStatus(r.status, r.registradoEm, r.observacao))

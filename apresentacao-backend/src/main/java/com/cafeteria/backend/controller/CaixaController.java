@@ -31,13 +31,15 @@ public class CaixaController {
     public record AberturaDeCaixa(UUID operadorId, BigDecimal valorInicial) {}
     public record FechamentoDeCaixa(BigDecimal valorContado) {}
     public record Justificativa(UUID gerenteId, String texto) {}
+    public record AjusteDeValor(UUID responsavelId, BigDecimal valor, String motivo) {}
 
     public record CaixaDto(UUID id, UUID operadorId, StatusDoCaixa status, BigDecimal valorInicial,
-                           BigDecimal valorEsperadoEmGaveta, BigDecimal valorInformado, BigDecimal quebra,
+                           BigDecimal valorEsperadoEmGaveta, BigDecimal totalDeSangrias, BigDecimal totalDeSuprimentos,
+                           BigDecimal valorInformado, BigDecimal quebra,
                            String justificativa, boolean pendenteDeJustificativa) {
         static CaixaDto de(Caixa c) {
             return new CaixaDto(c.id().valor(), c.operadorId().valor(), c.status(), c.valorInicial().valor(),
-                    c.valorEsperadoEmGaveta().valor(),
+                    c.valorEsperadoEmGaveta().valor(), c.totalDeSangrias().valor(), c.totalDeSuprimentos().valor(),
                     c.valorInformado() == null ? null : c.valorInformado().valor(),
                     c.quebra().map(q -> q.diferenca()).orElse(null),
                     c.quebra().map(q -> q.justificativa()).orElse(null), c.pendenteDeJustificativa());
@@ -75,6 +77,20 @@ public class CaixaController {
     @Operation(summary = "Consulta o caixa")
     public CaixaDto buscar(@PathVariable UUID id) {
         return CaixaDto.de(caixas.buscar(new CaixaId(id)));
+    }
+
+    @PostMapping("/caixas/{id}/sangrias")
+    @Operation(summary = "Retira dinheiro da gaveta para o cofre durante o turno")
+    public CaixaDto sangria(@PathVariable UUID id, @RequestBody AjusteDeValor corpo) {
+        return CaixaDto.de(caixas.registrarSangria(new CaixaId(id), new FuncionarioId(corpo.responsavelId()),
+                new Dinheiro(corpo.valor()), corpo.motivo()));
+    }
+
+    @PostMapping("/caixas/{id}/suprimentos")
+    @Operation(summary = "Coloca dinheiro na gaveta durante o turno (por exemplo, troco)")
+    public CaixaDto suprimento(@PathVariable UUID id, @RequestBody AjusteDeValor corpo) {
+        return CaixaDto.de(caixas.registrarSuprimento(new CaixaId(id), new FuncionarioId(corpo.responsavelId()),
+                new Dinheiro(corpo.valor()), corpo.motivo()));
     }
 
     @PostMapping("/caixas/{id}/fechamento")

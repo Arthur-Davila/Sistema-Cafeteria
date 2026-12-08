@@ -2,41 +2,48 @@ package com.cafeteria.backend.controller;
 
 import com.cafeteria.aplicacao.pedido.PortaDeCardapio;
 import com.cafeteria.aplicacao.pedido.ProdutoDoCardapio;
+import com.cafeteria.aplicacao.pedido.SetorServico;
 import com.cafeteria.compartilhado.domain.Dinheiro;
 import com.cafeteria.compartilhado.domain.ProdutoId;
-import com.cafeteria.pedido.domain.model.TipoEstacao;
+import com.cafeteria.pedido.domain.model.SetorDeProducao;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class CardapioControllerTest {
 
     @Test
-    void listaSomenteProdutosAtivosComDadosParaAInterface() {
-        ProdutoDoCardapio ativo = new ProdutoDoCardapio(
-                ProdutoId.novo(), "Café", Dinheiro.reais(12), 3, TipoEstacao.BAR, true);
-        ProdutoDoCardapio inativo = new ProdutoDoCardapio(
-                ProdutoId.novo(), "Produto indisponível", Dinheiro.reais(8), 2, TipoEstacao.BAR, false);
+    void listaProdutosAtivosComODadoDoSetorQueOsProduz() {
+        ProdutoDoCardapio cafe = new ProdutoDoCardapio(ProdutoId.novo(), "Café", Dinheiro.reais(12), 3, true);
+        ProdutoDoCardapio semSetor = new ProdutoDoCardapio(ProdutoId.novo(), "Bolo", Dinheiro.reais(8), 2, true);
         PortaDeCardapio cardapio = new PortaDeCardapio() {
             @Override
-            public List<ProdutoDoCardapio> listar() {
-                return List.of(ativo, inativo);
+            public List<ProdutoDoCardapio> listarAtivos() {
+                return List.of(cafe, semSetor);
             }
 
             @Override
             public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
-                return List.of(ativo, inativo).stream().filter(produto -> produto.id().equals(id)).findFirst();
+                return listarAtivos().stream().filter(produto -> produto.id().equals(id)).findFirst();
             }
         };
+        SetorServico setores = mock(SetorServico.class);
+        when(setores.setorDoProduto(cafe.id())).thenReturn(Optional.of(SetorDeProducao.novo("Bar")));
+        when(setores.setorDoProduto(semSetor.id())).thenReturn(Optional.empty());
 
-        List<CardapioController.ProdutoDto> produtos = new CardapioController(cardapio).listar();
+        List<CardapioController.ProdutoDto> produtos = new CardapioController(cardapio, setores).listar();
 
-        assertEquals(1, produtos.size());
-        assertEquals(ativo.id().valor(), produtos.get(0).id());
+        assertEquals(2, produtos.size());
+        assertEquals(cafe.id().valor(), produtos.get(0).id());
         assertEquals("Café", produtos.get(0).nome());
         assertEquals(0, Dinheiro.reais(12).valor().compareTo(produtos.get(0).preco()));
+        assertEquals("Bar", produtos.get(0).setor());
+        assertNull(produtos.get(1).setor());
     }
 }

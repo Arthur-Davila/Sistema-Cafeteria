@@ -11,7 +11,10 @@ import java.util.Optional;
  */
 public interface PortaDeCardapio {
 
-    List<ProdutoDoCardapio> listar();
-
     Optional<ProdutoDoCardapio> buscar(ProdutoId id);
+
+    /** Produtos ativos do cardápio (usado na tela de setores para ligar cada produto a um setor). */
+    default List<ProdutoDoCardapio> listarAtivos() {
+        return List.of();
+    }
 }

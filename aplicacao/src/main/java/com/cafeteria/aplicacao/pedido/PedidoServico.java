@@ -16,8 +16,11 @@ import com.cafeteria.pedido.domain.model.Pedido;
 import com.cafeteria.pedido.domain.repository.PedidoRepository;
 import com.cafeteria.pedido.domain.model.PoliticaDeReserva;
 import com.cafeteria.pedido.domain.model.ReservaDeEstoque;
+import com.cafeteria.pedido.domain.repository.ProdutoSetorRepository;
 import com.cafeteria.pedido.domain.repository.ReservaRepository;
+import com.cafeteria.pedido.domain.repository.SetorRepository;
 import com.cafeteria.pedido.domain.model.ResultadoDoRoteamento;
+import com.cafeteria.pedido.domain.model.SetorDeProducao;
 import com.cafeteria.pedido.domain.model.RoteadorDeProducao;
 import com.cafeteria.pedido.domain.model.StatusPedido;
 
@@ -41,6 +44,8 @@ public class PedidoServico {
 
     private final PedidoRepository pedidos;
     private final EstacaoRepository estacoes;
+    private final SetorRepository setores;
+    private final ProdutoSetorRepository vinculos;
     private final ReservaRepository reservas;
     private final PortaDeCardapio cardapio;
     private final PortaDeEstoque estoque;
@@ -50,12 +55,15 @@ public class PedidoServico {
     private final PublicadorDeStatusDePedido publicador;
     private final Clock relogio;
 
-    public PedidoServico(PedidoRepository pedidos, EstacaoRepository estacoes, ReservaRepository reservas,
+    public PedidoServico(PedidoRepository pedidos, EstacaoRepository estacoes, SetorRepository setores,
+                         ProdutoSetorRepository vinculos, ReservaRepository reservas,
                          PortaDeCardapio cardapio, PortaDeEstoque estoque, PortaDeNotificacao notificacao,
                          RoteadorDeProducao roteador, PoliticaDeReserva politicaDeReserva,
                          PublicadorDeStatusDePedido publicador, Clock relogio) {
         this.pedidos = pedidos;
         this.estacoes = estacoes;
+        this.setores = setores;
+        this.vinculos = vinculos;
         this.reservas = reservas;
         this.cardapio = cardapio;
         this.estoque = estoque;
@@ -77,6 +85,31 @@ public class PedidoServico {
         return pedidos.listarPorStatus(status);
     }
 
+    /**
+     * F04.7: o cliente acompanha o pedido pelo código curto (início do identificador, sem diferenciar maiúsculas).
+     * Exige pelo menos 6 caracteres e um único pedido correspondente.
+     */
+    @Transactional(readOnly = true)
+    public Pedido buscarPorCodigo(String codigo) {
+        String procurado = codigo == null ? "" : codigo.trim().toLowerCase();
+        if (procurado.length() < 6) {
+            throw new RegraDeNegocioException("Informe o código do pedido (pelo menos 6 caracteres).");
+        }
+        List<Pedido> achados = new ArrayList<>();
+        for (StatusPedido status : StatusPedido.values()) {
+            pedidos.listarPorStatus(status).stream()
+                    .filter(p -> p.codigo().startsWith(procurado))
+                    .forEach(achados::add);
+        }
+        if (achados.isEmpty()) {
+            throw new RecursoNaoEncontradoException("Nenhum pedido com o código " + codigo.trim() + ".");
+        }
+        if (achados.size() > 1) {
+            throw new RegraDeNegocioException("Mais de um pedido tem esse código. Digite mais caracteres.");
+        }
+        return achados.get(0);
+    }
+
     // ------------------------------------------------------------------ montagem do pedido
 
     public Pedido iniciar(Canal canal, ClienteId clienteId) {
@@ -91,12 +124,14 @@ public class PedidoServico {
                 .filter(ProdutoDoCardapio::ativo)
                 .orElseThrow(() -> new RegraDeNegocioException("O produto não está disponível no cardápio."));
 
+        SetorDeProducao setor = setorDeProducaoDo(produto);
+
         int jaNoPedido = pedido.itens().stream()
                 .filter(i -> i.produtoId().equals(produtoId)).mapToInt(ItemPedido::quantidade).sum();
         reservar(pedido, produto, jaNoPedido + quantidade);
 
         pedido.adicionarItem(new ItemPedido(produto.id(), produto.nome(), produto.preco(), quantidade,
-                produto.minutosDePreparo(), produto.estacao()));
+                produto.minutosDePreparo(), setor.id()));
         return pedidos.salvar(pedido);
     }
 
@@ -235,6 +270,22 @@ public class PedidoServico {
     }
 
     // ------------------------------------------------------------------ internos
+
+    /** F04.4: o setor que produz o item vem do vínculo cadastrado, e precisa estar ativo e com estação ativa. */
+    private SetorDeProducao setorDeProducaoDo(ProdutoDoCardapio produto) {
+        SetorDeProducao setor = vinculos.setorDo(produto.id()).flatMap(setores::buscarPorId)
+                .orElseThrow(() -> new RegraDeNegocioException("O produto " + produto.nome()
+                        + " ainda não tem setor de produção. Vincule-o a um setor na tela Setores."));
+        if (!setor.ativo()) {
+            throw new RegraDeNegocioException("O setor " + setor.nome() + " está inativo.");
+        }
+        boolean temEstacao = estacoes.listarTodas().stream()
+                .anyMatch(e -> e.ativa() && e.setorId().equals(setor.id()));
+        if (!temEstacao) {
+            throw new RegraDeNegocioException("O setor " + setor.nome() + " não tem estação ativa.");
+        }
+        return setor;
+    }
 
     private void reservar(Pedido pedido, ProdutoDoCardapio produto, int quantidadeTotal) {
         Instant agora = agora();

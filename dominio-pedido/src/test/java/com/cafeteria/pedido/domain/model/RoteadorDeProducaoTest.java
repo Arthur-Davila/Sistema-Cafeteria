@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** RN1 do F04: roteamento por capacidade (fila de espera acima de 15 minutos). */
 class RoteadorDeProducaoTest {
+    static final SetorId BAR = SetorId.novo();
+    static final SetorId COZINHA = SetorId.novo();
 
     static final Instant AGORA = Instant.parse("2026-11-30T10:00:00Z");
     final RoteadorDeProducao roteador = new RoteadorDeProducao();
@@ -23,16 +25,16 @@ class RoteadorDeProducaoTest {
     static Pedido pedido(int minutosBar, int minutosCozinha) {
         Pedido pedido = Pedido.novo(Canal.APP, null, AGORA);
         if (minutosBar > 0) {
-            pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Cappuccino", Dinheiro.reais(12), 1, minutosBar, TipoEstacao.BAR));
+            pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Cappuccino", Dinheiro.reais(12), 1, minutosBar, BAR));
         }
         if (minutosCozinha > 0) {
-            pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Pão de queijo", Dinheiro.reais(6), 1, minutosCozinha, TipoEstacao.COZINHA));
+            pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Pão de queijo", Dinheiro.reais(6), 1, minutosCozinha, COZINHA));
         }
         return pedido;
     }
 
-    static EstacaoDeProducao estacaoComEspera(TipoEstacao tipo, int minutos) {
-        EstacaoDeProducao estacao = EstacaoDeProducao.nova(tipo.name(), tipo);
+    static EstacaoDeProducao estacaoComEspera(SetorId setor, int minutos) {
+        EstacaoDeProducao estacao = EstacaoDeProducao.nova(setor.equals(BAR) ? "Bar" : "Cozinha", setor);
         if (minutos > 0) {
             estacao.enfileirar(PedidoId.novo(), minutos, AGORA);
         }
@@ -41,8 +43,8 @@ class RoteadorDeProducaoTest {
 
     @Test
     void cadaItemVaiParaAEstacaoDoSeuTipo() {
-        EstacaoDeProducao bar = estacaoComEspera(TipoEstacao.BAR, 0);
-        EstacaoDeProducao cozinha = estacaoComEspera(TipoEstacao.COZINHA, 0);
+        EstacaoDeProducao bar = estacaoComEspera(BAR, 0);
+        EstacaoDeProducao cozinha = estacaoComEspera(COZINHA, 0);
 
         ResultadoDoRoteamento resultado = roteador.rotear(pedido(4, 6), List.of(bar, cozinha));
 
@@ -53,8 +55,8 @@ class RoteadorDeProducaoTest {
 
     @Test
     void oPrazoEstimadoEOMaiorTempoEntreAsEstacoesSomadoAEsperaAtual() {
-        EstacaoDeProducao bar = estacaoComEspera(TipoEstacao.BAR, 5);
-        EstacaoDeProducao cozinha = estacaoComEspera(TipoEstacao.COZINHA, 0);
+        EstacaoDeProducao bar = estacaoComEspera(BAR, 5);
+        EstacaoDeProducao cozinha = estacaoComEspera(COZINHA, 0);
 
         ResultadoDoRoteamento resultado = roteador.rotear(pedido(4, 6), List.of(bar, cozinha));
 
@@ -63,7 +65,7 @@ class RoteadorDeProducaoTest {
 
     @Test
     void estacaoComMaisDe15MinutosDeEsperaEnviaOPedidoParaAFilaDeEspera() {
-        EstacaoDeProducao bar = estacaoComEspera(TipoEstacao.BAR, 16);
+        EstacaoDeProducao bar = estacaoComEspera(BAR, 16);
 
         ResultadoDoRoteamento resultado = roteador.rotear(pedido(4, 0), List.of(bar));
 
@@ -73,7 +75,7 @@ class RoteadorDeProducaoTest {
 
     @Test
     void exatamente15MinutosDeEsperaAindaNaoEstaLotada() {
-        EstacaoDeProducao bar = estacaoComEspera(TipoEstacao.BAR, 15);
+        EstacaoDeProducao bar = estacaoComEspera(BAR, 15);
 
         ResultadoDoRoteamento resultado = roteador.rotear(pedido(4, 0), List.of(bar));
 
@@ -82,8 +84,8 @@ class RoteadorDeProducaoTest {
 
     @Test
     void escolheAEstacaoComMenorEspera() {
-        EstacaoDeProducao cheia = estacaoComEspera(TipoEstacao.BAR, 10);
-        EstacaoDeProducao livre = estacaoComEspera(TipoEstacao.BAR, 2);
+        EstacaoDeProducao cheia = estacaoComEspera(BAR, 10);
+        EstacaoDeProducao livre = estacaoComEspera(BAR, 2);
 
         ResultadoDoRoteamento resultado = roteador.rotear(pedido(3, 0), List.of(cheia, livre));
 
@@ -93,7 +95,7 @@ class RoteadorDeProducaoTest {
 
     @Test
     void ignoraEstacoesInativas() {
-        EstacaoDeProducao inativa = estacaoComEspera(TipoEstacao.BAR, 0);
+        EstacaoDeProducao inativa = estacaoComEspera(BAR, 0);
         inativa.desativar();
 
         assertThrows(RegraDeNegocioException.class, () -> roteador.rotear(pedido(3, 0), List.of(inativa)));
@@ -101,7 +103,7 @@ class RoteadorDeProducaoTest {
 
     @Test
     void semEstacaoDoTipoNecessarioNaoHaRoteamento() {
-        EstacaoDeProducao bar = estacaoComEspera(TipoEstacao.BAR, 0);
+        EstacaoDeProducao bar = estacaoComEspera(BAR, 0);
 
         assertThrows(RegraDeNegocioException.class, () -> roteador.rotear(pedido(3, 5), List.of(bar)));
     }

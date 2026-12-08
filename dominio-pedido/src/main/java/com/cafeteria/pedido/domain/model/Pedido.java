@@ -186,6 +186,8 @@ public class Pedido {
         return historico.stream().anyMatch(r -> r.status() == StatusPedido.RECEBIDO);
     }
 
+    /** Código curto que o cliente usa para acompanhar o pedido (8 primeiros caracteres do identificador). */
+    public String codigo() { return id.toString().substring(0, 8); }
     public PedidoId id() { return id; }
     public Canal canal() { return canal; }
     public ClienteId clienteId() { return clienteId; }

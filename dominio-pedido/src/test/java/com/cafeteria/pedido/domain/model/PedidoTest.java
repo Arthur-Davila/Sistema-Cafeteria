@@ -14,16 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PedidoTest {
+    static final SetorId BAR = SetorId.novo();
+    static final SetorId COZINHA = SetorId.novo();
 
     static final Instant AGORA = Instant.parse("2026-11-30T10:00:00Z");
 
-    static ItemPedido item(ProdutoId id, String nome, int preco, int quantidade, TipoEstacao estacao) {
-        return new ItemPedido(id, nome, Dinheiro.reais(preco), quantidade, 3, estacao);
+    static ItemPedido item(ProdutoId id, String nome, int preco, int quantidade, SetorId setor) {
+        return new ItemPedido(id, nome, Dinheiro.reais(preco), quantidade, 3, setor);
     }
 
     static Pedido pedidoComUmCafe() {
         Pedido pedido = Pedido.novo(Canal.APP, null, AGORA);
-        pedido.adicionarItem(item(ProdutoId.novo(), "Cappuccino", 12, 1, TipoEstacao.BAR));
+        pedido.adicionarItem(item(ProdutoId.novo(), "Cappuccino", 12, 1, BAR));
         return pedido;
     }
 
@@ -44,8 +46,8 @@ class PedidoTest {
     void adicionarOMesmoProdutoSomaAQuantidade() {
         ProdutoId cafe = ProdutoId.novo();
         Pedido pedido = Pedido.novo(Canal.APP, null, AGORA);
-        pedido.adicionarItem(item(cafe, "Espresso", 8, 1, TipoEstacao.BAR));
-        pedido.adicionarItem(item(cafe, "Espresso", 8, 2, TipoEstacao.BAR));
+        pedido.adicionarItem(item(cafe, "Espresso", 8, 1, BAR));
+        pedido.adicionarItem(item(cafe, "Espresso", 8, 2, BAR));
         assertEquals(1, pedido.itens().size());
         assertEquals(3, pedido.itens().get(0).quantidade());
         assertEquals(Dinheiro.reais(24), pedido.total());
@@ -54,8 +56,8 @@ class PedidoTest {
     @Test
     void totalSomaOsSubtotaisDosItens() {
         Pedido pedido = Pedido.novo(Canal.APP, null, AGORA);
-        pedido.adicionarItem(item(ProdutoId.novo(), "Cappuccino", 12, 2, TipoEstacao.BAR));
-        pedido.adicionarItem(item(ProdutoId.novo(), "Pão de queijo", 6, 3, TipoEstacao.COZINHA));
+        pedido.adicionarItem(item(ProdutoId.novo(), "Cappuccino", 12, 2, BAR));
+        pedido.adicionarItem(item(ProdutoId.novo(), "Pão de queijo", 6, 3, COZINHA));
         assertEquals(Dinheiro.reais(42), pedido.total());
     }
 
@@ -69,7 +71,7 @@ class PedidoTest {
     void naoEPossivelAlterarItensDepoisDoPagamento() {
         Pedido pedido = pedidoRecebido();
         assertThrows(RegraDeNegocioException.class,
-                () -> pedido.adicionarItem(item(ProdutoId.novo(), "Bolo", 9, 1, TipoEstacao.COZINHA)));
+                () -> pedido.adicionarItem(item(ProdutoId.novo(), "Bolo", 9, 1, COZINHA)));
     }
 
     @Test
@@ -166,8 +168,8 @@ class PedidoTest {
     void itemRejeitaQuantidadeEPrecoInvalidos() {
         ProdutoId id = ProdutoId.novo();
         assertThrows(RegraDeNegocioException.class,
-                () -> new ItemPedido(id, "X", Dinheiro.reais(5), 0, 3, TipoEstacao.BAR));
+                () -> new ItemPedido(id, "X", Dinheiro.reais(5), 0, 3, BAR));
         assertThrows(RegraDeNegocioException.class,
-                () -> new ItemPedido(id, "X", Dinheiro.ZERO, 1, 3, TipoEstacao.BAR));
+                () -> new ItemPedido(id, "X", Dinheiro.ZERO, 1, 3, BAR));
     }
 }

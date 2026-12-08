@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -43,6 +44,20 @@ public class CaixaServico {
         return caixas.salvar(caixa);
     }
 
+    /** Retira dinheiro da gaveta para o cofre durante o turno. */
+    public Caixa registrarSangria(CaixaId caixaId, FuncionarioId responsavel, Dinheiro valor, String motivo) {
+        Caixa caixa = buscar(caixaId);
+        caixa.registrarSangria(valor, motivo, responsavel, agora());
+        return caixas.salvar(caixa);
+    }
+
+    /** Coloca dinheiro na gaveta durante o turno (por exemplo, troco). */
+    public Caixa registrarSuprimento(CaixaId caixaId, FuncionarioId responsavel, Dinheiro valor, String motivo) {
+        Caixa caixa = buscar(caixaId);
+        caixa.registrarSuprimento(valor, motivo, responsavel, agora());
+        return caixas.salvar(caixa);
+    }
+
     public Caixa fechar(CaixaId caixaId, Dinheiro valorContadoNaGaveta) {
         Caixa caixa = buscar(caixaId);
         caixa.fechar(valorContadoNaGaveta, agora());
@@ -53,6 +68,12 @@ public class CaixaServico {
         Caixa caixa = buscar(caixaId);
         caixa.justificarQuebra(gerente, justificativa);
         return caixas.salvar(caixa);
+    }
+
+    /** Caixas fechados com quebra (pendente ou justificada), para o gerente decidir o que fazer. */
+    @Transactional(readOnly = true)
+    public List<Caixa> listarComQuebra() {
+        return caixas.listarTodos().stream().filter(c -> c.quebra().isPresent()).toList();
     }
 
     public Optional<Caixa> buscarAbertoDoOperador(FuncionarioId operador) {

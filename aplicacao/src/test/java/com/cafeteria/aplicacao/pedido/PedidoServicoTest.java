@@ -175,4 +175,81 @@ class PedidoServicoTest {
         c.pedidoServico.adicionarItem(outro.id(), c.croissant.id(), 1);
         assertEquals(1, c.pedidoServico.buscar(outro.id()).itens().size());
     }
+
+    // ---- F04.4: setor de produção cadastrado ------------------------------------------------------------------
+
+    @Test
+    void produtoSemSetorDeProducaoNaoPodeSerAdicionadoAoPedido() {
+        var torta = c.novoProdutoSemSetor("Torta", 12, 5);
+        Pedido pedido = c.pedidoServico.iniciar(Canal.APP, null);
+
+        RegraDeNegocioException erro = assertThrows(RegraDeNegocioException.class,
+                () -> c.pedidoServico.adicionarItem(pedido.id(), torta.id(), 1));
+        assertTrue(erro.getMessage().contains("setor"));
+    }
+
+    @Test
+    void setorInativoOuSemEstacaoAtivaImpedeOPedidoDoProduto() {
+        Pedido pedido = c.pedidoServico.iniciar(Canal.APP, null);
+
+        c.estacaoServico.desativar(c.bar.id());
+        assertThrows(RegraDeNegocioException.class,
+                () -> c.pedidoServico.adicionarItem(pedido.id(), c.cappuccino.id(), 1));
+        c.estacaoServico.ativar(c.bar.id());
+
+        c.setorServico.desativar(c.setorBar.id());
+        assertThrows(RegraDeNegocioException.class,
+                () -> c.pedidoServico.adicionarItem(pedido.id(), c.cappuccino.id(), 1));
+    }
+
+    @Test
+    void pedidoVaiParaAEstacaoDoSetorCadastradoParaOProduto() {
+        var confeitaria = c.setorServico.cadastrar("Confeitaria");
+        var forno = c.estacaoServico.cadastrar("Forno de bolos", confeitaria.id());
+        c.setorServico.vincularProduto(c.croissant.id(), confeitaria.id());
+
+        Pedido pedido = c.pedidoServico.iniciar(Canal.APP, null);
+        c.pedidoServico.adicionarItem(pedido.id(), c.croissant.id(), 1);
+        c.checkout.pagar(pedido.id(), List.of(new ParcelaDePagamento(FormaDePagamento.CARTAO_CREDITO,
+                Dinheiro.reais(10), "chave-" + (++chave), null, null)));
+
+        assertEquals(2, c.estacaoServico.buscar(forno.id()).minutosDeEspera());
+        assertEquals(0, c.estacaoServico.buscar(c.cozinha.id()).minutosDeEspera());
+    }
+
+    @Test
+    void setorComDuasEstacoesUsaAMenosOcupada() {
+        var segundoBar = c.estacaoServico.cadastrar("Bar 2", c.setorBar.id());
+        EstacaoDeProducao bar = c.estacoes.buscarPorId(c.bar.id()).orElseThrow();
+        bar.enfileirar(PedidoId.novo(), 8, c.relogio.instant());
+        c.estacoes.salvar(bar);
+
+        pedidoPagoDeUmCappuccino();
+
+        assertEquals(3, c.estacaoServico.buscar(segundoBar.id()).minutosDeEspera());
+        assertEquals(8, c.estacaoServico.buscar(c.bar.id()).minutosDeEspera());
+    }
+
+    // ---- F04.7: acompanhamento pelo código ----------------------------------------------------------------------
+
+    @Test
+    void clienteEncontraOPedidoPeloCodigoEVeOStatusAtual() {
+        Pedido pedido = pedidoPagoDeUmCappuccino();
+
+        assertEquals(StatusPedido.RECEBIDO, c.pedidoServico.buscarPorCodigo(pedido.codigo()).status());
+        assertEquals(pedido.id(), c.pedidoServico.buscarPorCodigo(" " + pedido.codigo().toUpperCase() + " ").id());
+
+        c.pedidoServico.iniciarPreparo(pedido.id());
+        assertEquals(StatusPedido.EM_PREPARO, c.pedidoServico.buscarPorCodigo(pedido.codigo()).status());
+    }
+
+    @Test
+    void codigoCurtoOuDesconhecidoEhRecusado() {
+        Pedido pedido = pedidoPagoDeUmCappuccino();
+
+        assertThrows(RegraDeNegocioException.class, () -> c.pedidoServico.buscarPorCodigo(null));
+        assertThrows(RegraDeNegocioException.class, () -> c.pedidoServico.buscarPorCodigo("abc"));
+        assertThrows(RegraDeNegocioException.class, () -> c.pedidoServico.buscarPorCodigo("zzzzzzzz"));
+        assertEquals(8, pedido.codigo().length());
+    }
 }

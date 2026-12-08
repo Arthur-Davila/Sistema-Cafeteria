@@ -33,13 +33,13 @@ public final class PortasFalsas {
         }
 
         @Override
-        public List<ProdutoDoCardapio> listar() {
-            return List.copyOf(produtos.values());
+        public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
+            return Optional.ofNullable(produtos.get(id));
         }
 
         @Override
-        public Optional<ProdutoDoCardapio> buscar(ProdutoId id) {
-            return Optional.ofNullable(produtos.get(id));
+        public List<ProdutoDoCardapio> listarAtivos() {
+            return produtos.values().stream().filter(ProdutoDoCardapio::ativo).toList();
         }
     }
 

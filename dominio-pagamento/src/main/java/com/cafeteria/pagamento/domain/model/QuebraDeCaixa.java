@@ -3,6 +3,8 @@ package com.cafeteria.pagamento.domain.model;
 import com.cafeteria.compartilhado.domain.FuncionarioId;
 import com.cafeteria.compartilhado.domain.RegraDeNegocioException;
 
+import com.cafeteria.compartilhado.domain.Dinheiro;
+
 import java.math.BigDecimal;
 
 /**
@@ -15,6 +17,15 @@ public record QuebraDeCaixa(BigDecimal diferenca, String justificativa, Funciona
         if (diferenca == null || diferenca.signum() == 0) {
             throw new RegraDeNegocioException("Só existe quebra de caixa quando há diferença.");
         }
+    }
+
+    public boolean ehFalta() {
+        return diferenca.signum() < 0;
+    }
+
+    /** Quanto faltou na gaveta (valor positivo). Só faz sentido quando é falta. */
+    public Dinheiro valorDaFalta() {
+        return new Dinheiro(diferenca.negate().max(BigDecimal.ZERO));
     }
 
     public boolean pendente() {

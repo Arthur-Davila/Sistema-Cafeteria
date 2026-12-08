@@ -9,12 +9,15 @@ import com.cafeteria.compartilhado.domain.PedidoId;
 import com.cafeteria.compartilhado.domain.RegraDeNegocioException;
 import com.cafeteria.aplicacao.pagamento.SolicitacaoDePagamento;
 import com.cafeteria.pagamento.domain.model.Caixa;
+import com.cafeteria.pagamento.domain.model.DescontoEmFolha;
+import com.cafeteria.pagamento.domain.model.StatusDoDesconto;
 import com.cafeteria.pagamento.domain.model.FormaDePagamento;
 import com.cafeteria.pagamento.domain.model.StatusDoPagamento;
 import com.cafeteria.pedido.domain.model.Canal;
 import com.cafeteria.pedido.domain.model.EstacaoDeProducao;
 import com.cafeteria.pedido.domain.model.EstoqueIndisponivelException;
 import com.cafeteria.pedido.domain.model.Pedido;
+import com.cafeteria.pedido.domain.model.SetorDeProducao;
 import com.cafeteria.pedido.domain.model.StatusPedido;
 import com.cafeteria.aplicacao.testes.Cenario;
 import io.cucumber.java.Before;
@@ -42,7 +45,9 @@ public class Passos {
     private Cenario c;
     private Pedido pedido;          // o pedido (ou "primeiro cliente") do cenário
     private Pedido segundoPedido;   // "outro cliente"
+    private Pedido acompanhado;    // o pedido como o cliente o vê na tela de acompanhamento
     private Caixa caixa;
+    private DescontoEmFolha desconto;
     private ClienteId cliente = ClienteId.novo();
     private RegraDeNegocioException erro;
     private int chaves = 0;
@@ -77,6 +82,73 @@ public class Passos {
     @Quando("passam {int} minutos")
     public void passamMinutos(int minutos) {
         c.relogio.avancar(Duration.ofMinutes(minutos));
+    }
+
+    // ------------------------------------------------------------------ setores de produção (F04.4)
+
+    @Dado("que o gerente cadastrou o setor {string} com a estação {string}")
+    public void setorComEstacao(String setor, String estacao) {
+        SetorDeProducao novo = c.setorServico.cadastrar(setor);
+        c.estacaoServico.cadastrar(estacao, novo.id());
+    }
+
+    @E("o produto {string} foi vinculado ao setor {string}")
+    public void produtoVinculadoAoSetor(String produto, String setor) {
+        SetorDeProducao encontrado = c.setorServico.listar().stream()
+                .filter(s -> s.nome().equals(setor)).findFirst().orElseThrow();
+        c.setorServico.vincularProduto(c.produtoPorNome(produto).id(), encontrado.id());
+    }
+
+    @Quando("um cliente paga um pedido com {int} {string}")
+    public void umClientePagaUmPedido(int quantidade, String produto) {
+        pedidoPago(quantidade, produto);
+    }
+
+    @Então("o pedido entrou na fila da estação {string}")
+    public void pedidoNaFilaDaEstacao(String nome) {
+        EstacaoDeProducao estacao = c.estacoes.listarTodas().stream()
+                .filter(e -> e.nome().equals(nome)).findFirst().orElseThrow();
+        assertTrue(estacao.fila().stream().anyMatch(f -> f.pedidoId().equals(pedido.id())));
+    }
+
+    @E("a estação {string} está sem fila")
+    public void estacaoSemFila(String nome) {
+        EstacaoDeProducao estacao = c.estacoes.listarTodas().stream()
+                .filter(e -> e.nome().equals(nome)).findFirst().orElseThrow();
+        assertTrue(estacao.fila().isEmpty());
+    }
+
+    @Dado("que existe o produto novo {string} sem setor de produção")
+    public void produtoNovoSemSetor(String nome) {
+        c.novoProdutoSemSetor(nome, 12, 5);
+    }
+
+    @Quando("um cliente tenta adicionar {int} {string} ao pedido")
+    public void clienteTentaAdicionarAoPedido(int quantidade, String produto) {
+        pedido = c.pedidoServico.iniciar(Canal.APP, cliente);
+        try {
+            c.pedidoServico.adicionarItem(pedido.id(), c.produtoPorNome(produto).id(), quantidade);
+        } catch (RegraDeNegocioException e) {
+            erro = e;
+        }
+    }
+
+    @Então("o cliente é informado de que o produto ainda não tem setor de produção")
+    public void clienteInformadoSemSetor() {
+        assertNotNull(erro);
+        assertTrue(erro.getMessage().contains("setor de produção"));
+    }
+
+    // ------------------------------------------------------------------ acompanhamento pelo cliente (F04.7)
+
+    @Quando("o cliente consulta o pedido pelo código")
+    public void clienteConsultaPeloCodigo() {
+        acompanhado = c.pedidoServico.buscarPorCodigo(pedido.codigo());
+    }
+
+    @Então("o acompanhamento mostra o status {string}")
+    public void acompanhamentoMostra(String status) {
+        assertEquals(StatusPedido.valueOf(status), acompanhado.status());
     }
 
     // ------------------------------------------------------------------ carrinho e reserva
@@ -276,6 +348,39 @@ public class Passos {
     @Então("a quebra está justificada")
     public void quebraJustificada() {
         assertFalse(c.caixaServico.buscar(caixa.id()).pendenteDeJustificativa());
+    }
+
+    @Quando("o operador faz uma sangria de {int} reais com o motivo {string}")
+    public void operadorFazSangria(int reais, String motivo) {
+        caixa = c.caixaServico.registrarSangria(caixa.id(), caixa.operadorId(), Dinheiro.reais(reais), motivo);
+    }
+
+    @Quando("o gerente desconta {int} reais da folha do operador com o motivo {string}")
+    public void gerenteDescontaDaFolha(int reais, String motivo) {
+        desconto = c.descontoServico.descontarQuebra(caixa.id(), FuncionarioId.novo(), Dinheiro.reais(reais), motivo);
+    }
+
+    @Quando("o gerente tenta descontar {int} reais da folha do operador com o motivo {string}")
+    public void gerenteTentaDescontarDaFolha(int reais, String motivo) {
+        try {
+            desconto = c.descontoServico.descontarQuebra(caixa.id(), FuncionarioId.novo(), Dinheiro.reais(reais), motivo);
+        } catch (RegraDeNegocioException e) {
+            erro = e;
+        }
+    }
+
+    @Então("existe um desconto em folha pendente de {int} reais para o operador do caixa")
+    public void descontoPendente(int reais) {
+        assertNotNull(desconto);
+        assertEquals(StatusDoDesconto.PENDENTE, desconto.status());
+        assertEquals(Dinheiro.reais(reais), desconto.valor());
+        assertEquals(caixa.operadorId(), desconto.operadorId());
+    }
+
+    @Então("o desconto em folha é recusado")
+    public void descontoRecusado() {
+        assertNotNull(erro);
+        assertTrue(c.descontoServico.listarTodos().isEmpty());
     }
 
     // ------------------------------------------------------------------ apoio

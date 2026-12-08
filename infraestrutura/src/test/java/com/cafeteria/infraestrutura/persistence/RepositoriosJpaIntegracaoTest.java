@@ -22,7 +22,13 @@ import com.cafeteria.pedido.domain.model.PoliticaDeReserva;
 import com.cafeteria.pedido.domain.model.ReservaDeEstoque;
 import com.cafeteria.pedido.domain.repository.ReservaRepository;
 import com.cafeteria.pedido.domain.model.StatusPedido;
-import com.cafeteria.pedido.domain.model.TipoEstacao;
+import com.cafeteria.pedido.domain.model.SetorId;
+import com.cafeteria.pagamento.domain.model.DescontoEmFolha;
+import com.cafeteria.pagamento.domain.model.StatusDoDesconto;
+import com.cafeteria.pagamento.domain.repository.DescontoEmFolhaRepository;
+import com.cafeteria.pedido.domain.model.SetorDeProducao;
+import com.cafeteria.pedido.domain.repository.ProdutoSetorRepository;
+import com.cafeteria.pedido.domain.repository.SetorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +48,9 @@ class RepositoriosJpaIntegracaoTest {
 
     static final Instant AGORA = Instant.parse("2026-11-30T10:00:00Z");
 
+    @Autowired SetorRepository setores;
+    @Autowired ProdutoSetorRepository produtosPorSetor;
+    @Autowired DescontoEmFolhaRepository descontos;
     @Autowired PedidoRepository pedidos;
     @Autowired EstacaoRepository estacoes;
     @Autowired ReservaRepository reservas;
@@ -51,7 +60,7 @@ class RepositoriosJpaIntegracaoTest {
     @Test
     void salvaERecuperaUmPedidoComItensEHistorico() {
         Pedido pedido = Pedido.novo(Canal.APP, ClienteId.novo(), AGORA);
-        pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Cappuccino", Dinheiro.reais(10), 2, 3, TipoEstacao.BAR));
+        pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Cappuccino", Dinheiro.reais(10), 2, 3, SetorId.novo()));
         pedido.confirmarPagamento(AGORA);
         pedidos.salvar(pedido);
 
@@ -66,7 +75,7 @@ class RepositoriosJpaIntegracaoTest {
     @Test
     void atualizaUmPedidoJaSalvo() {
         Pedido pedido = Pedido.novo(Canal.TOTEM, null, AGORA);
-        pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Croissant", Dinheiro.reais(10), 1, 2, TipoEstacao.COZINHA));
+        pedido.adicionarItem(new ItemPedido(ProdutoId.novo(), "Croissant", Dinheiro.reais(10), 1, 2, SetorId.novo()));
         pedidos.salvar(pedido);
 
         pedido.confirmarPagamento(AGORA);
@@ -81,7 +90,7 @@ class RepositoriosJpaIntegracaoTest {
 
     @Test
     void salvaEstacaoComFilaEReservaAtiva() {
-        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", TipoEstacao.BAR);
+        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", SetorId.novo());
         bar.enfileirar(PedidoId.novo(), 5, AGORA);
         estacoes.salvar(bar);
         assertEquals(5, estacoes.buscarPorId(bar.id()).orElseThrow().minutosDeEspera());
@@ -121,5 +130,43 @@ class RepositoriosJpaIntegracaoTest {
         Caixa lido = caixas.buscarPorId(caixa.id()).orElseThrow();
         assertTrue(lido.pendenteDeJustificativa());
         assertTrue(caixas.buscarAbertoDoOperador(operador).isEmpty());
+    }
+
+    @Test
+    void salvaSetorBuscaPorNomeSemDiferenciarMaiusculasEVinculaProduto() {
+        SetorDeProducao confeitaria = setores.salvar(SetorDeProducao.novo("Confeitaria Teste"));
+
+        assertEquals(confeitaria.id(), setores.buscarPorNome("confeitaria teste").orElseThrow().id());
+        assertTrue(setores.listarTodos().stream().anyMatch(s -> s.id().equals(confeitaria.id())));
+
+        ProdutoId produto = ProdutoId.novo();
+        produtosPorSetor.vincular(produto, confeitaria.id());
+        assertEquals(confeitaria.id(), produtosPorSetor.setorDo(produto).orElseThrow());
+
+        SetorDeProducao outro = setores.salvar(SetorDeProducao.novo("Outro Setor Teste"));
+        produtosPorSetor.vincular(produto, outro.id());
+        assertEquals(outro.id(), produtosPorSetor.setorDo(produto).orElseThrow());
+        assertEquals(outro.id(), produtosPorSetor.todos().get(produto));
+    }
+
+    @Test
+    void salvaDescontoEmFolhaEEncontraOVigenteDoCaixa() {
+        FuncionarioId operador = FuncionarioId.novo();
+        FuncionarioId gerente = FuncionarioId.novo();
+        Caixa caixa = Caixa.abrir(operador, Dinheiro.reais(100), AGORA);
+        caixa.fechar(Dinheiro.reais(90), AGORA);
+        caixa.justificarQuebra(gerente, "Troco entregue a mais ao cliente");
+        caixas.salvar(caixa);
+
+        DescontoEmFolha desconto = descontos.salvar(DescontoEmFolha.registrar(caixa, Dinheiro.reais(10), gerente,
+                "Falta de caixa por erro de troco", AGORA));
+
+        assertEquals(desconto.id(), descontos.buscarVigenteDoCaixa(caixa.id()).orElseThrow().id());
+        assertEquals(1, descontos.listarDoOperador(operador).size());
+
+        desconto.cancelar(gerente, "Decisão revista pelo gerente", AGORA);
+        descontos.salvar(desconto);
+        assertEquals(StatusDoDesconto.CANCELADO, descontos.buscarPorId(desconto.id()).orElseThrow().status());
+        assertTrue(descontos.buscarVigenteDoCaixa(caixa.id()).isEmpty());
     }
 }

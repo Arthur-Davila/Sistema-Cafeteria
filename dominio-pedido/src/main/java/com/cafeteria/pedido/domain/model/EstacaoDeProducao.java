@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Estação de produção (Bar ou Cozinha) e sua fila. O tempo de espera da estação é a soma dos tempos de
+ * Estação de produção (um posto de trabalho de um setor: Bar 1, Bar 2, Cozinha...) e sua fila. O tempo de espera da estação é a soma dos tempos de
  * preparo dos pedidos que estão na fila (RN1 do F04).
  */
 public class EstacaoDeProducao {
@@ -23,25 +23,25 @@ public class EstacaoDeProducao {
 
     private final EstacaoId id;
     private String nome;
-    private final TipoEstacao tipo;
+    private final SetorId setorId;
     private boolean ativa;
     private final List<EntradaNaFila> fila;
 
-    private EstacaoDeProducao(EstacaoId id, String nome, TipoEstacao tipo, boolean ativa, List<EntradaNaFila> fila) {
+    private EstacaoDeProducao(EstacaoId id, String nome, SetorId setorId, boolean ativa, List<EntradaNaFila> fila) {
         this.id = Objects.requireNonNull(id);
         this.nome = validarNome(nome);
-        this.tipo = Objects.requireNonNull(tipo, "O tipo da estação é obrigatório.");
+        this.setorId = Objects.requireNonNull(setorId, "O setor da estação é obrigatório.");
         this.ativa = ativa;
         this.fila = new ArrayList<>(fila);
     }
 
-    public static EstacaoDeProducao nova(String nome, TipoEstacao tipo) {
-        return new EstacaoDeProducao(EstacaoId.novo(), nome, tipo, true, List.of());
+    public static EstacaoDeProducao nova(String nome, SetorId setorId) {
+        return new EstacaoDeProducao(EstacaoId.novo(), nome, setorId, true, List.of());
     }
 
-    public static EstacaoDeProducao reconstituir(EstacaoId id, String nome, TipoEstacao tipo, boolean ativa,
+    public static EstacaoDeProducao reconstituir(EstacaoId id, String nome, SetorId setorId, boolean ativa,
                                                  List<EntradaNaFila> fila) {
-        return new EstacaoDeProducao(id, nome, tipo, ativa, fila);
+        return new EstacaoDeProducao(id, nome, setorId, ativa, fila);
     }
 
     public void enfileirar(PedidoId pedidoId, int minutos, Instant agora) {
@@ -85,7 +85,7 @@ public class EstacaoDeProducao {
 
     public EstacaoId id() { return id; }
     public String nome() { return nome; }
-    public TipoEstacao tipo() { return tipo; }
+    public SetorId setorId() { return setorId; }
     public boolean ativa() { return ativa; }
     public List<EntradaNaFila> fila() { return Collections.unmodifiableList(fila); }
 }

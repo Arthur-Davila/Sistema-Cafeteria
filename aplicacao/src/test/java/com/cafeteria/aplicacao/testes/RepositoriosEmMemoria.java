@@ -5,6 +5,10 @@ import com.cafeteria.compartilhado.domain.PedidoId;
 import com.cafeteria.compartilhado.domain.ProdutoId;
 import com.cafeteria.pagamento.domain.model.Caixa;
 import com.cafeteria.pagamento.domain.model.CaixaId;
+import com.cafeteria.pagamento.domain.model.DescontoEmFolha;
+import com.cafeteria.pagamento.domain.model.DescontoId;
+import com.cafeteria.pagamento.domain.model.StatusDoDesconto;
+import com.cafeteria.pagamento.domain.repository.DescontoEmFolhaRepository;
 import com.cafeteria.pagamento.domain.repository.CaixaRepository;
 import com.cafeteria.pagamento.domain.model.Pagamento;
 import com.cafeteria.pagamento.domain.repository.PagamentoRepository;
@@ -15,6 +19,10 @@ import com.cafeteria.pedido.domain.repository.EstacaoRepository;
 import com.cafeteria.pedido.domain.model.Pedido;
 import com.cafeteria.pedido.domain.repository.PedidoRepository;
 import com.cafeteria.pedido.domain.model.ReservaDeEstoque;
+import com.cafeteria.pedido.domain.model.SetorDeProducao;
+import com.cafeteria.pedido.domain.model.SetorId;
+import com.cafeteria.pedido.domain.repository.ProdutoSetorRepository;
+import com.cafeteria.pedido.domain.repository.SetorRepository;
 import com.cafeteria.pedido.domain.repository.ReservaRepository;
 import com.cafeteria.pedido.domain.model.StatusPedido;
 
@@ -71,6 +79,50 @@ public final class RepositoriosEmMemoria {
         }
     }
 
+    public static class Setores implements SetorRepository {
+        private final Map<SetorId, SetorDeProducao> dados = new LinkedHashMap<>();
+
+        @Override
+        public SetorDeProducao salvar(SetorDeProducao setor) {
+            dados.put(setor.id(), setor);
+            return setor;
+        }
+
+        @Override
+        public Optional<SetorDeProducao> buscarPorId(SetorId id) {
+            return Optional.ofNullable(dados.get(id));
+        }
+
+        @Override
+        public Optional<SetorDeProducao> buscarPorNome(String nome) {
+            return dados.values().stream().filter(s -> s.nome().equalsIgnoreCase(nome.trim())).findFirst();
+        }
+
+        @Override
+        public List<SetorDeProducao> listarTodos() {
+            return new ArrayList<>(dados.values());
+        }
+    }
+
+    public static class ProdutosPorSetor implements ProdutoSetorRepository {
+        private final Map<ProdutoId, SetorId> dados = new LinkedHashMap<>();
+
+        @Override
+        public void vincular(ProdutoId produtoId, SetorId setorId) {
+            dados.put(produtoId, setorId);
+        }
+
+        @Override
+        public Optional<SetorId> setorDo(ProdutoId produtoId) {
+            return Optional.ofNullable(dados.get(produtoId));
+        }
+
+        @Override
+        public Map<ProdutoId, SetorId> todos() {
+            return new LinkedHashMap<>(dados);
+        }
+    }
+
     public static class Reservas implements ReservaRepository {
         private final List<ReservaDeEstoque> dados = new ArrayList<>();
 
@@ -109,6 +161,38 @@ public final class RepositoriosEmMemoria {
 
         @Override
         public List<Pagamento> listarTodos() {
+            return new ArrayList<>(dados.values());
+        }
+    }
+
+    public static class Descontos implements DescontoEmFolhaRepository {
+        private final Map<DescontoId, DescontoEmFolha> dados = new LinkedHashMap<>();
+
+        @Override
+        public DescontoEmFolha salvar(DescontoEmFolha desconto) {
+            dados.put(desconto.id(), desconto);
+            return desconto;
+        }
+
+        @Override
+        public Optional<DescontoEmFolha> buscarPorId(DescontoId id) {
+            return Optional.ofNullable(dados.get(id));
+        }
+
+        @Override
+        public Optional<DescontoEmFolha> buscarVigenteDoCaixa(CaixaId caixaId) {
+            return dados.values().stream()
+                    .filter(d -> d.caixaId().equals(caixaId) && d.status() != StatusDoDesconto.CANCELADO)
+                    .findFirst();
+        }
+
+        @Override
+        public List<DescontoEmFolha> listarDoOperador(FuncionarioId operadorId) {
+            return dados.values().stream().filter(d -> d.operadorId().equals(operadorId)).toList();
+        }
+
+        @Override
+        public List<DescontoEmFolha> listarTodos() {
             return new ArrayList<>(dados.values());
         }
     }

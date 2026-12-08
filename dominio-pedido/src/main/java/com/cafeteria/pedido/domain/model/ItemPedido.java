@@ -11,12 +11,12 @@ import java.util.Objects;
  * para que mudanças posteriores no cardápio não alterem pedidos já feitos.
  */
 public record ItemPedido(ProdutoId produtoId, String nomeProduto, Dinheiro precoUnitario, int quantidade,
-                         int minutosDePreparo, TipoEstacao estacao) {
+                         int minutosDePreparo, SetorId setor) {
 
     public ItemPedido {
         Objects.requireNonNull(produtoId, "O produto é obrigatório.");
         Objects.requireNonNull(precoUnitario, "O preço é obrigatório.");
-        Objects.requireNonNull(estacao, "A estação de produção é obrigatória.");
+        Objects.requireNonNull(setor, "O setor de produção é obrigatório.");
         if (nomeProduto == null || nomeProduto.isBlank()) {
             throw new RegraDeNegocioException("O nome do produto é obrigatório.");
         }
@@ -40,6 +40,6 @@ public record ItemPedido(ProdutoId produtoId, String nomeProduto, Dinheiro preco
     }
 
     public ItemPedido comQuantidade(int novaQuantidade) {
-        return new ItemPedido(produtoId, nomeProduto, precoUnitario, novaQuantidade, minutosDePreparo, estacao);
+        return new ItemPedido(produtoId, nomeProduto, precoUnitario, novaQuantidade, minutosDePreparo, setor);
     }
 }

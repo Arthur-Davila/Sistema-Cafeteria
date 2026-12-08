@@ -39,3 +39,25 @@ Funcionalidade: Pagamento com split, idempotência e fechamento de caixa (F06)
     Então a quebra de caixa é de -5 reais e está pendente de justificativa
     Quando o gerente justifica a quebra com "Troco entregue a mais ao cliente da mesa 4"
     Então a quebra está justificada
+
+  Cenário: Sangria retira dinheiro da gaveta sem gerar quebra
+    Dado um caixa aberto com 100 reais
+    E vendas em dinheiro de 50 reais
+    Quando o operador faz uma sangria de 80 reais com o motivo "Levar dinheiro ao cofre"
+    E o operador fecha o caixa com 70 reais na gaveta
+    Então não há quebra de caixa
+
+  Cenário: Gerente desconta a falta de caixa da folha do operador
+    Dado um caixa aberto com 100 reais
+    E vendas em dinheiro de 50 reais
+    Quando o operador fecha o caixa com 145 reais na gaveta
+    E o gerente justifica a quebra com "Troco entregue a mais ao cliente da mesa 4"
+    E o gerente desconta 5 reais da folha do operador com o motivo "Falta de caixa por erro de troco"
+    Então existe um desconto em folha pendente de 5 reais para o operador do caixa
+
+  Cenário: Falta de caixa não justificada não pode ser descontada da folha
+    Dado um caixa aberto com 100 reais
+    E vendas em dinheiro de 50 reais
+    Quando o operador fecha o caixa com 145 reais na gaveta
+    E o gerente tenta descontar 5 reais da folha do operador com o motivo "Falta de caixa por erro de troco"
+    Então o desconto em folha é recusado

@@ -3,11 +3,13 @@ package com.cafeteria.infraestrutura.persistence.pagamento;
 import com.cafeteria.compartilhado.domain.Dinheiro;
 import com.cafeteria.compartilhado.domain.FuncionarioId;
 import com.cafeteria.compartilhado.domain.PedidoId;
+import com.cafeteria.pagamento.domain.model.AjusteDeCaixa;
 import com.cafeteria.pagamento.domain.model.Caixa;
 import com.cafeteria.pagamento.domain.model.CaixaId;
 import com.cafeteria.pagamento.domain.model.MovimentoDeCaixa;
 import com.cafeteria.pagamento.domain.model.QuebraDeCaixa;
 import com.cafeteria.pagamento.domain.model.StatusDoCaixa;
+import com.cafeteria.pagamento.domain.model.TipoDeAjuste;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -66,6 +68,11 @@ public class CaixaJpa {
     @OrderColumn(name = "ordem")
     private List<MovimentoJpa> movimentos = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "caixa_ajuste", joinColumns = @JoinColumn(name = "caixa_id"))
+    @OrderColumn(name = "ordem")
+    private List<AjusteJpa> ajustes = new ArrayList<>();
+
     protected CaixaJpa() {
     }
 
@@ -77,6 +84,21 @@ public class CaixaJpa {
         private Instant registradoEm;
 
         protected MovimentoJpa() {
+        }
+    }
+
+    @Embeddable
+    public static class AjusteJpa {
+        @Enumerated(EnumType.STRING)
+        private TipoDeAjuste tipo;
+        @Column(precision = 12, scale = 2)
+        private BigDecimal valor;
+        @Column(length = 200)
+        private String motivo;
+        private UUID responsavelId;
+        private Instant registradoEm;
+
+        protected AjusteJpa() {
         }
     }
 
@@ -101,6 +123,15 @@ public class CaixaJpa {
             x.registradoEm = m.em();
             jpa.movimentos.add(x);
         }
+        for (AjusteDeCaixa a : caixa.ajustes()) {
+            AjusteJpa x = new AjusteJpa();
+            x.tipo = a.tipo();
+            x.valor = a.valor().valor();
+            x.motivo = a.motivo();
+            x.responsavelId = a.responsavel().valor();
+            x.registradoEm = a.em();
+            jpa.ajustes.add(x);
+        }
         return jpa;
     }
 
@@ -111,7 +142,11 @@ public class CaixaJpa {
         List<MovimentoDeCaixa> dominio = movimentos.stream()
                 .map(m -> new MovimentoDeCaixa(new PedidoId(m.pedidoId), new Dinheiro(m.valor), m.registradoEm))
                 .toList();
+        List<AjusteDeCaixa> ajustesDominio = ajustes.stream()
+                .map(a -> new AjusteDeCaixa(a.tipo, new Dinheiro(a.valor), a.motivo,
+                        new FuncionarioId(a.responsavelId), a.registradoEm))
+                .toList();
         return Caixa.reconstituir(new CaixaId(id), new FuncionarioId(operadorId), new Dinheiro(valorInicial), abertoEm,
-                fechadoEm, status, dominio, valorInformado == null ? null : new Dinheiro(valorInformado), quebra);
+                fechadoEm, status, dominio, ajustesDominio, valorInformado == null ? null : new Dinheiro(valorInformado), quebra);
     }
 }

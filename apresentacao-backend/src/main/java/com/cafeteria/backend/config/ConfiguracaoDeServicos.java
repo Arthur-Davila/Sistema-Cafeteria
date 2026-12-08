@@ -12,6 +12,7 @@ import com.cafeteria.aplicacao.pagamento.GatewayDeCartaoComNovaTentativa;
 import com.cafeteria.aplicacao.pagamento.GatewayDeCartaoComRegistro;
 import com.cafeteria.aplicacao.pedido.CardapioComCache;
 import com.cafeteria.aplicacao.pagamento.ConsultaFinanceiraServico;
+import com.cafeteria.aplicacao.pagamento.DescontoEmFolhaServico;
 import com.cafeteria.aplicacao.pagamento.EstrategiaDePagamento;
 import com.cafeteria.aplicacao.pagamento.PagamentoComCartao;
 import com.cafeteria.aplicacao.pagamento.PagamentoComPontos;
@@ -20,6 +21,7 @@ import com.cafeteria.aplicacao.pagamento.PagamentoServico;
 import com.cafeteria.aplicacao.pagamento.PortaDaCarteiraDeFidelidade;
 import com.cafeteria.aplicacao.pagamento.PortaDoGatewayDeCartao;
 import com.cafeteria.pagamento.domain.repository.CaixaRepository;
+import com.cafeteria.pagamento.domain.repository.DescontoEmFolhaRepository;
 import com.cafeteria.pagamento.domain.repository.PagamentoRepository;
 import com.cafeteria.aplicacao.pedido.EstacaoServico;
 import com.cafeteria.aplicacao.pedido.NotificadorDeStatus;
@@ -28,8 +30,11 @@ import com.cafeteria.aplicacao.pedido.PortaDeCardapio;
 import com.cafeteria.aplicacao.pedido.PortaDeEstoque;
 import com.cafeteria.aplicacao.pedido.PortaDeNotificacao;
 import com.cafeteria.aplicacao.pedido.PublicadorDeStatusDePedido;
+import com.cafeteria.aplicacao.pedido.SetorServico;
 import com.cafeteria.pedido.domain.repository.EstacaoRepository;
 import com.cafeteria.pedido.domain.repository.PedidoRepository;
+import com.cafeteria.pedido.domain.repository.ProdutoSetorRepository;
+import com.cafeteria.pedido.domain.repository.SetorRepository;
 import com.cafeteria.pedido.domain.model.PoliticaDeReserva;
 import com.cafeteria.pedido.domain.repository.ReservaRepository;
 import com.cafeteria.pedido.domain.model.RoteadorDeProducao;
@@ -49,6 +54,11 @@ import java.util.List;
 public class ConfiguracaoDeServicos {
 
     // ------------------------------------------------------------------ domínio e infraestrutura básica
+
+    @Bean
+    Clock relogio() {
+        return Clock.systemUTC();
+    }
 
     @Bean
     RoteadorDeProducao roteadorDeProducao() {
@@ -99,17 +109,23 @@ public class ConfiguracaoDeServicos {
     }
 
     @Bean
-    PedidoServico pedidoServico(PedidoRepository pedidos, EstacaoRepository estacoes, ReservaRepository reservas,
+    PedidoServico pedidoServico(PedidoRepository pedidos, EstacaoRepository estacoes, SetorRepository setores,
+                                ProdutoSetorRepository vinculos, ReservaRepository reservas,
                                 PortaDeCardapio cardapio, PortaDeEstoque estoque, PortaDeNotificacao notificacao,
                                 RoteadorDeProducao roteador, PoliticaDeReserva politica,
                                 PublicadorDeStatusDePedido publicador, Clock relogio) {
-        return new PedidoServico(pedidos, estacoes, reservas, cardapio, estoque, notificacao, roteador, politica,
+        return new PedidoServico(pedidos, estacoes, setores, vinculos, reservas, cardapio, estoque, notificacao, roteador, politica,
                 publicador, relogio);
     }
 
     @Bean
-    EstacaoServico estacaoServico(EstacaoRepository estacoes) {
-        return new EstacaoServico(estacoes);
+    EstacaoServico estacaoServico(EstacaoRepository estacoes, SetorRepository setores) {
+        return new EstacaoServico(estacoes, setores);
+    }
+
+    @Bean
+    SetorServico setorServico(SetorRepository setores, ProdutoSetorRepository vinculos) {
+        return new SetorServico(setores, vinculos);
     }
 
     // ------------------------------------------------------------------ F06: pagamento e caixa
@@ -132,6 +148,12 @@ public class ConfiguracaoDeServicos {
     @Bean
     CaixaServico caixaServico(CaixaRepository caixas, Clock relogio) {
         return new CaixaServico(caixas, relogio);
+    }
+
+    @Bean
+    DescontoEmFolhaServico descontoEmFolhaServico(DescontoEmFolhaRepository descontos, CaixaRepository caixas,
+                                                  Clock relogio) {
+        return new DescontoEmFolhaServico(descontos, caixas, relogio);
     }
 
     @Bean

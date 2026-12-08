@@ -45,3 +45,23 @@ Funcionalidade: Pedido omnichannel e controle de capacidade (F04)
     Quando o gerente aprova o cancelamento
     Então o pedido está "CANCELADO"
     E o valor pago foi estornado
+
+  Cenário: O pedido vai para a estação do setor cadastrado para o produto
+    Dado que o gerente cadastrou o setor "Confeitaria" com a estação "Forno de bolos"
+    E o produto "Croissant" foi vinculado ao setor "Confeitaria"
+    Quando um cliente paga um pedido com 1 "Croissant"
+    Então o pedido entrou na fila da estação "Forno de bolos"
+    E a estação "Cozinha" está sem fila
+
+  Cenário: Produto sem setor de produção não pode ser pedido
+    Dado que existe o produto novo "Torta" sem setor de produção
+    Quando um cliente tenta adicionar 1 "Torta" ao pedido
+    Então o cliente é informado de que o produto ainda não tem setor de produção
+
+  Cenário: O cliente acompanha o status do pedido pelo código
+    Dado um pedido pago com 1 "Cappuccino"
+    Quando o cliente consulta o pedido pelo código
+    Então o acompanhamento mostra o status "RECEBIDO"
+    Quando o preparo do pedido foi iniciado
+    E o cliente consulta o pedido pelo código
+    Então o acompanhamento mostra o status "EM_PREPARO"

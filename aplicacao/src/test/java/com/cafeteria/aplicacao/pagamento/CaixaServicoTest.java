@@ -83,4 +83,30 @@ class CaixaServicoTest {
         Caixa novo = c.caixaServico.abrir(operador, Dinheiro.reais(80));
         assertEquals(Dinheiro.reais(80), novo.valorInicial());
     }
+
+    @Test
+    void sangriaESuprimentoEntramNaConciliacaoDoFechamento() {
+        Caixa caixa = c.caixaServico.abrir(operador, Dinheiro.reais(100));
+        vendaEmDinheiro(caixa, 5, "k1");                       // + R$ 50
+        c.caixaServico.registrarSangria(caixa.id(), operador, Dinheiro.reais(80), "Levar dinheiro ao cofre");
+        c.caixaServico.registrarSuprimento(caixa.id(), operador, Dinheiro.reais(10), "Moedas para troco");
+
+        Caixa atual = c.caixaServico.buscar(caixa.id());
+        assertEquals(Dinheiro.reais(80), atual.valorEsperadoEmGaveta());   // 100 + 50 - 80 + 10
+
+        c.caixaServico.fechar(caixa.id(), Dinheiro.reais(80));
+        assertTrue(c.caixaServico.buscar(caixa.id()).quebra().isEmpty());
+    }
+
+    @Test
+    void gerenteListaApenasOsCaixasQueTiveramQuebra() {
+        Caixa certo = c.caixaServico.abrir(operador, Dinheiro.reais(100));
+        c.caixaServico.fechar(certo.id(), Dinheiro.reais(100));
+        Caixa errado = c.caixaServico.abrir(operador, Dinheiro.reais(100));
+        c.caixaServico.fechar(errado.id(), Dinheiro.reais(90));
+
+        List<Caixa> comQuebra = c.caixaServico.listarComQuebra();
+        assertEquals(1, comQuebra.size());
+        assertEquals(errado.id(), comQuebra.get(0).id());
+    }
 }

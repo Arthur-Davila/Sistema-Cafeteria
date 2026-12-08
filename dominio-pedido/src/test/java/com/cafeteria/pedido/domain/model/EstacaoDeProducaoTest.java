@@ -12,12 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EstacaoDeProducaoTest {
+    static final SetorId BAR = SetorId.novo();
+    static final SetorId COZINHA = SetorId.novo();
 
     static final Instant AGORA = Instant.parse("2026-11-30T10:00:00Z");
 
     @Test
     void esperaESomaDosMinutosDaFila() {
-        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", TipoEstacao.BAR);
+        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", BAR);
         bar.enfileirar(PedidoId.novo(), 4, AGORA);
         bar.enfileirar(PedidoId.novo(), 6, AGORA);
         assertEquals(10, bar.minutosDeEspera());
@@ -26,14 +28,14 @@ class EstacaoDeProducaoTest {
 
     @Test
     void acimaDe15MinutosEstaLotada() {
-        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", TipoEstacao.BAR);
+        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", BAR);
         bar.enfileirar(PedidoId.novo(), 16, AGORA);
         assertTrue(bar.lotada());
     }
 
     @Test
     void removerDaFilaDiminuiAEspera() {
-        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", TipoEstacao.BAR);
+        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", BAR);
         PedidoId pedido = PedidoId.novo();
         bar.enfileirar(pedido, 8, AGORA);
         assertTrue(bar.remover(pedido));
@@ -43,7 +45,7 @@ class EstacaoDeProducaoTest {
 
     @Test
     void naoEnfileiraOMesmoPedidoDuasVezesNemEmEstacaoInativa() {
-        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", TipoEstacao.BAR);
+        EstacaoDeProducao bar = EstacaoDeProducao.nova("Bar", BAR);
         PedidoId pedido = PedidoId.novo();
         bar.enfileirar(pedido, 3, AGORA);
         assertThrows(RegraDeNegocioException.class, () -> bar.enfileirar(pedido, 3, AGORA));
