@@ -79,7 +79,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Versões dos SEUS módulos internos -->
             <dependency>
                 <groupId>com.cafeteria</groupId>
                 <artifactId>dominio-estoque</artifactId>
@@ -107,6 +106,16 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-assinatura</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-promocoes</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
                 <artifactId>aplicacao</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -116,7 +125,7 @@
                 <version>${project.version}</version>
             </dependency>
 
-            <!-- Front-end: Vaadin 24 (baseline Java 17 / Spring Boot 3) -->
+            <!-- Front-end: Vaadin 24 -->
             <dependency>
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-bom</artifactId>
@@ -125,7 +134,7 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- BDD: Cucumber (versão compatível com Spring Boot 3.5 / JUnit 5) -->
+            <!-- BDD: Cucumber -->
             <dependency>
                 <groupId>io.cucumber</groupId>
                 <artifactId>cucumber-bom</artifactId>
@@ -134,7 +143,6 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- Dependências externas (como o professor) -->
             <dependency>
                 <groupId>commons-validator</groupId>
                 <artifactId>commons-validator</artifactId>

@@ -19,7 +19,6 @@
     <description>API REST e ponto de entrada da aplicação</description>
 
     <dependencies>
-        <!-- Todos os módulos internos -->
         <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-estoque</artifactId>
@@ -39,6 +38,14 @@
         <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-pagamento</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-assinatura</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-promocoes</artifactId>
         </dependency>
         <dependency>
             <groupId>com.cafeteria</groupId>
@@ -77,12 +84,10 @@
 
     <build>
         <plugins>
-            <!-- Só este módulo usa o plugin que gera o jar executável -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Vaadin: prepara o front-end (baixa o Node na primeira execução; precisa de internet) -->
             <plugin>
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-maven-plugin</artifactId>

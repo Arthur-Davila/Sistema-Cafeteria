@@ -19,6 +19,8 @@
         <module>dominio-compartilhado</module>
         <module>dominio-pedido</module>
         <module>dominio-pagamento</module>
+        <module>dominio-assinatura</module>
+        <module>dominio-promocoes</module>
         <module>aplicacao</module>
         <module>infraestrutura</module>
         <module>apresentacao-backend</module>
