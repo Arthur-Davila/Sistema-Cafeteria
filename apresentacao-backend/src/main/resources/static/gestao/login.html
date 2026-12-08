@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar · Cafeteria</title>
+    <link rel="stylesheet" href="gestao.css">
+</head>
+<body>
+<div class="login">
+    <div class="cartao">
+        <h1>☕ Cafeteria</h1>
+        <p>Entre com sua matrícula e senha</p>
+        <form id="form-login">
+            <label>Matrícula <input name="matricula" required autocomplete="username" autofocus></label>
+            <label>Senha <input name="senha" type="password" required autocomplete="current-password"></label>
+            <button class="botao" type="submit">Entrar</button>
+        </form>
+    </div>
+</div>
+<script src="gestao.js"></script>
+<script>
+    document.getElementById("form-login").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const dados = Object.fromEntries(new FormData(evento.target));
+        try {
+            const usuario = await Gestao.api("POST", "/api/acesso/login", dados);
+            Gestao.guardarSessao(usuario);
+            location.href = usuario.perfil === "GERENTE" ? "funcionarios.html" : "senha.html";
+        } catch (e) {
+            Gestao.avisar(e.message, "erro");
+        }
+    });
+</script>
+</body>
+</html>

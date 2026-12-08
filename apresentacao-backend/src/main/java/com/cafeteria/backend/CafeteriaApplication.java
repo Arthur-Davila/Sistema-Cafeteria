@@ -19,7 +19,9 @@ import java.time.Clock;
         "com.cafeteria.infraestrutura.estoque.persistence",
         "com.cafeteria.estoque.domain.model",
         "com.cafeteria.infraestrutura.persistence",
-        "com.cafeteria.cardapio.domain.model"
+        "com.cafeteria.cardapio.domain.model",
+        "com.cafeteria.infraestrutura.acesso.persistence",
+        "com.cafeteria.infraestrutura.compras.persistence"
 })
 @EnableJpaRepositories(basePackages = {
         "com.cafeteria.infraestrutura.assinatura.persistence",

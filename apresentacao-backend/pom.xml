@@ -27,7 +27,7 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-cardapio</artifactId>
         </dependency>
-        <dependency>
+            <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-compartilhado</artifactId>
         </dependency>
@@ -46,6 +46,14 @@
         <dependency>
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-promocoes</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-acesso</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-compras</artifactId>
         </dependency>
         <dependency>
             <groupId>com.cafeteria</groupId>

@@ -116,6 +116,16 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-acesso</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
+                <artifactId>dominio-compras</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cafeteria</groupId>
                 <artifactId>aplicacao</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -152,6 +162,17 @@
                 <groupId>org.modelmapper</groupId>
                 <artifactId>modelmapper</artifactId>
                 <version>3.2.2</version>
+            </dependency>
+            <!-- Testes BDD (Cucumber) -->
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-java</artifactId>
+                <version>${cucumber.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-junit-platform-engine</artifactId>
+                <version>${cucumber.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springdoc</groupId>

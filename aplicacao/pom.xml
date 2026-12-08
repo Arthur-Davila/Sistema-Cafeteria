@@ -47,6 +47,14 @@
             <groupId>com.cafeteria</groupId>
             <artifactId>dominio-promocoes</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-acesso</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cafeteria</groupId>
+            <artifactId>dominio-compras</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework</groupId>

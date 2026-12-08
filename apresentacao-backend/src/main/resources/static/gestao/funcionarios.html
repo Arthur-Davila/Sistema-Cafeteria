@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Funcionários · Cafeteria</title>
+    <link rel="stylesheet" href="gestao.css">
+</head>
+<body>
+<div class="layout">
+    <main>
+        <div class="cabecalho">
+            <div><h1>Funcionários</h1><p class="subtitulo">F14 · quem pode entrar no sistema e com qual perfil</p></div>
+        </div>
+
+        <form class="cartao" id="form-cadastro">
+            <h2>Novo funcionário</h2>
+            <div class="grade">
+                <label>Matrícula <input name="matricula" required maxlength="20" placeholder="ex.: F001"></label>
+                <label>Nome <input name="nome" required maxlength="100"></label>
+                <label>Perfil
+                    <select name="perfil">
+                        <option value="FUNCIONARIO">Funcionário</option>
+                        <option value="GERENTE">Gerente</option>
+                    </select>
+                </label>
+                <label>Senha inicial <input name="senha" type="password" required minlength="8" placeholder="mínimo 8 caracteres"></label>
+            </div>
+            <div class="acoes"><button class="botao" type="submit">Cadastrar</button></div>
+        </form>
+
+        <div class="cartao">
+            <h2>Equipe</h2>
+            <table>
+                <thead><tr><th>Matrícula</th><th>Nome</th><th>Perfil</th><th>Situação</th><th></th></tr></thead>
+                <tbody id="lista"></tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<script src="gestao.js"></script>
+<script>
+    const usuario = Gestao.iniciar("funcionarios.html", true);
+    const { api, tentar, escapar } = Gestao;
+
+    async function carregar() {
+        const funcionarios = await tentar(() => api("GET", "/api/funcionarios"));
+        const corpo = document.getElementById("lista");
+        if (!funcionarios.length) { corpo.innerHTML = `<tr><td colspan="5" class="vazio">Nenhum funcionário</td></tr>`; return; }
+        corpo.innerHTML = funcionarios.map(f => `
+            <tr>
+                <td><strong>${escapar(f.matricula)}</strong></td>
+                <td>${escapar(f.nome)}</td>
+                <td>
+                    <select data-perfil="${escapar(f.matricula)}" ${f.ativo ? "" : "disabled"}>
+                        <option value="FUNCIONARIO" ${f.perfil === "FUNCIONARIO" ? "selected" : ""}>Funcionário</option>
+                        <option value="GERENTE" ${f.perfil === "GERENTE" ? "selected" : ""}>Gerente</option>
+                    </select>
+                </td>
+                <td>${f.ativo ? `<span class="selo verde">Ativo</span>` : `<span class="selo cinza">Inativo</span>`}</td>
+                <td><div class="acoes">${f.ativo
+                    ? `<button class="botao perigo pequeno" data-inativar="${escapar(f.matricula)}">Inativar</button>`
+                    : `<button class="botao secundario pequeno" data-reativar="${escapar(f.matricula)}">Reativar</button>`}</div></td>
+            </tr>`).join("");
+    }
+
+    document.getElementById("lista").addEventListener("change", async (e) => {
+        const matricula = e.target.dataset.perfil;
+        if (!matricula) return;
+        try {
+            await tentar(() => api("PUT", `/api/funcionarios/${matricula}/perfil`, { perfil: e.target.value }), "Perfil alterado");
+        } finally { carregar(); }
+    });
+
+    document.getElementById("lista").addEventListener("click", async (e) => {
+        const { inativar, reativar } = e.target.dataset;
+        if (inativar && confirmar(e.target, `Inativar ${inativar}? Ele não conseguirá mais entrar.`)) {
+            await tentar(() => api("POST", `/api/funcionarios/${inativar}/inativar`), "Funcionário inativado").catch(() => {});
+            carregar();
+        }
+        if (reativar) {
+            await tentar(() => api("POST", `/api/funcionarios/${reativar}/reativar`), "Funcionário reativado").catch(() => {});
+            carregar();
+        }
+    });
+
+    // Confirmacao simples sem caixa de dialogo do navegador
+    function confirmar(botao, texto) {
+        if (botao.dataset.confirmando) return true;
+        botao.dataset.confirmando = "1";
+        botao.textContent = "Confirmar?";
+        Gestao.avisar(texto);
+        setTimeout(() => { delete botao.dataset.confirmando; botao.textContent = "Inativar"; }, 4000);
+        return false;
+    }
+
+    document.getElementById("form-cadastro").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dados = Object.fromEntries(new FormData(e.target));
+        try {
+            await tentar(() => api("POST", "/api/funcionarios", dados), "Funcionário cadastrado");
+            e.target.reset();
+            carregar();
+        } catch (erro) { /* aviso ja mostrado */ }
+    });
+
+    if (usuario) carregar();
+</script>
+</body>
+</html>

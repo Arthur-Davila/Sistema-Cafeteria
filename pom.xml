@@ -11,7 +11,6 @@
     <packaging>pom</packaging>
 
     <name>Sistema Cafeteria</name>
-
     <modules>
         <module>pai</module>
         <module>dominio-estoque</module>
@@ -21,6 +20,8 @@
         <module>dominio-pagamento</module>
         <module>dominio-assinatura</module>
         <module>dominio-promocoes</module>
+        <module>dominio-acesso</module>
+        <module>dominio-compras</module>
         <module>aplicacao</module>
         <module>infraestrutura</module>
         <module>apresentacao-backend</module>

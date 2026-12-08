@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compras · Cafeteria</title>
+    <link rel="stylesheet" href="gestao.css">
+</head>
+<body>
+<div class="layout">
+    <main>
+        <div class="cabecalho">
+            <div><h1>Compras de insumos</h1><p class="subtitulo">F10 · Rascunho → Emitida → Recebida (dá entrada no estoque)</p></div>
+            <button class="botao" id="nova">+ Nova ordem</button>
+        </div>
+
+        <div class="cartao">
+            <div class="filtros">
+                <label>Situação
+                    <select id="filtro">
+                        <option value="">Todas</option>
+                        <option value="RASCUNHO">Rascunho</option>
+                        <option value="EMITIDA">Emitida</option>
+                        <option value="RECEBIDA">Recebida</option>
+                        <option value="CANCELADA">Cancelada</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div class="cartao">
+            <table>
+                <thead><tr><th>Criada em</th><th>Fornecedor</th><th>Itens</th><th>Total</th><th>Situação</th><th></th></tr></thead>
+                <tbody id="lista"></tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<dialog id="janela-nova">
+    <form id="form-nova">
+        <h2>Nova ordem de compra</h2>
+        <label>Fornecedor <select name="fornecedorId" id="sel-fornecedor" required></select></label>
+        <h2 style="margin-top:20px">Itens</h2>
+        <div id="itens"></div>
+        <button type="button" class="botao secundario pequeno" id="mais-item">+ Item</button>
+        <div class="acoes" style="justify-content:flex-end">
+            <button type="button" class="botao secundario" data-fechar>Cancelar</button>
+            <button type="submit" class="botao">Salvar rascunho</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="janela-receber">
+    <form id="form-receber">
+        <h2>Receber mercadoria</h2>
+        <p class="subtitulo" style="margin:-6px 0 16px">Informe a validade de cada lote, como está na nota fiscal. O código do lote é opcional.</p>
+        <div id="itens-receber"></div>
+        <div class="acoes" style="justify-content:flex-end">
+            <button type="button" class="botao secundario" data-fechar>Cancelar</button>
+            <button type="submit" class="botao">Confirmar recebimento</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="janela-detalhe">
+    <h2>Detalhes da ordem</h2>
+    <div id="detalhe"></div>
+    <div class="acoes" style="justify-content:flex-end"><button type="button" class="botao secundario" data-fechar>Fechar</button></div>
+</dialog>
+
+<script src="gestao.js"></script>
+<script>
+    const usuario = Gestao.iniciar("compras.html", true);
+    const { api, tentar, escapar, dinheiro, data } = Gestao;
+    const SELO = { RASCUNHO: "ambar", EMITIDA: "verde", RECEBIDA: "cinza", CANCELADA: "vermelho" };
+    let fornecedores = [], insumos = [], ordens = [], recebendo = null;
+
+    const nomeFornecedor = id => (fornecedores.find(f => f.id === id) || {}).razaoSocial || "—";
+    // O estoque identifica o insumo pelo codigo; insumo sem codigo usa o id do cadastro
+    const codigoInsumo = i => i.codigo || ("INS-" + i.id);
+
+    async function carregarApoio() {
+        fornecedores = await tentar(() => api("GET", "/api/fornecedores"));
+        try { insumos = await api("GET", "/api/insumos"); } catch (e) { insumos = []; }
+    }
+
+    async function carregar() {
+        const status = document.getElementById("filtro").value;
+        ordens = await tentar(() => api("GET", "/api/compras/ordens" + (status ? "?status=" + status : "")));
+        const corpo = document.getElementById("lista");
+        if (!ordens.length) { corpo.innerHTML = `<tr><td colspan="6" class="vazio">Nenhuma ordem de compra</td></tr>`; return; }
+        corpo.innerHTML = ordens.map(o => `
+            <tr>
+                <td>${data(o.criadaEm)}${o.origem === "AUTOMATICA" ? `<br><span class="selo ambar">Gerada pelo estoque</span>` : ""}</td>
+                <td>${escapar(nomeFornecedor(o.fornecedorId))}</td>
+                <td>${o.itens.map(i => escapar(i.nomeInsumo)).join(", ")}</td>
+                <td>${dinheiro(o.valorTotal)}</td>
+                <td><span class="selo ${SELO[o.status]}">${o.status}</span></td>
+                <td><div class="acoes">
+                    <button class="botao secundario pequeno" data-ver="${o.id}">Ver</button>
+                    ${o.status === "RASCUNHO" ? `<button class="botao pequeno" data-emitir="${o.id}">Emitir</button>` : ""}
+                    ${o.status === "EMITIDA" ? `<button class="botao pequeno" data-receber="${o.id}">Receber</button>` : ""}
+                    ${o.status === "RASCUNHO" || o.status === "EMITIDA" ? `<button class="botao perigo pequeno" data-cancelar="${o.id}">Cancelar</button>` : ""}
+                </div></td>
+            </tr>`).join("");
+    }
+
+    function linhaItem() {
+        const div = document.createElement("div");
+        div.className = "linha-item";
+        const escolha = insumos.length
+            ? `<label>Insumo <select data-i="insumo" required>${insumos.map((i, n) =>
+                `<option value="${n}">${escapar(i.nome)} (${escapar(i.unidadeMedida)})</option>`).join("")}</select></label>`
+            : `<label>Insumo (código · nome · unidade) <input data-i="manual" required placeholder="CAFE-01 · Café em grão · GRAMA"></label>`;
+        div.innerHTML = `${escolha}
+            <label>Quantidade <input data-i="quantidade" type="number" step="0.0001" min="0.0001" required></label>
+            <label>Preço unitário <input data-i="preco" type="number" step="0.01" min="0" value="0"></label>
+            <button type="button" class="botao perigo pequeno" title="Remover">✕</button>`;
+        div.querySelector("button").onclick = () => div.remove();
+        document.getElementById("itens").appendChild(div);
+    }
+
+    function lerItens() {
+        return [...document.querySelectorAll(".linha-item")].map(linha => {
+            let base;
+            const sel = linha.querySelector('[data-i="insumo"]');
+            if (sel) {
+                const i = insumos[Number(sel.value)];
+                base = { codigoInsumo: codigoInsumo(i), nomeInsumo: i.nome, unidadeMedida: i.unidadeMedida };
+            } else {
+                const [codigo, nome, unidade] = linha.querySelector('[data-i="manual"]').value.split("·").map(t => t.trim());
+                base = { codigoInsumo: codigo, nomeInsumo: nome, unidadeMedida: (unidade || "").toUpperCase() };
+            }
+            return { ...base,
+                quantidade: linha.querySelector('[data-i="quantidade"]').value,
+                precoUnitario: linha.querySelector('[data-i="preco"]').value || 0 };
+        });
+    }
+
+    function abrirReceber(ordem) {
+        recebendo = ordem;
+        document.getElementById("itens-receber").innerHTML = ordem.itens.map((i, n) => `
+            <div class="linha-item" style="grid-template-columns:2fr 1fr 1fr">
+                <div><strong>${escapar(i.nomeInsumo)}</strong><br><small style="color:var(--muted)">${i.quantidade} ${escapar(i.unidadeMedida)}</small></div>
+                <label>Validade <input type="date" data-validade="${n}" required></label>
+                <label>Código do lote <input data-lote="${n}" placeholder="opcional"></label>
+            </div>`).join("");
+        document.getElementById("janela-receber").showModal();
+    }
+
+    function verDetalhe(o) {
+        document.getElementById("detalhe").innerHTML = `
+            <p><strong>${escapar(nomeFornecedor(o.fornecedorId))}</strong> · <span class="selo ${SELO[o.status]}">${o.status}</span></p>
+            <p class="subtitulo">Criada por ${escapar(o.criadaPor)} em ${data(o.criadaEm)}
+               ${o.emitidaEm ? ` · emitida em ${data(o.emitidaEm)}` : ""}
+               ${o.recebidaEm ? ` · recebida por ${escapar(o.recebidaPor)} em ${data(o.recebidaEm)}` : ""}</p>
+            <table><thead><tr><th>Insumo</th><th>Qtd.</th><th>Preço</th><th>Lote</th><th>Validade</th></tr></thead><tbody>
+            ${o.itens.map(i => `<tr><td>${escapar(i.nomeInsumo)}</td><td>${i.quantidade} ${escapar(i.unidadeMedida)}</td>
+                <td>${dinheiro(i.valorTotal)}</td><td>${escapar(i.codigoLote || "—")}</td><td>${data(i.dataValidade)}</td></tr>`).join("")}
+            </tbody></table>
+            <p style="text-align:right"><strong>Total: ${dinheiro(o.valorTotal)}</strong></p>`;
+        document.getElementById("janela-detalhe").showModal();
+    }
+
+    document.getElementById("lista").addEventListener("click", async (e) => {
+        const { ver, emitir, receber, cancelar } = e.target.dataset;
+        const ordem = ordens.find(o => o.id === (ver || emitir || receber || cancelar));
+        try {
+            if (ver) verDetalhe(ordem);
+            if (receber) abrirReceber(ordem);
+            if (emitir) { await tentar(() => api("POST", `/api/compras/ordens/${emitir}/emitir`), "Ordem emitida"); carregar(); }
+            if (cancelar) { await tentar(() => api("POST", `/api/compras/ordens/${cancelar}/cancelar`), "Ordem cancelada"); carregar(); }
+        } catch (erro) { /* aviso ja mostrado */ }
+    });
+
+    document.getElementById("form-nova").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            await tentar(() => api("POST", "/api/compras/ordens", {
+                fornecedorId: e.target.fornecedorId.value, itens: lerItens()
+            }), "Rascunho salvo. Confira e clique em Emitir.");
+            document.getElementById("janela-nova").close();
+            carregar();
+        } catch (erro) { /* continua aberto para corrigir */ }
+    });
+
+    document.getElementById("form-receber").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const recebimentos = recebendo.itens.map((i, n) => ({
+            codigoInsumo: i.codigoInsumo,
+            dataValidade: document.querySelector(`[data-validade="${n}"]`).value,
+            codigoLote: document.querySelector(`[data-lote="${n}"]`).value
+        }));
+        try {
+            await tentar(() => api("POST", `/api/compras/ordens/${recebendo.id}/receber`, recebimentos),
+                "Recebida! Os lotes já estão no estoque.");
+            document.getElementById("janela-receber").close();
+            carregar();
+        } catch (erro) { /* continua aberto */ }
+    });
+
+    document.getElementById("nova").onclick = () => {
+        const ativos = fornecedores.filter(f => f.ativo);
+        if (!ativos.length) { Gestao.avisar("Cadastre um fornecedor ativo primeiro", "erro"); return; }
+        document.getElementById("sel-fornecedor").innerHTML = ativos.map(f =>
+            `<option value="${f.id}">${escapar(f.razaoSocial)}</option>`).join("");
+        document.getElementById("itens").innerHTML = "";
+        linhaItem();
+        document.getElementById("janela-nova").showModal();
+    };
+    document.getElementById("mais-item").onclick = linhaItem;
+    document.getElementById("filtro").onchange = carregar;
+    document.querySelectorAll("[data-fechar]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+    if (usuario) carregarApoio().then(carregar);
+</script>
+</body>
+</html>

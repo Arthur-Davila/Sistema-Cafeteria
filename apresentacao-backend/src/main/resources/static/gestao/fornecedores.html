@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fornecedores · Cafeteria</title>
+    <link rel="stylesheet" href="gestao.css">
+</head>
+<body>
+<div class="layout">
+    <main>
+        <div class="cabecalho">
+            <div><h1>Fornecedores</h1><p class="subtitulo">F16 · de quem a cafeteria compra os insumos</p></div>
+            <button class="botao" id="novo">+ Novo fornecedor</button>
+        </div>
+
+        <div class="cartao">
+            <form class="filtros" id="form-busca">
+                <label style="flex:1">Buscar por nome ou CNPJ <input name="busca" placeholder="ex.: Café do Sul ou 12.345"></label>
+                <button class="botao secundario" type="submit">Buscar</button>
+            </form>
+        </div>
+
+        <div class="cartao">
+            <table>
+                <thead><tr><th>Razão social</th><th>CNPJ</th><th>Contato principal</th><th>Entrega</th><th>Situação</th><th></th></tr></thead>
+                <tbody id="lista"></tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<dialog id="janela">
+    <form id="form-fornecedor">
+        <h2 id="titulo-janela">Novo fornecedor</h2>
+        <div class="grade">
+            <label>CNPJ <input name="cnpj" required placeholder="00.000.000/0000-00"></label>
+            <label>Razão social <input name="razaoSocial" required maxlength="200"></label>
+            <label>Prazo de entrega (dias) <input name="prazoEntregaDias" type="number" min="0" max="365" value="3" required></label>
+        </div>
+        <h2 style="margin-top:20px">Contatos <small style="font-size:13px;color:var(--muted)">(1 a 5, com e-mail ou telefone)</small></h2>
+        <div id="contatos"></div>
+        <button type="button" class="botao secundario pequeno" id="mais-contato">+ Contato</button>
+        <div class="acoes" style="justify-content:flex-end">
+            <button type="button" class="botao secundario" id="fechar">Cancelar</button>
+            <button type="submit" class="botao">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="gestao.js"></script>
+<script>
+    const usuario = Gestao.iniciar("fornecedores.html", true);
+    const { api, tentar, escapar } = Gestao;
+    const janela = document.getElementById("janela");
+    const form = document.getElementById("form-fornecedor");
+    let editando = null; // id do fornecedor em edicao
+
+    function linhaContato(c = {}) {
+        const div = document.createElement("div");
+        div.className = "linha-contato";
+        div.innerHTML = `
+            <label>Nome <input data-c="nome" value="${escapar(c.nome)}" required></label>
+            <label>E-mail <input data-c="email" type="email" value="${escapar(c.email)}"></label>
+            <label>Telefone <input data-c="telefone" value="${escapar(c.telefone)}"></label>
+            <button type="button" class="botao perigo pequeno" title="Remover">✕</button>`;
+        div.querySelector("button").onclick = () => div.remove();
+        document.getElementById("contatos").appendChild(div);
+    }
+
+    function lerContatos() {
+        return [...document.querySelectorAll(".linha-contato")].map(linha => ({
+            nome: linha.querySelector('[data-c="nome"]').value,
+            email: linha.querySelector('[data-c="email"]').value,
+            telefone: linha.querySelector('[data-c="telefone"]').value
+        }));
+    }
+
+    function abrir(fornecedor) {
+        editando = fornecedor ? fornecedor.id : null;
+        form.reset();
+        document.getElementById("contatos").innerHTML = "";
+        document.getElementById("titulo-janela").textContent = fornecedor ? "Editar fornecedor" : "Novo fornecedor";
+        form.cnpj.disabled = !!fornecedor; // CNPJ nao muda depois de cadastrado
+        if (fornecedor) {
+            form.cnpj.value = fornecedor.cnpj;
+            form.razaoSocial.value = fornecedor.razaoSocial;
+            form.prazoEntregaDias.value = fornecedor.prazoEntregaDias;
+            fornecedor.contatos.forEach(linhaContato);
+        } else {
+            linhaContato();
+        }
+        janela.showModal();
+    }
+
+    async function carregar(busca = "") {
+        const lista = await tentar(() => api("GET", "/api/fornecedores?busca=" + encodeURIComponent(busca)));
+        window.fornecedores = lista;
+        const corpo = document.getElementById("lista");
+        if (!lista.length) { corpo.innerHTML = `<tr><td colspan="6" class="vazio">Nenhum fornecedor encontrado</td></tr>`; return; }
+        corpo.innerHTML = lista.map(f => {
+            const c = f.contatos[0] || {};
+            return `<tr>
+                <td><strong>${escapar(f.razaoSocial)}</strong></td>
+                <td>${escapar(f.cnpj)}</td>
+                <td>${escapar(c.nome)}<br><small style="color:var(--muted)">${escapar(c.email || c.telefone)}</small></td>
+                <td>${f.prazoEntregaDias} dia(s)</td>
+                <td>${f.ativo ? `<span class="selo verde">Ativo</span>` : `<span class="selo cinza">Inativo</span>`}</td>
+                <td><div class="acoes">
+                    <button class="botao secundario pequeno" data-editar="${f.id}">Editar</button>
+                    ${f.ativo
+                        ? `<button class="botao perigo pequeno" data-inativar="${f.id}">Inativar</button>`
+                        : `<button class="botao secundario pequeno" data-reativar="${f.id}">Reativar</button>`}
+                    <button class="botao perigo pequeno" data-excluir="${f.id}">Excluir</button>
+                </div></td>
+            </tr>`;
+        }).join("");
+    }
+
+    document.getElementById("lista").addEventListener("click", async (e) => {
+        const { editar, inativar, reativar, excluir } = e.target.dataset;
+        try {
+            if (editar) abrir(window.fornecedores.find(f => f.id === editar));
+            if (inativar) { await tentar(() => api("POST", `/api/fornecedores/${inativar}/inativar`), "Fornecedor inativado"); carregar(); }
+            if (reativar) { await tentar(() => api("POST", `/api/fornecedores/${reativar}/reativar`), "Fornecedor reativado"); carregar(); }
+            if (excluir) {
+                if (!e.target.dataset.confirmando) {
+                    e.target.dataset.confirmando = "1"; e.target.textContent = "Confirmar?";
+                    setTimeout(() => { delete e.target.dataset.confirmando; e.target.textContent = "Excluir"; }, 4000);
+                    return;
+                }
+                await tentar(() => api("DELETE", `/api/fornecedores/${excluir}`), "Fornecedor excluído");
+                carregar();
+            }
+        } catch (erro) { /* aviso ja mostrado */ }
+    });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const prazo = Number(form.prazoEntregaDias.value);
+        try {
+            if (editando) {
+                await tentar(() => api("PUT", `/api/fornecedores/${editando}`, { razaoSocial: form.razaoSocial.value, prazoEntregaDias: prazo }));
+                await tentar(() => api("PUT", `/api/fornecedores/${editando}/contatos`, lerContatos()), "Fornecedor atualizado");
+            } else {
+                await tentar(() => api("POST", "/api/fornecedores", {
+                    cnpj: form.cnpj.value, razaoSocial: form.razaoSocial.value,
+                    prazoEntregaDias: prazo, contatos: lerContatos()
+                }), "Fornecedor cadastrado");
+            }
+            janela.close();
+            carregar();
+        } catch (erro) { /* aviso ja mostrado; a janela continua aberta para corrigir */ }
+    });
+
+    document.getElementById("novo").onclick = () => abrir(null);
+    document.getElementById("fechar").onclick = () => janela.close();
+    document.getElementById("mais-contato").onclick = () => {
+        if (document.querySelectorAll(".linha-contato").length >= 5) { Gestao.avisar("Máximo de 5 contatos", "erro"); return; }
+        linhaContato();
+    };
+    document.getElementById("form-busca").addEventListener("submit", (e) => {
+        e.preventDefault();
+        carregar(e.target.busca.value);
+    });
+
+    if (usuario) carregar();
+</script>
+</body>
+</html>
