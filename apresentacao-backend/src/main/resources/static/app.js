@@ -816,6 +816,7 @@ function renderAssinaturas() {
             `<option value="${escapeHtml(grain.id)}">${escapeHtml(grain.nome)} · ${escapeHtml(grain.torra)}</option>`
         ).join("")}`
         : '<option value="">Nenhum grão ativo disponível</option>';
+    document.getElementById("assinatura-grao").innerHTML = grainOptions;
     document.querySelectorAll(".assinatura-grao-select").forEach(select => {
         select.innerHTML = grainOptions;
     });
