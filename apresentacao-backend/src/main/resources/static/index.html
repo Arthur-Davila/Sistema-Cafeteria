@@ -16,7 +16,9 @@
     </a>
     <div class="app-switcher-actions" aria-label="Áreas do sistema">
         <button class="app-switch-button active" type="button" data-app-view="orders" aria-pressed="true">Pedidos</button>
+        <button class="app-switch-button" type="button" data-app-view="kiosk" aria-pressed="false">Totem</button>
         <button class="app-switch-button" type="button" data-app-view="stock" aria-pressed="false">Estoque</button>
+        <button class="app-switch-button" type="button" data-app-view="orders" data-kiosk-exit aria-pressed="false" hidden>Sair do Totem</button>
     </div>
 </header>
 
@@ -24,8 +26,8 @@
     <div class="preview-heading">
         <div>
             <p class="eyebrow">EXPERIÊNCIA DO CLIENTE</p>
-            <h1>Um bom café, do seu jeito.</h1>
-            <p class="subheading">Faça um pedido, pague e acompanhe o preparo.</p>
+            <h1 id="order-heading">Um bom café, do seu jeito.</h1>
+            <p class="subheading" id="order-subheading">Faça um pedido, pague e acompanhe o preparo.</p>
         </div>
         <p class="prototype-note"><span aria-hidden="true">i</span> Ambiente de demonstração: cardápio, estoque, carteira e pagamentos são simulados. Nenhuma cobrança real é feita.</p>
     </div>
@@ -55,14 +57,14 @@
                         <button class="button button-secondary button-compact" id="refresh-menu" type="button">Atualizar</button>
                     </div>
                     <div class="order-options">
-                        <label for="order-channel">Canal do pedido
+                        <label id="order-channel-field" for="order-channel">Canal do pedido
                             <select id="order-channel">
                                 <option value="BALCAO">Balcão</option>
                                 <option value="APP">Aplicativo</option>
                                 <option value="TOTEM">Totem</option>
                             </select>
                         </label>
-                        <label for="order-client-id">ID do cliente <span class="optional">(opcional)</span>
+                        <label id="order-client-field" for="order-client-id">ID do cliente <span class="optional">(opcional)</span>
                             <input id="order-client-id" type="text" placeholder="UUID do cliente">
                         </label>
                     </div>

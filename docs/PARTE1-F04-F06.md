@@ -15,7 +15,7 @@ Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repos
 | DDD e arquitetura limpa | módulos `dominio-*` (Java puro), `aplicacao`, `infraestrutura`, `apresentacao-backend` |
 | 4 ou mais padrões | **Strategy**, **Observer**, **Template Method**, **Decorator** e **Proxy** (ver abaixo) |
 | Persistência objeto-relacional | `infraestrutura/.../persistence/pedido` e `.../pagamento` (JPA) |
-| Apresentação web | API REST com Swagger e interface estática integrada em `apresentacao-backend/src/main/resources/static/` |
+| Apresentação web | API REST com Swagger e interface estática integrada (pedidos, estoque e autoatendimento Totem) em `apresentacao-backend/src/main/resources/static/` |
 | IA | registrar a conversa em `docs/ia/` (modelo em `_modelo.md`) |
 
 ## Padrões de projeto da parte 1

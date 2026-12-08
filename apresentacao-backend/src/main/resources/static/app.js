@@ -156,9 +156,40 @@ function showOrderStage(name) {
 }
 
 function showAppView(name) {
-    const showOrders = name === "orders";
+    const kioskMode = name === "kiosk";
+    const leavingKiosk = !kioskMode && document.body.classList.contains("kiosk-mode");
+    const showOrders = name === "orders" || kioskMode;
+    const orderChannel = document.getElementById("order-channel");
+
+    if (kioskMode && !document.body.classList.contains("kiosk-mode")) {
+        orderChannel.dataset.previousChannel = orderChannel.value;
+        orderChannel.value = "TOTEM";
+        if (state.currentOrder && state.currentOrder.status !== "AGUARDANDO_PAGAMENTO") {
+            state.currentOrder = null;
+            state.payment = null;
+            document.getElementById("payment-result").hidden = true;
+        }
+    } else if (leavingKiosk) {
+        orderChannel.value = orderChannel.dataset.previousChannel || "BALCAO";
+        delete orderChannel.dataset.previousChannel;
+    }
+
+    document.body.classList.toggle("kiosk-mode", kioskMode);
     document.getElementById("orders-app").hidden = !showOrders;
     document.getElementById("stock-app").hidden = showOrders;
+    document.getElementById("order-channel-field").hidden = kioskMode;
+    document.getElementById("order-client-field").hidden = kioskMode;
+    document.querySelector("[data-kiosk-exit]").hidden = !kioskMode;
+    document.querySelector('.app-switcher-actions [data-app-view="orders"]:not([data-kiosk-exit])').hidden = kioskMode;
+    document.querySelector('.app-switcher-actions [data-app-view="kiosk"]').hidden = kioskMode;
+    document.querySelector('.app-switcher-actions [data-app-view="stock"]').hidden = kioskMode;
+    document.getElementById("order-heading").textContent = kioskMode
+        ? "Faça seu pedido no totem"
+        : "Um bom café, do seu jeito.";
+    document.getElementById("order-subheading").textContent = kioskMode
+        ? "Toque nos produtos para adicionar à sacola e siga para o pagamento."
+        : "Faça um pedido, pague e acompanhe o preparo.";
+
     document.querySelectorAll("[data-app-view]").forEach(button => {
         const active = button.dataset.appView === name;
         if (button.classList.contains("app-switch-button")) {
@@ -166,6 +197,8 @@ function showAppView(name) {
             button.setAttribute("aria-pressed", String(active));
         }
     });
+    if (kioskMode) showOrderStage("home");
+    renderOrder();
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -384,7 +417,7 @@ function renderOrder() {
         : "Nenhum pedido em andamento.";
     document.getElementById("review-order").disabled = !items.length;
     document.getElementById("go-to-payment").disabled = !items.length || order.status !== "AGUARDANDO_PAGAMENTO";
-    document.getElementById("order-channel").disabled = Boolean(order);
+    document.getElementById("order-channel").disabled = document.body.classList.contains("kiosk-mode") || Boolean(order);
     document.getElementById("track-order-id").value = order?.id || "";
     renderMenu();
     renderPayment();
