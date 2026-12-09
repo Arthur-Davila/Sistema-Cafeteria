@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/insumos")
 public class InsumoController {
@@ -60,7 +61,7 @@ public class InsumoController {
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
-    public ResponseEntity> tratarRegraNegocio(RuntimeException ex) {
+    public ResponseEntity<Map<String, String>> tratarRegraNegocio(RuntimeException ex) {
         return ResponseEntity.badRequest().body(Map.of("erro", ex.getMessage()));
     }
 

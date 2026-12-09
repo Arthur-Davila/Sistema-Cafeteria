@@ -121,6 +121,16 @@
             background-color: #5a3a32;
         }
 
+        button.btn-secundario {
+            background-color: var(--accent);
+            color: var(--text-dark);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -155,6 +165,39 @@
         }
         .btn-editar { background-color: #f0ad4e; }
         .btn-excluir { background-color: #d9534f; }
+        .btn-ativar { background-color: #5cb85c; }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-ativo { background-color: #dff0d8; color: #3c763d; }
+        .badge-inativo { background-color: #f2dede; color: #a94442; }
+
+        .ficha-box {
+            background-color: #fcfaf8;
+            border: 1px solid #e6ddd5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .ficha-lista {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+        .ficha-lista li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
     </style>
 </head>
 <body>
@@ -162,6 +205,7 @@
     <div class="sidebar">
         <h2>grão & prosa</h2>
         <button class="tab-btn active" onclick="mudarAba('insumos', this)">Insumos (Estoque)</button>
+        <button class="tab-btn" onclick="mudarAba('categorias', this)">Categorias (Cardápio)</button>
         <button class="tab-btn" onclick="mudarAba('produtos', this)">Produtos (Cardápio)</button>
     </div>
 
@@ -197,7 +241,7 @@
                             <input type="number" step="0.01" id="insumo-estoque" required placeholder="Ex: 1000">
                         </div>
                         <div class="form-group">
-                            <label>Qtd. Mínima</label>
+                            <label>Qtd. Mínima (abaixo disso inativa produtos)</label>
                             <input type="number" step="0.01" id="insumo-minima" required placeholder="Ex: 200">
                         </div>
                     </div>
@@ -211,9 +255,40 @@
                 <h3>Insumos Cadastrados</h3>
                 <table>
                     <thead>
-                        <tr><th>ID</th><th>Nome</th><th>Unidade</th><th>Estoque Atual</th><th>Estoque Mínimo</th><th>Ações</th></tr>
+                        <tr><th>ID</th><th>Nome</th><th>Unidade</th><th>Estoque Atual</th><th>Estoque Mínimo</th><th>Situação</th><th>Ações</th></tr>
                     </thead>
                     <tbody id="tabela-insumos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= ABA DE CATEGORIAS ================= -->
+        <div id="aba-categorias" class="tab-content">
+            <div class="card">
+                <h3>Cadastrar Nova Categoria</h3>
+                <form id="form-categoria">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nome da Categoria</label>
+                            <input type="text" id="cat-nome" required placeholder="Ex: Bebidas">
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" id="cat-descricao" placeholder="Ex: Cafés quentes e gelados">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Salvar Categoria</button>
+                    <div id="msg-categoria"></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Categorias Cadastradas</h3>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Nome</th><th>Descrição</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="tabela-categorias"></tbody>
                 </table>
             </div>
         </div>
@@ -234,13 +309,37 @@
                         </div>
                         <div class="form-group">
                             <label>Categoria</label>
-                            <select id="prod-categoria">
-                                <option value="BEBIDA">Bebida</option>
-                                <option value="SALGADO">Salgado</option>
-                                <option value="DOCE">Doce</option>
-                            </select>
+                            <select id="prod-categoria" required></select>
                         </div>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" id="prod-descricao" placeholder="Ex: Espresso com leite vaporizado">
+                        </div>
+                        <div class="form-group">
+                            <label>Tempo de Preparo (minutos)</label>
+                            <input type="number" id="prod-tempo" required placeholder="Ex: 5" value="5">
+                        </div>
+                    </div>
+
+                    <!-- FICHA TÉCNICA (INSUMOS USADOS NO PRODUTO) -->
+                    <div class="ficha-box">
+                        <label><strong>Insumos Utilizados (Ficha Técnica)</strong></label>
+                        <div class="form-row" style="margin-top: 8px; margin-bottom: 0; align-items: flex-end;">
+                            <div class="form-group">
+                                <label>Selecionar Insumo</label>
+                                <select id="ficha-insumo-select"></select>
+                            </div>
+                            <div class="form-group" style="max-width: 180px;">
+                                <label>Qtd. Usada</label>
+                                <input type="number" step="0.01" id="ficha-quantidade" placeholder="Ex: 20">
+                            </div>
+                            <button type="button" class="btn-secundario" onclick="adicionarInsumoFicha()">+ Adicionar Insumo</button>
+                        </div>
+                        <ul id="lista-ficha-tecnica" class="ficha-lista"></ul>
+                    </div>
+
                     <button type="submit" class="btn-primary" id="btn-salvar-produto">Salvar Produto</button>
                     <button type="button" class="btn-primary" onclick="cancelarEdicaoProduto()" id="btn-cancelar-produto" style="background-color: #999; display: none;">Cancelar</button>
                     <div id="msg-produto"></div>
@@ -251,7 +350,7 @@
                 <h3>Produtos Cadastrados</h3>
                 <table>
                     <thead>
-                        <tr><th>ID</th><th>Nome</th><th>Preço</th><th>Categoria</th><th>Ações</th></tr>
+                        <tr><th>ID</th><th>Nome</th><th>Preço</th><th>Categoria</th><th>Insumos</th><th>Status</th><th>Ações</th></tr>
                     </thead>
                     <tbody id="tabela-produtos"></tbody>
                 </table>
@@ -261,25 +360,33 @@
 
     <script>
         const API_INSUMOS = 'http://localhost:8080/api/insumos';
+        const API_CATEGORIAS = 'http://localhost:8080/api/categorias';
         const API_PRODUTOS = 'http://localhost:8080/api/produtos';
 
-        // Controle de Edição
         let idInsumoEditando = null;
         let idProdutoEditando = null;
+        let cacheInsumos = [];
+        let cacheProdutos = [];
+        let fichaTecnicaAtual = [];
 
-        // Navegação
         function mudarAba(aba, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('aba-' + aba).classList.add('active');
             btn.classList.add('active');
 
-            if(aba === 'insumos') {
+            if (aba === 'insumos') {
                 document.getElementById('titulo-pagina').innerText = 'Gestão de Insumos';
                 carregarInsumos();
             }
-            if(aba === 'produtos') {
+            if (aba === 'categorias') {
+                document.getElementById('titulo-pagina').innerText = 'Gestão de Categorias';
+                carregarCategorias();
+            }
+            if (aba === 'produtos') {
                 document.getElementById('titulo-pagina').innerText = 'Gestão de Produtos';
+                carregarInsumosParaFicha();
+                carregarCategoriasSelect();
                 carregarProdutos();
             }
         }
@@ -306,15 +413,16 @@
                 });
 
                 if (res.ok) {
-                    msg.innerHTML = `<span class="msg-sucesso">Insumo ${idInsumoEditando ? 'atualizado' : 'salvo'}!</span>`;
+                    const textoSucesso = `Insumo ${idInsumoEditando ? 'atualizado (produtos vinculados verificados)' : 'salvo'}!`;
                     cancelarEdicaoInsumo();
+                    msg.innerHTML = `<span class="msg-sucesso">${textoSucesso}</span>`;
                     carregarInsumos();
                 } else {
                     const erro = await res.json().catch(() => ({}));
-                    msg.innerHTML = `<span class="msg-erro">Erro: ${erro.message || 'Verifique os dados'}</span>`;
+                    msg.innerHTML = `<span class="msg-erro">${erro.erro || erro.message || 'Erro ao salvar insumo.'}</span>`;
                 }
             } catch (err) {
-                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
+                msg.innerHTML = '<span class="msg-erro">Erro de conexão com o backend.</span>';
             }
         });
 
@@ -323,8 +431,14 @@
             try {
                 const res = await fetch(API_INSUMOS);
                 const dados = await res.json();
+                cacheInsumos = dados;
                 tbody.innerHTML = '';
                 dados.forEach(item => {
+                    const abaixoMinimo = Number(item.quantidadeEstoque) < Number(item.quantidadeMinima);
+                    const situacao = abaixoMinimo
+                        ? '<span class="badge badge-inativo">Abaixo do mínimo</span>'
+                        : '<span class="badge badge-ativo">OK</span>';
+
                     tbody.innerHTML += `
                         <tr>
                             <td>${item.id}</td>
@@ -332,15 +446,16 @@
                             <td>${item.unidadeMedida}</td>
                             <td>${item.quantidadeEstoque}</td>
                             <td>${item.quantidadeMinima}</td>
+                            <td>${situacao}</td>
                             <td>
-                                <button class="btn-acao btn-editar" onclick="prepararEdicaoInsumo(${item.id}, '${item.nome}', '${item.unidadeMedida}', ${item.quantidadeEstoque}, ${item.quantidadeMinima})">Editar</button>
+                                <button class="btn-acao btn-editar" onclick="prepararEdicaoInsumo(${item.id}, '${item.nome.replace(/'/g, "\\'")}', '${item.unidadeMedida}', ${item.quantidadeEstoque}, ${item.quantidadeMinima})">Editar</button>
                                 <button class="btn-acao btn-excluir" onclick="excluirInsumo(${item.id})">Excluir</button>
                             </td>
                         </tr>
                     `;
                 });
             } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="6">Erro ao carregar.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7">Erro ao carregar insumos.</td></tr>';
             }
         }
 
@@ -353,6 +468,7 @@
             document.getElementById('titulo-form-insumo').innerText = 'Editando Insumo ID: ' + id;
             document.getElementById('btn-salvar-insumo').innerText = 'Atualizar Insumo';
             document.getElementById('btn-cancelar-insumo').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelarEdicaoInsumo() {
@@ -369,93 +485,315 @@
             try {
                 const res = await fetch(`${API_INSUMOS}/${id}`, { method: 'DELETE' });
                 if (res.ok) carregarInsumos();
-                else alert('Erro ao excluir.');
+                else {
+                    const erro = await res.json().catch(() => ({}));
+                    alert(erro.erro || 'Erro ao excluir.');
+                }
             } catch (err) { alert('Erro de conexão.'); }
         }
 
-        // ================= PRODUTOS =================
+        // ================= CATEGORIAS =================
+        document.getElementById('form-categoria').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('msg-categoria');
+            const categoria = {
+                nome: document.getElementById('cat-nome').value,
+                descricao: document.getElementById('cat-descricao').value
+            };
+
+            try {
+                const res = await fetch(API_CATEGORIAS, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(categoria)
+                });
+
+                if (res.ok) {
+                    document.getElementById('form-categoria').reset();
+                    msg.innerHTML = '<span class="msg-sucesso">Categoria salva!</span>';
+                    carregarCategorias();
+                } else {
+                    const erro = await res.json().catch(() => ({}));
+                    msg.innerHTML = `<span class="msg-erro">${erro.erro || 'Erro ao salvar categoria.'}</span>`;
+                }
+            } catch (err) {
+                msg.innerHTML = '<span class="msg-erro">Erro de conexão com o backend.</span>';
+            }
+        });
+
+        async function carregarCategorias() {
+            const tbody = document.getElementById('tabela-categorias');
+            try {
+                const res = await fetch(API_CATEGORIAS);
+                const dados = await res.json();
+                tbody.innerHTML = '';
+                dados.forEach(cat => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${cat.id}</td>
+                            <td><strong>${cat.nome}</strong></td>
+                            <td>${cat.descricao || '-'}</td>
+                            <td>
+                                <button class="btn-acao btn-excluir" onclick="excluirCategoria(${cat.id})">Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="4">Erro ao carregar categorias.</td></tr>';
+            }
+        }
+
+        async function excluirCategoria(id) {
+            if (!confirm('Tem certeza que deseja excluir esta categoria?')) return;
+            try {
+                const res = await fetch(`${API_CATEGORIAS}/${id}`, { method: 'DELETE' });
+                if (res.ok) carregarCategorias();
+                else {
+                    const erro = await res.json().catch(() => ({}));
+                    alert(erro.erro || 'Erro ao excluir categoria.');
+                }
+            } catch (err) { alert('Erro de conexão.'); }
+        }
+
+        async function carregarCategoriasSelect(categoriaSelecionadaId = null) {
+            const select = document.getElementById('prod-categoria');
+            try {
+                const res = await fetch(API_CATEGORIAS);
+                const dados = await res.json();
+                select.innerHTML = '';
+                if (dados.length === 0) {
+                    select.innerHTML = '<option value="">Cadastre uma categoria primeiro</option>';
+                    return;
+                }
+                dados.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.nome;
+                    if (categoriaSelecionadaId && cat.id === categoriaSelecionadaId) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                select.innerHTML = '<option value="">Erro ao carregar categorias</option>';
+            }
+        }
+
+        // ================= FICHA TÉCNICA & PRODUTOS =================
+        async function carregarInsumosParaFicha() {
+            const select = document.getElementById('ficha-insumo-select');
+            try {
+                const res = await fetch(API_INSUMOS);
+                cacheInsumos = await res.json();
+                select.innerHTML = '';
+                if (cacheInsumos.length === 0) {
+                    select.innerHTML = '<option value="">Nenhum insumo cadastrado</option>';
+                    return;
+                }
+                cacheInsumos.forEach(ins => {
+                    const opt = document.createElement('option');
+                    opt.value = ins.id;
+                    opt.textContent = `${ins.nome} (${ins.unidadeMedida} | Estoque: ${ins.quantidadeEstoque} / Mín: ${ins.quantidadeMinima})`;
+                    select.appendChild(opt);
+                });
+                renderizarFichaTecnica();
+            } catch (err) {
+                select.innerHTML = '<option value="">Erro ao carregar insumos</option>';
+            }
+        }
+
+        function adicionarInsumoFicha() {
+            const insumoId = parseInt(document.getElementById('ficha-insumo-select').value);
+            const quantidade = parseFloat(document.getElementById('ficha-quantidade').value);
+
+            if (!insumoId || isNaN(quantidade) || quantidade <= 0) {
+                alert('Selecione um insumo e informe uma quantidade maior que zero.');
+                return;
+            }
+
+            const existente = fichaTecnicaAtual.find(i => i.insumoId === insumoId);
+            if (existente) {
+                existente.quantidade = quantidade;
+            } else {
+                fichaTecnicaAtual.push({ insumoId, quantidade });
+            }
+
+            document.getElementById('ficha-quantidade').value = '';
+            renderizarFichaTecnica();
+        }
+
+        function removerInsumoFicha(insumoId) {
+            fichaTecnicaAtual = fichaTecnicaAtual.filter(i => i.insumoId !== insumoId);
+            renderizarFichaTecnica();
+        }
+
+        function renderizarFichaTecnica() {
+            const ul = document.getElementById('lista-ficha-tecnica');
+            ul.innerHTML = '';
+            if (fichaTecnicaAtual.length === 0) {
+                ul.innerHTML = '<li style="color:#888;">Nenhum insumo adicionado (produto ficará inativo até ter ficha técnica).</li>';
+                return;
+            }
+            fichaTecnicaAtual.forEach(item => {
+                const ins = cacheInsumos.find(i => i.id === item.insumoId);
+                const nome = ins ? `${ins.nome} (${ins.unidadeMedida})` : `Insumo #${item.insumoId}`;
+                ul.innerHTML += `
+                    <li>
+                        <span><strong>${nome}</strong> — Qtd: ${item.quantidade}</span>
+                        <button type="button" class="btn-acao btn-excluir" onclick="removerInsumoFicha(${item.insumoId})">Remover</button>
+                    </li>
+                `;
+            });
+        }
+
         document.getElementById('form-produto').addEventListener('submit', async (e) => {
             e.preventDefault();
             const msg = document.getElementById('msg-produto');
             const produto = {
                 nome: document.getElementById('prod-nome').value,
+                descricao: document.getElementById('prod-descricao').value,
                 preco: parseFloat(document.getElementById('prod-preco').value),
-                categoria: document.getElementById('prod-categoria').value
+                categoriaId: parseInt(document.getElementById('prod-categoria').value),
+                tempoPreparoMinutos: parseInt(document.getElementById('prod-tempo').value),
+                fichaTecnica: fichaTecnicaAtual
             };
 
-            const url = idProdutoEditando ? `${API_PRODUTOS}/${idProdutoEditando}` : API_PRODUTOS;
-            const method = idProdutoEditando ? 'PUT' : 'POST';
-
             try {
-                const res = await fetch(url, {
-                    method: method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(produto)
-                });
+                let res;
+                if (idProdutoEditando) {
+                    res = await fetch(`${API_PRODUTOS}/${idProdutoEditando}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(produto)
+                    });
+                    if (res.ok) {
+                        res = await fetch(`${API_PRODUTOS}/${idProdutoEditando}/ficha-tecnica`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(fichaTecnicaAtual)
+                        });
+                    }
+                } else {
+                    res = await fetch(API_PRODUTOS, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(produto)
+                    });
+                }
 
                 if (res.ok) {
-                    msg.innerHTML = `<span class="msg-sucesso">Produto ${idProdutoEditando ? 'atualizado' : 'salvo'}!</span>`;
+                    const salvo = await res.json();
+                    const textoSucesso = salvo.ativo
+                        ? `Produto ${idProdutoEditando ? 'atualizado' : 'salvo'} e ATIVO!`
+                        : `Produto ${idProdutoEditando ? 'atualizado' : 'salvo'}, mas INATIVO (sem ficha técnica ou insumo abaixo do mínimo).`;
                     cancelarEdicaoProduto();
+                    msg.innerHTML = `<span class="msg-sucesso">${textoSucesso}</span>`;
                     carregarProdutos();
                 } else {
-                    msg.innerHTML = '<span class="msg-erro">Erro ao salvar produto.</span>';
+                    const erro = await res.json().catch(() => ({}));
+                    msg.innerHTML = `<span class="msg-erro">${erro.erro || erro.message || 'Erro ao salvar produto.'}</span>`;
                 }
             } catch (err) {
-                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
+                msg.innerHTML = '<span class="msg-erro">Erro de conexão com o backend.</span>';
             }
         });
 
         async function carregarProdutos() {
             const tbody = document.getElementById('tabela-produtos');
             try {
+                if (cacheInsumos.length === 0) {
+                    const resIns = await fetch(API_INSUMOS);
+                    cacheInsumos = await resIns.json();
+                }
                 const res = await fetch(API_PRODUTOS);
                 const dados = await res.json();
+                cacheProdutos = dados;
                 tbody.innerHTML = '';
                 dados.forEach(item => {
+                    const nomeCat = item.categoria ? item.categoria.nome : '-';
+                    const statusBadge = item.ativo
+                        ? '<span class="badge badge-ativo">Ativo</span>'
+                        : '<span class="badge badge-inativo">Inativo</span>';
+
+                    const resumoInsumos = (item.fichaTecnica && item.fichaTecnica.length > 0)
+                        ? item.fichaTecnica.map(f => {
+                            const ins = cacheInsumos.find(i => i.id === f.insumoId);
+                            return `${ins ? ins.nome : '#' + f.insumoId} (${f.quantidade})`;
+                        }).join(', ')
+                        : '<em>Sem ficha técnica</em>';
+
+                    const botaoStatus = item.ativo
+                        ? `<button class="btn-acao btn-excluir" onclick="alterarStatusProduto(${item.id}, 'inativar')">Inativar</button>`
+                        : `<button class="btn-acao btn-ativar" onclick="alterarStatusProduto(${item.id}, 'ativar')">Ativar</button>`;
+
                     tbody.innerHTML += `
                         <tr>
                             <td>${item.id}</td>
                             <td><strong>${item.nome}</strong></td>
-                            <td>R$ ${item.preco.toFixed(2)}</td>
-                            <td>${item.categoria}</td>
+                            <td>R$ ${Number(item.preco).toFixed(2)}</td>
+                            <td>${nomeCat}</td>
+                            <td>${resumoInsumos}</td>
+                            <td>${statusBadge}</td>
                             <td>
-                                <button class="btn-acao btn-editar" onclick="prepararEdicaoProduto(${item.id}, '${item.nome}', ${item.preco}, '${item.categoria}')">Editar</button>
-                                <button class="btn-acao btn-excluir" onclick="excluirProduto(${item.id})">Excluir</button>
+                                <button class="btn-acao btn-editar" onclick="prepararEdicaoProduto(${item.id})">Editar</button>
+                                ${botaoStatus}
                             </td>
                         </tr>
                     `;
                 });
             } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="5">Erro ao carregar.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7">Erro ao carregar produtos.</td></tr>';
             }
         }
 
-        function prepararEdicaoProduto(id, nome, preco, categoria) {
-            idProdutoEditando = id;
-            document.getElementById('prod-nome').value = nome;
-            document.getElementById('prod-preco').value = preco;
-            document.getElementById('prod-categoria').value = categoria;
-            document.getElementById('titulo-form-produto').innerText = 'Editando Produto ID: ' + id;
+        function prepararEdicaoProduto(id) {
+            const prod = cacheProdutos.find(p => p.id === id);
+            if (!prod) return;
+
+            idProdutoEditando = prod.id;
+            document.getElementById('prod-nome').value = prod.nome;
+            document.getElementById('prod-descricao').value = prod.descricao || '';
+            document.getElementById('prod-preco').value = prod.preco;
+            document.getElementById('prod-tempo').value = prod.tempoPreparoMinutos;
+            carregarCategoriasSelect(prod.categoria ? prod.categoria.id : null);
+
+            fichaTecnicaAtual = (prod.fichaTecnica || []).map(f => ({
+                insumoId: f.insumoId,
+                quantidade: f.quantidade
+            }));
+            renderizarFichaTecnica();
+
+            document.getElementById('titulo-form-produto').innerText = 'Editando Produto ID: ' + prod.id;
             document.getElementById('btn-salvar-produto').innerText = 'Atualizar Produto';
             document.getElementById('btn-cancelar-produto').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelarEdicaoProduto() {
             idProdutoEditando = null;
+            fichaTecnicaAtual = [];
             document.getElementById('form-produto').reset();
+            document.getElementById('prod-tempo').value = 5;
             document.getElementById('titulo-form-produto').innerText = 'Cadastrar Novo Produto';
             document.getElementById('btn-salvar-produto').innerText = 'Salvar Produto';
             document.getElementById('btn-cancelar-produto').style.display = 'none';
             document.getElementById('msg-produto').innerHTML = '';
+            renderizarFichaTecnica();
         }
 
-        async function excluirProduto(id) {
-            if (!confirm('Tem certeza que deseja excluir este produto?')) return;
+        async function alterarStatusProduto(id, acao) {
             try {
-                const res = await fetch(`${API_PRODUTOS}/${id}`, { method: 'DELETE' });
-                if (res.ok) carregarProdutos();
-                else alert('Erro ao excluir.');
-            } catch (err) { alert('Erro de conexão.'); }
+                const res = await fetch(`${API_PRODUTOS}/${id}/${acao}`, { method: 'PATCH' });
+                if (res.ok) {
+                    carregarProdutos();
+                } else {
+                    const erro = await res.json().catch(() => ({}));
+                    alert(erro.erro || `Erro ao ${acao} produto.`);
+                }
+            } catch (err) {
+                alert('Erro de conexão.');
+            }
         }
 
         // Inicializa
