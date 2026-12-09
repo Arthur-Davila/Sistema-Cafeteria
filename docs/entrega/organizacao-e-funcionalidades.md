@@ -1,4 +1,4 @@
-# Avaliação dos requisitos da disciplina
+?# Avaliação dos requisitos da disciplina
 
 ## Escopo e limite desta avaliação
 
@@ -10,12 +10,12 @@ O documento antigo descrevia uma branch diferente e dizia que F12/F15/F19 não t
 
 A aplicação web executável tem sua fonte em `frontend/`. O Maven a empacota no classpath `static/` do `apresentacao-backend`, que a serve junto à API. Protótipos em `docs/prototipos/` são materiais de referência separados, não são a aplicação integrada.
 
-- Interface principal: `http://localhost:8080/`
-- Login: `http://localhost:8080/gestao/login.html`
-- Funcionários: `http://localhost:8080/gestao/funcionarios.html`
-- Fornecedores: `http://localhost:8080/gestao/fornecedores.html`
-- Compras: `http://localhost:8080/gestao/compras.html`
-- Troca de senha: `http://localhost:8080/gestao/senha.html`
+- Interface principal: `http://localhost:8081/`
+- Login: `http://localhost:8081/gestao/login.html`
+- Funcionários: `http://localhost:8081/gestao/funcionarios.html`
+- Fornecedores: `http://localhost:8081/gestao/fornecedores.html`
+- Compras: `http://localhost:8081/gestao/compras.html`
+- Troca de senha: `http://localhost:8081/gestao/senha.html`
 
 Na raiz do repositório:
 
@@ -87,7 +87,7 @@ Na validação limpa, `mvn clean test` terminou com **BUILD SUCCESS: 240 execuç
 
 ## Rastreabilidade e pendências de F12/F15/F19
 
-A matriz detalhada de história, RN, código, cenário e lacunas está em [rastreabilidade-f12-f15-f19.md](rastreabilidade-f12-f15-f19.md). Os principais pontos restantes são:
+A matriz detalhada de história, RN, código, cenário e lacunas está em [rastreabilidade-f12-f15-f19.md](../requisitos/rastreabilidade-f12-f15-f19.md). Os principais pontos restantes são:
 
 1. F12: provar ficha técnica com insumo inexistente/inativo, verificar o fluxo completo da interface e cobrir edição além do preço.
 2. F15: incluir teste de edição dos demais campos e revalidar o mínimo de estoque na documentação e interface.

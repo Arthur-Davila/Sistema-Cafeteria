@@ -1,4 +1,4 @@
-# Integrante 6: Acesso, Fornecedores e Compras
+?# Integrante 6: Acesso, Fornecedores e Compras
 
 Funcionalidades: **F14 Gestão de Funcionários** (Baixa), **F16 Gestão de Fornecedores** (Baixa) e **F10 Gestão de Compras de Insumos** (Média). A cota é 1 Média + 2 Baixas.
 
@@ -55,7 +55,7 @@ mvn clean install             # compila e roda os testes (inclui os cenários do
 cd apresentacao-backend && mvn spring-boot:run
 ```
 
-Abra <http://localhost:8080/gestao/login.html> e entre com a matrícula **ADMIN** e a senha **admin1234**. Esse gerente é criado na primeira execução. Troque a senha em "Trocar senha".
+Abra <http://localhost:8081/gestao/login.html> e entre com a matrícula **ADMIN** e a senha **admin1234**. Esse gerente é criado na primeira execução. Troque a senha em "Trocar senha".
 
 Só os cenários BDD: rode a classe `ExecutarCenariosBddTest`. O relatório sai em `aplicacao/target/cucumber-relatorio.html`.
 

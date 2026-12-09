@@ -22,7 +22,7 @@ Set-Location apresentacao-backend
 mvn spring-boot:run
 ```
 
-Abra `http://localhost:8080/`. A página de login é `http://localhost:8080/gestao/login.html`. As credenciais iniciais são configuráveis por `GERENTE_MATRICULA` e `GERENTE_SENHA`; os valores locais padrão estão em `apresentacao-backend/src/main/resources/application.properties`.
+Abra `http://localhost:8081/`. A página de login é `http://localhost:8081/gestao/login.html`. As credenciais iniciais são configuráveis por `GERENTE_MATRICULA` e `GERENTE_SENHA`; os valores locais padrão estão em `apresentacao-backend/src/main/resources/application.properties`.
 
 O PostgreSQL local usa a configuração de desenvolvimento de `docker-compose.yml`. Para outra instância, defina `DB_URL`, `DB_USER` e `DB_PASSWORD`.
 
@@ -40,12 +40,23 @@ mvn -pl aplicacao -am test
 
 Os cenários F12/F15/F19 usam os serviços reais e repositórios em memória. Eles validam regras da aplicação, mas não substituem testes HTTP com JPA/PostgreSQL ou testes de navegador.
 
-## Documentação acadêmica
+### Testes E2E no navegador
 
-- [Avaliação dos requisitos e pendências](docs/organizacao-e-funcionalidades.md)
-- [Rastreabilidade F12/F15/F19](docs/rastreabilidade-f12-f15-f19.md)
-- [Mapa de histórias F04/F06](docs/requisitos/mapa-historias-F04-F06.md)
-- [Protótipos disponíveis](docs/prototipos/README.md)
-- [Registros de uso de IA](docs/ia/README.md)
+Com a aplicação já iniciada em outro terminal, execute no PowerShell:
+
+```powershell
+Set-Location frontend
+npm ci
+npx.cmd playwright install chromium
+$env:BASE_URL = "http://localhost:8081"
+npm.cmd test
+Remove-Item Env:\BASE_URL
+```
+
+Os testes Playwright cobrem navegação, rejeição de login inválido, cadastro/edição/reativação de insumo e o fluxo de pedido/pagamento. Consulte [runtime-validation-report.md](docs/relatorios/runtime-validation-report.md) para os resultados e limitações da última execução.
+
+## Documentação
+
+O [índice da documentação](docs/README.md) reúne requisitos, entrega acadêmica, arquitetura, protótipos, validações e registros de uso de IA.
 
 Antes da entrega, confira o acesso ao repositório no GitHub, a distribuição da cota de funcionalidades por integrante, a validação dos arquivos CML e a inclusão das conversas reais com IA de cada integrante.

@@ -1,4 +1,4 @@
-# Parte 1: F04 (Pedido omnichannel e KDS) e F06 (Pagamento, split e caixa)
+?# Parte 1: F04 (Pedido omnichannel e KDS) e F06 (Pagamento, split e caixa)
 
 Integrante 1. Este documento descreve só o que esta entrega acrescenta ao repositório.
 
@@ -47,7 +47,7 @@ Nada do estoque, do cardápio nem do `InsumoController` foi alterado.
 1. `docker compose up -d` (PostgreSQL).
 2. `mvn clean verify` com JDK 17.
 3. Execute `mvn -pl apresentacao-backend -am package` e depois `java -jar apresentacao-backend/target/apresentacao-backend-1.0.0-SNAPSHOT.jar`.
-4. A interface e a API ficam disponíveis em `http://localhost:8080`; o Swagger fica em `/swagger-ui.html`. As telas Vaadin da branch original foram deixadas de fora.
+4. A interface e a API ficam disponíveis em `http://localhost:8081`; o Swagger fica em `/swagger-ui.html`. As telas Vaadin da branch original foram deixadas de fora.
 
 ## Decisões que o grupo precisa confirmar
 
