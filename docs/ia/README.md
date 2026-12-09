@@ -1,20 +1,20 @@
-# Registro de uso de IA
+# Registros de uso de IA
 
-O enunciado do trabalho diz: **declaração de não uso de IA** *ou*, caso contrário, **entregar as interações com as IAs**.
-Como o grupo usou IA, **não podemos declarar "não uso"**. Cada integrante guarda aqui as suas conversas.
+O trabalho exige uma declaração de não uso de IA ou, se houve uso, as interações com as ferramentas. Como o grupo usou IA, não se deve declarar “não uso”.
 
-## Como registrar
+## O que cada integrante precisa entregar
 
-1. Copie `_modelo.md` para `AAAA-MM-DD-integranteN-assunto.md` (ex.: `2026-11-30-integrante1-estrutura-do-repositorio.md`).
-2. Preencha o cabeçalho e **cole a conversa completa** (ou exporte-a e anexe o arquivo nesta pasta).
-3. Se a IA gerou código ou texto que foi para o repositório, liste os arquivos afetados e diga o que foi **revisado, testado ou
-   alterado** por vocês.
+1. Criar um arquivo com o modelo em `_modelo.md`.
+2. Informar data, integrante, ferramenta/modelo, objetivo e arquivos afetados.
+3. Anexar a conversa real completa ou a exportação original da ferramenta. Não substituir o histórico por uma conversa reconstruída ou inventada.
+4. Registrar o que foi aceito, alterado ou descartado e quais revisões/testes o integrante executou.
 
-## Registros já existentes
+Exemplo de nome: `AAAA-MM-DD-integranteN-assunto.md`.
 
-| Data | Integrante | Ferramenta | Assunto | Arquivo |
-|---|---|---|---|---|
-| 2026-11 | Integrante 1 | Claude | Estruturação do repositório, domínio/aplicação/persistência/BDD de F04 e F06, requisitos do grupo | *(colar a conversa em um arquivo desta pasta)* |
+## Estado conhecido
 
-> O Claude escreveu o esqueleto dos módulos, as classes de domínio/aplicação/persistência de F04 e F06, os testes e estes
-> documentos. O que foi verificado automaticamente e o que **não** foi está descrito no `README.md` do repositório.
+Há uma referência a uma interação de novembro de 2026 com Claude, mas o conteúdo integral ainda não foi anexado. Os demais integrantes também precisam conferir e registrar suas próprias interações. Esse requisito só pode ser marcado como concluído depois que o grupo fornecer os históricos originais.
+
+## Modelo
+
+Use [_modelo.md](_modelo.md) como cabeçalho; mantenha a conversa completa após a seção `Conversa`.

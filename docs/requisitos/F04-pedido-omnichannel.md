@@ -43,7 +43,7 @@ Permite que clientes façam pedidos por múltiplos canais (app, totem, balcão),
 | Processos entre contextos (`com.cafeteria.aplicacao.checkout`) | `CheckoutServico` (paga e confirma o pedido), `CancelamentoServico` (cancela e estorna) |
 | Persistência (`infraestrutura`, `com.cafeteria.infraestrutura.persistence.pedido`) | `PedidoJpa`, `EstacaoJpa`, `ReservaJpa` e os repositórios/adaptadores |
 | API REST (`apresentacao-backend`, `com.cafeteria.backend.controller`) | `PedidoController` (`/api/pedidos`), `EstacaoController` (`/api/estacoes`, fila por estação em `/api/estacoes/{id}/fila`) — documentados no Swagger |
-| Interface (`apresentacao-backend/src/main/resources/static/`) | Cardápio, criação/edição do pedido, pagamento e acompanhamento; sem tela de fila por estação |
+| Interface (`frontend/`) | Cardápio, criação/edição do pedido, pagamento e acompanhamento; sem tela de fila por estação |
 | Padrões | Observer (`PublicadorDeStatusDePedido`), Proxy de cache (`CardapioComCache`); mapa de histórias em `mapa-historias-F04-F06.md` |
 | Testes | `PedidoTest`, `RoteadorDeProducaoTest`, `PoliticaDeReservaTest`, `EstacaoDeProducaoTest`, `PedidoServicoTest`, `CheckoutServicoTest`; cenários BDD em `aplicacao/src/test/resources/features/pedido/` |
 

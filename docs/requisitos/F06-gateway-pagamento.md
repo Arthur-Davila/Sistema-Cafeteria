@@ -42,7 +42,7 @@ Gerencia o pagamento de pedidos, permitindo o uso de múltiplas formas (dinheiro
 | Processos entre contextos | `CheckoutServico`, `CancelamentoServico` (`com.cafeteria.aplicacao.checkout`) |
 | Persistência | `PagamentoJpa`, `CaixaJpa` e os repositórios/adaptadores |
 | API REST | `PagamentoController` (`/api/pedidos/{id}/pagamento`) e `CaixaController` (`/api/caixas`, `/api/financeiro/*`, consulta por período F06.7) |
-| Interface (`apresentacao-backend/src/main/resources/static/`) | Pagamento dividido, abertura/fechamento do caixa e justificativa de diferença |
+| Interface (`frontend/`) | Pagamento dividido, abertura/fechamento do caixa e justificativa de diferença |
 | Padrões | Strategy (`EstrategiaDePagamento`), Template Method (`EstrategiaDePagamentoBase`), Decorator (`GatewayDeCartaoComRegistro`, `GatewayDeCartaoComNovaTentativa`) |
 | Testes | `PagamentoTest`, `CaixaTest`, `CaixaServicoTest`, `ConsultaFinanceiraServicoTest`, `PadroesDeProjetoTest`, `CheckoutServicoTest`; cenários BDD em `aplicacao/src/test/resources/features/pagamento/` |
 

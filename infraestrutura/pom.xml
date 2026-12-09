@@ -41,10 +41,6 @@
             </dependency>
             <dependency>
                 <groupId>com.cafeteria</groupId>
-                <artifactId>dominio-assinatura</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>com.cafeteria</groupId>
                 <artifactId>dominio-promocoes</artifactId>
             </dependency>
             <dependency>

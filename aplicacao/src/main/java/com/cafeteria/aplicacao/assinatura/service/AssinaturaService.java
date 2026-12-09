@@ -33,7 +33,6 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -92,7 +91,10 @@ public class AssinaturaService {
 
     @Transactional(readOnly = true)
     public List<PlanoAssinatura> listarPlanosAtivos() {
-        return planos.listar().stream().filter(PlanoAssinatura::isAtivo).toList();
+        return planos.listar().stream()
+                .filter(Objects::nonNull)
+                .filter(plano -> plano.isAtivo())
+                .toList();
     }
 
     @Transactional
@@ -136,9 +138,32 @@ public class AssinaturaService {
         return graos.listar();
     }
 
+    @Transactional(readOnly = true)
+    public List<GraoAssinatura> listarGraosDisponiveis() {
+        return graos.listar().stream()
+                .filter(Objects::nonNull)
+                .filter(grao -> grao.isAtivo())
+                .filter(grao -> grao.getEstoqueUnidades() > 0)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<GraoAssinatura> listarGraosSimilares(Long graoId) {
+        GraoAssinatura original = obterGrao(graoId);
+        Set<String> notasOriginais = original.getNotasSensoriais();
+        return graos.buscarDisponiveisPorTorra(original.getTorra()).stream()
+                .filter(Objects::nonNull)
+                .filter(grao -> grao.isAtivo())
+                .filter(grao -> !Objects.equals(grao.getId(), original.getId()))
+                .filter(grao -> grao.getEstoqueUnidades() > 0)
+                .filter(grao -> intersecao(notasOriginais, grao.getNotasSensoriais()) > 0)
+                .toList();
+    }
+
     @Transactional
     public GraoAssinatura cadastrarGrao(
             String nome, TorraCafe torra, Set<String> notasSensoriais, int estoqueUnidades) {
+        validarNomeGraoUnico(nome, null);
         return graos.salvar(new GraoAssinatura(nome, torra, notasSensoriais, estoqueUnidades));
     }
 
@@ -146,8 +171,20 @@ public class AssinaturaService {
     public GraoAssinatura atualizarGrao(
             Long id, String nome, TorraCafe torra, Set<String> notasSensoriais, int estoqueUnidades) {
         GraoAssinatura grao = obterGrao(id);
+        validarNomeGraoUnico(nome, id);
         grao.atualizar(nome, torra, notasSensoriais, estoqueUnidades);
         return graos.salvar(grao);
+    }
+
+    private void validarNomeGraoUnico(String nome, Long idIgnorado) {
+        String nomeNormalizado = exigirTexto(nome, "nome");
+        boolean duplicado = graos.listar().stream()
+                .filter(Objects::nonNull)
+                .filter(grao -> !Objects.equals(grao.getId(), idIgnorado))
+                .anyMatch(grao -> grao.getNome().equalsIgnoreCase(nomeNormalizado));
+        if (duplicado) {
+            throw new IllegalStateException("RN1: Ja existe um grao com esse nome.");
+        }
     }
 
     @Transactional
@@ -155,6 +192,39 @@ public class AssinaturaService {
         GraoAssinatura grao = obterGrao(id);
         grao.atualizarEstoque(estoqueUnidades);
         return graos.salvar(grao);
+    }
+
+    @Transactional
+    public GraoAssinatura inativarGrao(Long id) {
+        GraoAssinatura grao = obterGrao(id);
+        grao.desativar();
+        return graos.salvar(grao);
+    }
+
+    @Transactional
+    public GraoAssinatura ativarGrao(Long id) {
+        GraoAssinatura grao = obterGrao(id);
+        grao.ativar();
+        return graos.salvar(grao);
+    }
+
+    @Transactional
+    public void excluirGrao(Long id) {
+        GraoAssinatura grao = obterGrao(id);
+        if (grao.getEstoqueUnidades() > 0) {
+            throw new IllegalStateException(
+                    "RN2: Grao com lotes ou estoque nao pode ser excluido, apenas inativado.");
+        }
+        boolean usadoEmAssinaturaAtiva = assinaturas.listar().stream()
+                .filter(Objects::nonNull)
+                .filter(assinatura -> assinatura.getStatus() == StatusAssinatura.ATIVA
+                        || assinatura.getStatus() == StatusAssinatura.INADIMPLENTE)
+                .anyMatch(assinatura -> Objects.equals(assinatura.getGraoId(), id));
+        if (usadoEmAssinaturaAtiva) {
+            throw new IllegalStateException(
+                    "RN2: Grao presente em assinaturas ativas nao pode ser excluido.");
+        }
+        graos.excluir(id);
     }
 
     @Transactional
@@ -449,8 +519,9 @@ public class AssinaturaService {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
         String regiaoCliente = faixasCep.listar().stream()
+                .filter(Objects::nonNull)
                 .filter(faixa -> faixa.contem(assinatura.getCep()))
-                .map(FaixaCepAssinatura::getRegiao)
+                .map(faixa -> faixa.getRegiao())
                 .findFirst()
                 .orElse("");
         if (!regiaoCafeteria.isBlank() && regiaoCliente.equalsIgnoreCase(regiaoCafeteria)) {
@@ -465,12 +536,21 @@ public class AssinaturaService {
         }
         Set<String> notasOriginais = original.getNotasSensoriais();
         return graos.buscarDisponiveisPorTorra(original.getTorra()).stream()
+                .filter(Objects::nonNull)
                 .filter(grao -> !Objects.equals(grao.getId(), original.getId()))
                 .map(grao -> new GraoSimilaridade(grao, intersecao(notasOriginais, grao.getNotasSensoriais())))
                 .filter(similaridade -> similaridade.notasComuns() > 0)
-                .sorted(Comparator.comparingInt(GraoSimilaridade::notasComuns).reversed()
-                        .thenComparing(similaridade -> similaridade.grao().getNome()))
-                .map(GraoSimilaridade::grao)
+                .sorted((primeira, segunda) -> {
+                    int porNotas = Integer.compare(
+                            segunda.notasComuns(),
+                            primeira.notasComuns());
+                    if (porNotas != 0) {
+                        return porNotas;
+                    }
+                    return primeira.grao().getNome()
+                            .compareToIgnoreCase(segunda.grao().getNome());
+                })
+                .map(similaridade -> similaridade.grao())
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
                         "Nao ha grao substituto disponivel com a mesma torra e notas similares"));

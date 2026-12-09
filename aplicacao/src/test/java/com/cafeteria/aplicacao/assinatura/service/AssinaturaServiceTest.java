@@ -32,6 +32,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -193,6 +194,11 @@ class AssinaturaServiceTest {
             return listar().stream().filter(item -> item.getTorra() == torra && item.getEstoqueUnidades() > 0).toList();
         }
         @Override public GraoAssinatura salvar(GraoAssinatura valor) { grao = valor; return valor; }
+        @Override public void excluir(Long id) {
+            if (grao != null && Objects.equals(grao.getId(), id)) {
+                grao = null;
+            }
+        }
     }
 
     private static final class Feriados implements FeriadoAssinaturaRepository {

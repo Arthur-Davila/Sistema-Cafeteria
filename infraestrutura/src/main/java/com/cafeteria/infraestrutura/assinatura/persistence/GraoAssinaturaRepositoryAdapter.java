@@ -35,4 +35,9 @@ public class GraoAssinaturaRepositoryAdapter implements GraoAssinaturaRepository
     public GraoAssinatura salvar(GraoAssinatura grao) {
         return repository.save(grao);
     }
+
+    @Override
+    public void excluir(Long id) {
+        repository.deleteById(id);
+    }
 }

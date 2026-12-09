@@ -1,0 +1,90 @@
+ContextMap MapaCafeteria {
+    state = TO_BE
+    contains Estoque, Cardapio, Pedido, Pagamento, Assinatura, CatalogoGraos, Promocoes, Acesso, Compras
+
+    Cardapio [D,CF] <- [U,S] Estoque
+    Pedido [D,CF] <- [U,S] Cardapio
+    Pedido [D,CF] <- [U,S] Estoque
+    Pedido [D,CF] -> [U,S] Pagamento
+    Assinatura [D,CF] <- [U,S] CatalogoGraos
+    Compras [P] <-> [P] Estoque
+    Promocoes [D,CF] <- [U,S] Pedido
+    Acesso [U,OHS,PL] -> [D,CF] Compras
+}
+
+Domain Cafeteria {
+    Subdomain Vendas { type = CORE_DOMAIN }
+    Subdomain OperacaoCafe { type = CORE_DOMAIN }
+    Subdomain RelacionamentoCliente { type = SUPPORTING_SUBDOMAIN }
+    Subdomain GestaoCadastros { type = GENERIC_SUBDOMAIN }
+}
+
+BoundedContext Estoque implements OperacaoCafe {
+    Aggregate Insumos {
+        Entity Insumo
+        Entity LoteEstoque
+        Entity MovimentacaoEstoque
+    }
+}
+
+BoundedContext Cardapio implements GestaoCadastros {
+    Aggregate Produtos {
+        Entity Categoria
+        Entity Produto
+        Entity ItemFichaTecnica
+    }
+}
+
+BoundedContext Pedido implements Vendas {
+    Aggregate Pedidos {
+        Entity Pedido
+        Entity ItemPedido
+        Entity ReservaEstoque
+    }
+}
+
+BoundedContext Pagamento implements Vendas {
+    Aggregate Caixa {
+        Entity Caixa
+        Entity Pagamento
+        Entity Transacao
+    }
+}
+
+BoundedContext Assinatura implements RelacionamentoCliente {
+    Aggregate Clubes {
+        Entity PlanoAssinatura
+        Entity Assinatura
+        Entity PreferenciaCafe
+    }
+}
+
+BoundedContext CatalogoGraos implements GestaoCadastros {
+    Aggregate Graos {
+        Entity GraoAssinatura
+        Enum TorraCafe
+    }
+}
+
+BoundedContext Promocoes implements Vendas {
+    Aggregate Campanhas {
+        Entity Campanha
+        Entity Cupom
+        Entity Carrinho
+    }
+}
+
+BoundedContext Acesso implements GestaoCadastros {
+    Aggregate Funcionarios {
+        Entity Funcionario
+        Enum PerfilAcesso
+    }
+}
+
+BoundedContext Compras implements OperacaoCafe {
+    Aggregate Suprimentos {
+        Entity Fornecedor
+        Entity OrdemCompra
+        Entity ItemOrdemCompra
+    }
+}

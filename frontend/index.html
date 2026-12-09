@@ -1,465 +1,766 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grão & Prosa - Painel do Gerente</title>
-    <style>
-        :root {
-            --bg-dark: #3b2520;
-            --bg-light: #f8f5f2;
-            --text-light: #ffffff;
-            --text-dark: #3b2520;
-            --accent: #d4a373;
-        }
-
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            height: 100vh;
-            background-color: var(--bg-light);
-        }
-
-        .sidebar {
-            width: 250px;
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            padding: 20px 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 24px;
-            letter-spacing: 2px;
-        }
-
-        .sidebar button {
-            background: none;
-            border: none;
-            color: var(--text-light);
-            padding: 15px 20px;
-            text-align: left;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .sidebar button:hover, .sidebar button.active {
-            background-color: rgba(255, 255, 255, 0.1);
-            border-left: 4px solid var(--accent);
-        }
-
-        .main-content {
-            flex: 1;
-            padding: 40px;
-            overflow-y: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #e0e0e0;
-            padding-bottom: 10px;
-        }
-
-        .header h1 {
-            color: var(--text-dark);
-            margin: 0;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
-        }
-
-        .form-row {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .form-group {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-
-        input, select {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        button.btn-primary {
-            background-color: var(--bg-dark);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        button.btn-primary:hover {
-            background-color: #5a3a32;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-
-        th {
-            background-color: #f9f9f9;
-            color: var(--text-dark);
-        }
-
-        .msg-erro { color: #d9534f; margin-top: 10px; font-weight: bold; }
-        .msg-sucesso { color: #5cb85c; margin-top: 10px; font-weight: bold; }
-
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .btn-acao {
-            padding: 5px 10px;
-            border-radius: 4px;
-            border: none;
-            color: white;
-            cursor: pointer;
-            font-size: 12px;
-            margin-right: 5px;
-        }
-        .btn-editar { background-color: #f0ad4e; }
-        .btn-excluir { background-color: #d9534f; }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#38211f">
+    <title>Cafeteria — Pedidos e estoque</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
 </head>
 <body>
-
-    <div class="sidebar">
-        <h2>grão & prosa</h2>
-        <button class="tab-btn active" onclick="mudarAba('insumos', this)">Insumos (Estoque)</button>
-        <button class="tab-btn" onclick="mudarAba('produtos', this)">Produtos (Cardápio)</button>
+<header class="app-switcher">
+    <a class="brand app-brand" href="/" aria-label="Cafeteria, pedidos">
+        <span class="brand-mark">c.</span>
+        <span>Cafeteria<small>CAFÉ & MOMENTOS</small></span>
+    </a>
+    <div class="app-switcher-actions" aria-label="Áreas do sistema">
+        <button class="app-switch-button active" type="button" data-app-view="orders" aria-pressed="true">Pedidos</button>
+        <button class="app-switch-button" type="button" data-app-view="stock" aria-pressed="false">Estoque</button>
     </div>
+</header>
 
-    <div class="main-content">
-        <div class="header">
-            <h1 id="titulo-pagina">Gestão de Insumos</h1>
+<section class="order-preview" id="orders-app">
+    <div class="preview-heading">
+        <div>
+            <p class="eyebrow">EXPERIÊNCIA DO CLIENTE</p>
+            <h1>Um bom café, do seu jeito.</h1>
+            <p class="subheading">Faça um pedido, pague e acompanhe o preparo.</p>
         </div>
-
-        <!-- ================= ABA DE INSUMOS ================= -->
-        <div id="aba-insumos" class="tab-content active">
-            <div class="card">
-                <h3 id="titulo-form-insumo">Cadastrar Novo Insumo</h3>
-                <form id="form-insumo">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Nome do Insumo</label>
-                            <input type="text" id="insumo-nome" required placeholder="Ex: Café Arábica">
-                        </div>
-                        <div class="form-group">
-                            <label>Unidade de Medida</label>
-                            <select id="insumo-unidade" required>
-                                <option value="GRAMA">Grama (g)</option>
-                                <option value="QUILOGRAMA">Quilograma (kg)</option>
-                                <option value="MILILITRO">Mililitro (ml)</option>
-                                <option value="LITRO">Litro (L)</option>
-                                <option value="UNIDADE">Unidade (un)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Qtd. em Estoque</label>
-                            <input type="number" step="0.01" id="insumo-estoque" required placeholder="Ex: 1000">
-                        </div>
-                        <div class="form-group">
-                            <label>Qtd. Mínima</label>
-                            <input type="number" step="0.01" id="insumo-minima" required placeholder="Ex: 200">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary" id="btn-salvar-insumo">Salvar Insumo</button>
-                    <button type="button" class="btn-primary" onclick="cancelarEdicaoInsumo()" id="btn-cancelar-insumo" style="background-color: #999; display: none;">Cancelar</button>
-                    <div id="msg-insumo"></div>
-                </form>
-            </div>
-
-            <div class="card">
-                <h3>Insumos Cadastrados</h3>
-                <table>
-                    <thead>
-                        <tr><th>ID</th><th>Nome</th><th>Unidade</th><th>Estoque Atual</th><th>Estoque Mínimo</th><th>Ações</th></tr>
-                    </thead>
-                    <tbody id="tabela-insumos"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- ================= ABA DE PRODUTOS ================= -->
-        <div id="aba-produtos" class="tab-content">
-            <div class="card">
-                <h3 id="titulo-form-produto">Cadastrar Novo Produto</h3>
-                <form id="form-produto">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Nome do Produto</label>
-                            <input type="text" id="prod-nome" required placeholder="Ex: Cappuccino">
-                        </div>
-                        <div class="form-group">
-                            <label>Preço (R$)</label>
-                            <input type="number" step="0.01" id="prod-preco" required placeholder="Ex: 14.50">
-                        </div>
-                        <div class="form-group">
-                            <label>Categoria</label>
-                            <select id="prod-categoria">
-                                <option value="BEBIDA">Bebida</option>
-                                <option value="SALGADO">Salgado</option>
-                                <option value="DOCE">Doce</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-primary" id="btn-salvar-produto">Salvar Produto</button>
-                    <button type="button" class="btn-primary" onclick="cancelarEdicaoProduto()" id="btn-cancelar-produto" style="background-color: #999; display: none;">Cancelar</button>
-                    <div id="msg-produto"></div>
-                </form>
-            </div>
-
-            <div class="card">
-                <h3>Produtos Cadastrados</h3>
-                <table>
-                    <thead>
-                        <tr><th>ID</th><th>Nome</th><th>Preço</th><th>Categoria</th><th>Ações</th></tr>
-                    </thead>
-                    <tbody id="tabela-produtos"></tbody>
-                </table>
-            </div>
-        </div>
+        <p class="prototype-note"><span aria-hidden="true">i</span> Ambiente de demonstração: o cardápio usa os produtos ativos cadastrados; estoque, carteira e pagamentos continuam simulados. Nenhuma cobrança real é feita.</p>
     </div>
+    <div class="toast-region" id="order-toast-region" role="status" aria-live="polite"></div>
 
-    <script>
-        const API_INSUMOS = 'http://localhost:8080/api/insumos';
-        const API_PRODUTOS = 'http://localhost:8080/api/produtos';
+    <nav class="order-step-nav" aria-label="Telas do pedido">
+        <button class="order-step-button active" type="button" data-order-screen="home" aria-pressed="true" aria-current="step">
+            <span class="order-step-number">1</span><span>Cardápio</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="customize" aria-pressed="false">
+            <span class="order-step-number">2</span><span>Seu pedido</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="checkout" aria-pressed="false">
+            <span class="order-step-number">3</span><span>Pagamento</span>
+        </button>
+        <button class="order-step-button" type="button" data-order-screen="tracking" aria-pressed="false">
+            <span class="order-step-number">4</span><span>Acompanhar</span>
+        </button>
+    </nav>
 
-        // Controle de Edição
-        let idInsumoEditando = null;
-        let idProdutoEditando = null;
+    <div class="order-stages">
+        <article class="order-stage active" data-order-stage="home">
+            <div class="orders-columns">
+                <section class="surface order-menu-surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">FEITO NA HORA</p><h2>Escolha no cardápio</h2></div>
+                        <button class="button button-secondary button-compact" id="refresh-menu" type="button">Atualizar</button>
+                    </div>
+                    <div class="order-options">
+                        <label for="order-channel">Canal do pedido
+                            <select id="order-channel">
+                                <option value="BALCAO">Balcão</option>
+                                <option value="APP">Aplicativo</option>
+                                <option value="TOTEM">Totem</option>
+                            </select>
+                        </label>
+                        <label for="order-client-id">ID do cliente <span class="optional">(opcional)</span>
+                            <input id="order-client-id" type="text" placeholder="UUID do cliente">
+                        </label>
+                    </div>
+                    <div class="order-menu-grid" id="order-menu">
+                        <p class="empty-state">Carregando cardápio…</p>
+                    </div>
+                </section>
+                <aside class="surface order-cart-surface">
+                    <div class="section-heading"><div><p class="eyebrow">SUA ESCOLHA</p><h2>Sacola</h2></div></div>
+                    <div id="home-cart-items"><p class="empty-state">Adicione um produto para começar.</p></div>
+                    <div class="order-total"><span>Total</span><strong id="home-cart-total">R$ 0,00</strong></div>
+                    <button class="button button-primary order-wide-button" id="review-order" type="button">Revisar pedido</button>
+                    <p class="order-feedback" id="order-id-label">Nenhum pedido em andamento.</p>
+                </aside>
+            </div>
+        </article>
 
-        // Navegação
-        function mudarAba(aba, btn) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById('aba-' + aba).classList.add('active');
-            btn.classList.add('active');
+        <article class="order-stage" data-order-stage="customize" hidden>
+            <div class="surface order-detail-surface">
+                <div class="section-heading">
+                    <div><p class="eyebrow">CONFERÊNCIA</p><h2>Seu pedido</h2></div>
+                    <button class="button button-secondary button-compact" type="button" data-order-screen="home">Voltar ao cardápio</button>
+                </div>
+                <div id="cart-detail"><p class="empty-state">Ainda não há itens no pedido.</p></div>
+                <div class="order-total"><span>Total</span><strong id="detail-cart-total">R$ 0,00</strong></div>
+                <div class="order-stage-actions">
+                    <button class="button button-primary" id="go-to-payment" type="button">Continuar para pagamento</button>
+                </div>
+            </div>
+        </article>
 
-            if(aba === 'insumos') {
-                document.getElementById('titulo-pagina').innerText = 'Gestão de Insumos';
-                carregarInsumos();
-            }
-            if(aba === 'produtos') {
-                document.getElementById('titulo-pagina').innerText = 'Gestão de Produtos';
-                carregarProdutos();
-            }
-        }
+        <article class="order-stage" data-order-stage="checkout" hidden>
+            <div class="orders-columns">
+                <section class="surface order-detail-surface">
+                    <p class="eyebrow">PAGAMENTO</p><h2>Escolha uma ou mais formas</h2>
+                    <p class="form-intro">Você pode dividir o valor entre cartão, dinheiro e pontos de fidelidade.</p>
+                    <section class="order-promotions">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">F02 · PROMOÇÕES</p><h3>Descontos no pedido</h3></div>
+                        </div>
+                        <p class="form-intro">Campanhas ativas são calculadas automaticamente. Informe CPF e cupom para aplicar um código promocional.</p>
+                        <form id="pedido-cupom-form" class="order-promo-form">
+                            <label>CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
+                            <label>Código do cupom<input name="codigo" required maxlength="80" placeholder="Ex.: CAFE10"></label>
+                            <button class="button button-secondary" type="submit">Aplicar cupom</button>
+                            <button class="button button-secondary" id="remover-cupom-pedido" type="button" hidden>Remover cupom</button>
+                        </form>
+                        <div class="result-box" id="order-promo-summary" hidden></div>
+                    </section>
+                    <div class="order-total"><span>Pedido <small id="payment-order-id">—</small></span><strong id="payment-total">R$ 0,00</strong></div>
+                    <form id="payment-form">
+                        <div id="payment-rows"></div>
+                        <button class="button button-secondary button-compact" id="add-payment-row" type="button">＋ Adicionar outra forma</button>
+                        <label class="order-client-label" for="payment-client-id">ID do cliente para pontos
+                            <input id="payment-client-id" type="text" value="00000000-0000-0000-0000-0000000000c1">
+                        </label>
+                        <div class="order-stage-actions">
+                            <button class="button button-primary" type="submit">Pagar pedido</button>
+                        </div>
+                    </form>
+                    <button class="button button-primary order-stage-actions" id="confirmar-pedido-gratuito" type="button" hidden>Confirmar pedido sem cobrança</button>
+                    <div class="result-box" id="payment-result" hidden></div>
+                </section>
+                <aside class="surface cashbox-surface">
+                    <p class="eyebrow">PAGAMENTO EM DINHEIRO</p><h2>Caixa</h2>
+                    <p class="form-intro" id="cashbox-status">Abra um caixa para registrar pagamentos em dinheiro.</p>
+                    <form id="cashbox-open-form">
+                        <label for="cashbox-opening-amount">Valor inicial
+                            <input id="cashbox-opening-amount" type="number" min="0" step="0.01" value="0.00" required>
+                        </label>
+                        <button class="button button-secondary" type="submit">Abrir caixa</button>
+                    </form>
+                    <form id="cashbox-close-form" hidden>
+                        <label for="cashbox-counted-amount">Valor contado no fechamento
+                            <input id="cashbox-counted-amount" type="number" min="0" step="0.01" required>
+                        </label>
+                        <button class="button button-secondary" type="submit">Fechar caixa</button>
+                    </form>
+                    <form id="cashbox-justify-form" hidden>
+                        <label for="cashbox-justification">Justificativa da diferença
+                            <input id="cashbox-justification" type="text" minlength="10" required>
+                        </label>
+                        <button class="button button-secondary" type="submit">Registrar justificativa</button>
+                    </form>
+                </aside>
+            </div>
+        </article>
 
-        // ================= INSUMOS =================
-        document.getElementById('form-insumo').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msg = document.getElementById('msg-insumo');
-            const insumo = {
-                nome: document.getElementById('insumo-nome').value,
-                unidadeMedida: document.getElementById('insumo-unidade').value,
-                quantidadeEstoque: parseFloat(document.getElementById('insumo-estoque').value),
-                quantidadeMinima: parseFloat(document.getElementById('insumo-minima').value)
-            };
+        <article class="order-stage" data-order-stage="tracking" hidden>
+            <div class="surface order-detail-surface">
+                <div class="section-heading">
+                    <div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Pedidos e preparo</h2></div>
+                    <button class="button button-secondary button-compact" id="refresh-order" type="button">Atualizar pedido</button>
+                </div>
+                <form class="order-search" id="track-form">
+                    <label for="track-order-id">ID do pedido</label>
+                    <input id="track-order-id" type="text" placeholder="UUID retornado ao criar o pedido" required>
+                    <button class="button button-secondary" type="submit">Buscar</button>
+                </form>
+                <div id="tracking-detail"><p class="empty-state">Crie um pedido ou informe seu ID para acompanhar.</p></div>
+                <div class="order-action-row" id="order-actions"></div>
+            </div>
+        </article>
+    </div>
+</section>
 
-            const url = idInsumoEditando ? `${API_INSUMOS}/${idInsumoEditando}` : API_INSUMOS;
-            const method = idInsumoEditando ? 'PUT' : 'POST';
+<div class="app-layout" id="stock-app" hidden>
+    <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Torra, início">
+            <span class="brand-mark">t.</span>
+            <span>torra<small>CAFÉ & GESTÃO</small></span>
+        </a>
 
-            try {
-                const res = await fetch(url, {
-                    method: method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(insumo)
-                });
+        <div class="workspace-switch">
+            <span class="workspace-dot"></span>
+            <span><strong>Café Central</strong><small>Unidade principal</small></span>
+            <span class="chevron">⌄</span>
+        </div>
 
-                if (res.ok) {
-                    msg.innerHTML = `<span class="msg-sucesso">Insumo ${idInsumoEditando ? 'atualizado' : 'salvo'}!</span>`;
-                    cancelarEdicaoInsumo();
-                    carregarInsumos();
-                } else {
-                    const erro = await res.json().catch(() => ({}));
-                    msg.innerHTML = `<span class="msg-erro">Erro: ${erro.message || 'Verifique os dados'}</span>`;
-                }
-            } catch (err) {
-                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
-            }
-        });
+        <p class="nav-caption">OPERAÇÃO</p>
+        <nav class="main-nav" aria-label="Navegação principal">
+            <button class="nav-item active" type="button" data-view="overview">
+                <span class="nav-icon">⌂</span> Visão geral
+            </button>
+            <button class="nav-item" type="button" data-view="insumos">
+                <span class="nav-icon">▤</span> Insumos
+            </button>
+            <button class="nav-item" type="button" data-view="estoque">
+                <span class="nav-icon">▦</span> Estoque & lotes
+            </button>
+            <button class="nav-item" type="button" data-view="rastreio">
+                <span class="nav-icon">⌕</span> Rastreabilidade
+            </button>
+            <p class="nav-caption">VENDAS E RELACIONAMENTO</p>
+            <button class="nav-item" type="button" data-view="assinaturas">
+                <span class="nav-icon">♡</span> Assinaturas
+            </button>
+            <button class="nav-item" type="button" data-view="promocoes">
+                <span class="nav-icon">％</span> Promoções
+            </button>
+        </nav>
 
-        async function carregarInsumos() {
-            const tbody = document.getElementById('tabela-insumos');
-            try {
-                const res = await fetch(API_INSUMOS);
-                const dados = await res.json();
-                tbody.innerHTML = '';
-                dados.forEach(item => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${item.id}</td>
-                            <td><strong>${item.nome}</strong></td>
-                            <td>${item.unidadeMedida}</td>
-                            <td>${item.quantidadeEstoque}</td>
-                            <td>${item.quantidadeMinima}</td>
-                            <td>
-                                <button class="btn-acao btn-editar" onclick="prepararEdicaoInsumo(${item.id}, '${item.nome}', '${item.unidadeMedida}', ${item.quantidadeEstoque}, ${item.quantidadeMinima})">Editar</button>
-                                <button class="btn-acao btn-excluir" onclick="excluirInsumo(${item.id})">Excluir</button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="6">Erro ao carregar.</td></tr>';
-            }
-        }
+        <div class="sidebar-bottom">
+            <div class="api-indicator"><span></span> Conexão com a API</div>
+            <a class="profile" href="/gestao/login.html" aria-label="Entrar no sistema">
+                <div class="avatar">CC</div>
+                <span><strong>Equipe do café</strong><small>Operação</small></span>
+                <span class="chevron">→</span>
+            </a>
+        </div>
+    </aside>
 
-        function prepararEdicaoInsumo(id, nome, unidade, estoque, minima) {
-            idInsumoEditando = id;
-            document.getElementById('insumo-nome').value = nome;
-            document.getElementById('insumo-unidade').value = unidade;
-            document.getElementById('insumo-estoque').value = estoque;
-            document.getElementById('insumo-minima').value = minima;
-            document.getElementById('titulo-form-insumo').innerText = 'Editando Insumo ID: ' + id;
-            document.getElementById('btn-salvar-insumo').innerText = 'Atualizar Insumo';
-            document.getElementById('btn-cancelar-insumo').style.display = 'inline-block';
-        }
+    <div class="main-column">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="back-to-orders" type="button" data-app-view="orders">← Pedidos</button>
+                <span>Operação</span><b>/</b><strong id="page-title">Visão geral</strong>
+            </div>
+            <div class="topbar-actions">
+                <span class="today-label" id="today-label"></span>
+                <button class="icon-button" type="button" data-view="rastreio" aria-label="Consultar rastreabilidade">⌕</button>
+                <div class="avatar avatar-small">CC</div>
+            </div>
+        </header>
 
-        function cancelarEdicaoInsumo() {
-            idInsumoEditando = null;
-            document.getElementById('form-insumo').reset();
-            document.getElementById('titulo-form-insumo').innerText = 'Cadastrar Novo Insumo';
-            document.getElementById('btn-salvar-insumo').innerText = 'Salvar Insumo';
-            document.getElementById('btn-cancelar-insumo').style.display = 'none';
-            document.getElementById('msg-insumo').innerHTML = '';
-        }
+        <main class="page-content">
+            <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
 
-        async function excluirInsumo(id) {
-            if (!confirm('Tem certeza que deseja excluir este insumo?')) return;
-            try {
-                const res = await fetch(`${API_INSUMOS}/${id}`, { method: 'DELETE' });
-                if (res.ok) carregarInsumos();
-                else alert('Erro ao excluir.');
-            } catch (err) { alert('Erro de conexão.'); }
-        }
+            <section class="page-view active" data-page="overview">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">PAINEL DE OPERAÇÃO</p>
+                        <h1>Estoque e auditoria</h1>
+                        <p class="subheading">Acompanhe seus insumos, lotes e a validade do que vai para a xícara.</p>
+                    </div>
+                    <button class="button button-primary" type="button" data-open-dialog="receive-dialog">
+                        <span>＋</span> Receber lote
+                    </button>
+                </div>
 
-        // ================= PRODUTOS =================
-        document.getElementById('form-produto').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msg = document.getElementById('msg-produto');
-            const produto = {
-                nome: document.getElementById('prod-nome').value,
-                preco: parseFloat(document.getElementById('prod-preco').value),
-                categoria: document.getElementById('prod-categoria').value
-            };
+                <div class="stat-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Insumos cadastrados</span><span class="stat-icon">▤</span></div>
+                        <strong id="stat-insumos">—</strong>
+                        <small>itens no cadastro</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Alertas de validade</span><span class="stat-icon warning-icon">◷</span></div>
+                        <strong id="stat-alertas">—</strong>
+                        <small>lotes com vencimento próximo</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Janela de alerta</span><span class="stat-icon">⌁</span></div>
+                        <strong><span id="stat-days">7</span><small class="stat-suffix"> dias</small></strong>
+                        <small>ajuste na lista de validade</small>
+                    </article>
+                </div>
 
-            const url = idProdutoEditando ? `${API_PRODUTOS}/${idProdutoEditando}` : API_PRODUTOS;
-            const method = idProdutoEditando ? 'PUT' : 'POST';
+                <div class="dashboard-grid">
+                    <section class="surface alert-surface">
+                        <div class="section-heading">
+                            <div>
+                                <p class="eyebrow">ATENÇÃO AO ESTOQUE</p>
+                                <h2>Validade dos lotes</h2>
+                            </div>
+                            <div class="inline-controls">
+                                <label class="sr-only" for="alert-days">Dias para verificar</label>
+                                <input class="small-input" id="alert-days" type="number" min="0" value="7">
+                                <span>dias</span>
+                                <button class="button button-secondary button-compact" id="refresh-alerts" type="button">Atualizar</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr><th>Insumo / lote</th><th>Disponível</th><th>Validade</th><th>Fornecedor</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="alerts-table">
+                                <tr><td class="table-empty" colspan="5">Carregando alertas…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="surface-footnote">Os alertas mostram lotes disponíveis dentro do período escolhido.</p>
+                    </section>
 
-            try {
-                const res = await fetch(url, {
-                    method: method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(produto)
-                });
+                    <section class="surface quick-actions">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">ATALHOS</p><h2>Ações de estoque</h2></div>
+                        </div>
+                        <button class="quick-action" type="button" data-open-dialog="receive-dialog">
+                            <span class="quick-icon">＋</span><span><strong>Receber insumo</strong><small>Registrar um novo lote</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-open-dialog="consume-dialog">
+                            <span class="quick-icon">⇢</span><span><strong>Registrar consumo</strong><small>Baixa automática pela regra FEFO</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-view="insumos">
+                            <span class="quick-icon">▤</span><span><strong>Ver insumos</strong><small>Consultar ou cadastrar itens</small></span><b>→</b>
+                        </button>
+                        <button class="quick-action" type="button" data-view="rastreio">
+                            <span class="quick-icon">⌕</span><span><strong>Rastrear um lote</strong><small>Histórico e relatório de recall</small></span><b>→</b>
+                        </button>
+                    </section>
+                </div>
 
-                if (res.ok) {
-                    msg.innerHTML = `<span class="msg-sucesso">Produto ${idProdutoEditando ? 'atualizado' : 'salvo'}!</span>`;
-                    cancelarEdicaoProduto();
-                    carregarProdutos();
-                } else {
-                    msg.innerHTML = '<span class="msg-erro">Erro ao salvar produto.</span>';
-                }
-            } catch (err) {
-                msg.innerHTML = '<span class="msg-erro">Erro de conexão.</span>';
-            }
-        });
+                <section class="note-banner">
+                    <span class="note-icon">i</span>
+                    <p><strong>Consumo FEFO ativo.</strong> Ao registrar uma saída, o sistema prioriza os lotes válidos que vencem primeiro.</p>
+                    <button class="text-button" type="button" data-view="estoque">Registrar consumo <span>→</span></button>
+                </section>
+            </section>
 
-        async function carregarProdutos() {
-            const tbody = document.getElementById('tabela-produtos');
-            try {
-                const res = await fetch(API_PRODUTOS);
-                const dados = await res.json();
-                tbody.innerHTML = '';
-                dados.forEach(item => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${item.id}</td>
-                            <td><strong>${item.nome}</strong></td>
-                            <td>R$ ${item.preco.toFixed(2)}</td>
-                            <td>${item.categoria}</td>
-                            <td>
-                                <button class="btn-acao btn-editar" onclick="prepararEdicaoProduto(${item.id}, '${item.nome}', ${item.preco}, '${item.categoria}')">Editar</button>
-                                <button class="btn-acao btn-excluir" onclick="excluirProduto(${item.id})">Excluir</button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            } catch (err) {
-                tbody.innerHTML = '<tr><td colspan="5">Erro ao carregar.</td></tr>';
-            }
-        }
+            <section class="page-view" data-page="insumos" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">CADASTRO</p>
+                        <h1>Insumos</h1>
+                        <p class="subheading">Consulte e cadastre os ingredientes acompanhados pelo estoque.</p>
+                    </div>
+                    <button class="button button-primary" type="button" data-open-dialog="insumo-dialog"><span>＋</span> Novo insumo</button>
+                </div>
+                <section class="surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">CATÁLOGO DE ESTOQUE</p><h2>Itens cadastrados</h2></div>
+                        <button class="button button-secondary button-compact" id="refresh-insumos" type="button">Atualizar lista</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Insumo</th><th>Unidade</th><th>Estoque cadastrado</th><th>Estoque mínimo</th><th>Status</th><th>Ações</th></tr></thead>
+                            <tbody id="insumos-table"><tr><td class="table-empty" colspan="6">Carregando insumos…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
 
-        function prepararEdicaoProduto(id, nome, preco, categoria) {
-            idProdutoEditando = id;
-            document.getElementById('prod-nome').value = nome;
-            document.getElementById('prod-preco').value = preco;
-            document.getElementById('prod-categoria').value = categoria;
-            document.getElementById('titulo-form-produto').innerText = 'Editando Produto ID: ' + id;
-            document.getElementById('btn-salvar-produto').innerText = 'Atualizar Produto';
-            document.getElementById('btn-cancelar-produto').style.display = 'inline-block';
-        }
+            <section class="page-view" data-page="estoque" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">ENTRADAS E SAÍDAS</p>
+                        <h1>Estoque & lotes</h1>
+                        <p class="subheading">Registre recebimentos e consumos com baixa automática FEFO.</p>
+                    </div>
+                </div>
+                <div class="feature-grid">
+                    <section class="surface form-surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">ENTRADA</p><h2>Receber um lote</h2></div>
+                            <span class="soft-tag">Novo lote</span>
+                        </div>
+                        <p class="form-intro">Informe os dados do insumo e do lote recebido para iniciar a rastreabilidade.</p>
+                        <form id="receive-form" class="form-grid">
+                            <label>Código do lote<input name="codigoLote" required maxlength="80" placeholder="Ex.: LT-2026-001"></label>
+                            <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+                            <label class="span-2">Nome do insumo<input name="nomeInsumo" required maxlength="120" placeholder="Ex.: Café em grãos"></label>
+                            <label>Unidade de medida
+                                <select name="unidadeMedida" required>
+                                    <option value="QUILOGRAMA">Quilograma (kg)</option>
+                                    <option value="GRAMA">Grama (g)</option>
+                                    <option value="LITRO">Litro (L)</option>
+                                    <option value="MILILITRO">Mililitro (ml)</option>
+                                    <option value="UNIDADE">Unidade (un)</option>
+                                </select>
+                            </label>
+                            <label>Quantidade recebida<input name="quantidade" type="number" min="0.001" step="0.001" required placeholder="0,00"></label>
+                            <label>Data de entrada<input name="dataEntrada" type="date" required></label>
+                            <label>Data de validade<input name="dataValidade" type="date" required></label>
+                            <label>Data da torra <span class="optional">(opcional — dia em que o grão foi torrado)</span><input name="dataTorra" type="date"></label>
+                            <label>Fornecedor<input name="fornecedorId" required maxlength="100" placeholder="Nome ou código"></label>
+                            <label class="span-2">Recebido por<input name="recebidoPor" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Salvar recebimento</button></div>
+                        </form>
+                    </section>
 
-        function cancelarEdicaoProduto() {
-            idProdutoEditando = null;
-            document.getElementById('form-produto').reset();
-            document.getElementById('titulo-form-produto').innerText = 'Cadastrar Novo Produto';
-            document.getElementById('btn-salvar-produto').innerText = 'Salvar Produto';
-            document.getElementById('btn-cancelar-produto').style.display = 'none';
-            document.getElementById('msg-produto').innerHTML = '';
-        }
+                    <section class="surface form-surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">SAÍDA</p><h2>Registrar consumo</h2></div>
+                            <span class="soft-tag green-tag">FEFO</span>
+                        </div>
+                        <p class="form-intro">A quantidade será retirada dos lotes válidos com vencimento mais próximo.</p>
+                        <form id="consume-form" class="form-grid single-column">
+                            <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+                            <label>Quantidade a consumir<input name="quantidade" type="number" min="0.001" step="0.001" required placeholder="0,00"></label>
+                            <label>Identificação do pedido<input name="pedidoId" required maxlength="100" placeholder="Ex.: PED-1042"></label>
+                            <label>Cliente<input name="clienteId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <label>Responsável<input name="responsavelId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                            <div class="form-actions"><button class="button button-primary" type="submit">Registrar consumo FEFO</button></div>
+                        </form>
+                        <div class="result-box" id="consume-result" hidden></div>
+                    </section>
+                </div>
+            </section>
 
-        async function excluirProduto(id) {
-            if (!confirm('Tem certeza que deseja excluir este produto?')) return;
-            try {
-                const res = await fetch(`${API_PRODUTOS}/${id}`, { method: 'DELETE' });
-                if (res.ok) carregarProdutos();
-                else alert('Erro ao excluir.');
-            } catch (err) { alert('Erro de conexão.'); }
-        }
+            <section class="page-view" data-page="rastreio" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">AUDITORIA</p>
+                        <h1>Rastreabilidade</h1>
+                        <p class="subheading">Consulte o histórico completo ou gere um relatório de recall por lote.</p>
+                    </div>
+                </div>
+                <section class="surface trace-search">
+                    <form id="trace-form">
+                        <label for="trace-code"><span class="eyebrow">CONSULTAR LOTE</span><strong>Código do lote</strong></label>
+                        <input id="trace-code" name="codigoLote" required maxlength="80" placeholder="Digite o código do lote">
+                        <button class="button button-primary" type="submit" data-trace-action="history">Ver histórico</button>
+                        <button class="button button-secondary" type="button" id="recall-button">Relatório de recall</button>
+                    </form>
+                </section>
 
-        // Inicializa
-        carregarInsumos();
-    </script>
+                <div class="trace-grid">
+                    <section class="surface">
+                        <div class="section-heading">
+                            <div><p class="eyebrow">MOVIMENTAÇÕES</p><h2>Histórico do lote</h2></div>
+                            <span class="soft-tag" id="history-code">Aguardando consulta</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Data e hora</th><th>Movimentação</th><th>Quantidade</th><th>Responsável</th><th>Detalhe</th><th>Ações</th></tr></thead>
+                                <tbody id="history-table"><tr><td class="table-empty" colspan="6">Informe um lote para consultar o histórico.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="surface recall-surface">
+                        <div class="section-heading"><div><p class="eyebrow">SEGURANÇA</p><h2>Relatório de recall</h2></div></div>
+                        <div id="recall-result" class="empty-state">Consulte um lote para listar os consumos associados, o insumo e o fornecedor.</div>
+                    </section>
+                </div>
+
+                <section class="surface form-surface movement-surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">ATUALIZAR LOTE</p><h2>Registrar movimentação</h2></div>
+                        <span class="soft-tag">Use o código acima</span>
+                    </div>
+                    <p class="form-intro">Registre torra, abertura, perda ou descarte no histórico do lote consultado. <strong>Torra</strong> é o processo de aquecer o grão verde; a data informa quando o lote foi torrado.</p>
+                    <form id="movement-form" class="form-grid movement-grid">
+                        <label>Tipo de movimentação
+                            <select name="tipo" id="movement-type">
+                                <option value="torragem">Registrar torra</option>
+                                <option value="abertura">Registrar abertura</option>
+                                <option value="perdas">Registrar perda</option>
+                                <option value="descartes">Registrar descarte</option>
+                            </select>
+                        </label>
+                        <label id="movement-date-field">Data da torra<input name="dataTorra" type="date"></label>
+                        <label id="movement-quantity-field" hidden>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001"></label>
+                        <label>Responsável<input name="responsavelId" required maxlength="100" placeholder="Nome ou identificação"></label>
+                        <label class="span-2" id="movement-observation-field" hidden>Observação<input name="observacao" maxlength="240" placeholder="Motivo da movimentação"></label>
+                        <div class="form-actions span-2"><button class="button button-primary" type="submit">Salvar movimentação</button></div>
+                    </form>
+                </section>
+            </section>
+
+            <section class="page-view" data-page="assinaturas" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">CLUBE DE CAFÉ</p>
+                        <h1>Assinaturas</h1>
+                        <p class="subheading">Gerencie planos, preferências e ciclos de assinatura.</p>
+                    </div>
+                    <button class="button button-secondary" id="refresh-assinaturas" type="button">Atualizar dados</button>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Planos ativos</span><span class="stat-icon">▤</span></div>
+                        <strong id="stat-planos-assinatura">—</strong><small>disponíveis para contratação</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Assinaturas</span><span class="stat-icon">♡</span></div>
+                        <strong id="stat-assinaturas">—</strong><small>registradas no sistema</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Ativas</span><span class="stat-icon">✓</span></div>
+                        <strong id="stat-assinaturas-ativas">—</strong><small>com benefícios ativos</small>
+                    </article>
+                </div>
+
+                <div class="feature-grid">
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">OFERTA</p><h2>Cadastrar plano</h2></div></div>
+                        <form id="plano-assinatura-form" class="form-grid">
+                            <input name="id" type="hidden">
+                            <label>Nome do plano<input name="nome" required maxlength="120" placeholder="Ex.: Café mensal"></label>
+                            <label>Periodicidade
+                                <select name="periodicidade" required><option value="MENSAL">Mensal</option><option value="ANUAL">Anual</option></select>
+                            </label>
+                            <label>Valor do plano (R$)<input name="valorBase" type="number" min="0.01" step="0.01" required></label>
+                            <label>Frete (R$)<input name="valorFrete" type="number" min="0" step="0.01" value="0" required></label>
+                            <div class="form-actions span-2">
+                                <button class="button button-primary" type="submit" id="salvar-plano">Cadastrar plano</button>
+                                <button class="button button-secondary" type="button" id="cancelar-edicao-plano" hidden>Cancelar edição</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">NOVA ADESÃO</p><h2>Contratar assinatura</h2></div></div>
+                        <form id="contratar-assinatura-form" class="form-grid">
+                            <label class="span-2">ID do cliente<input name="clienteId" required maxlength="120" placeholder="Identificador existente do cliente"></label>
+                            <label>Plano<select name="planoId" id="assinatura-plano" required><option value="">Carregando planos…</option></select></label>
+                            <label>CEP<input name="cep" required inputmode="numeric" pattern="[0-9 -]{8,10}" placeholder="00000-000"></label>
+                            <label class="span-2">Grão<select name="graoId" id="assinatura-grao" required><option value="">Carregando grãos…</option></select></label>
+                            <label>Torra<select name="torra" data-signature-roast><option value="CLARA">Clara</option><option value="MEDIA">Média</option><option value="ESCURA">Escura</option></select></label>
+                            <label>Moagem<select name="moagem"><option value="GRAO">Grão</option><option value="FINA">Fina</option><option value="MEDIA">Média</option><option value="GROSSA">Grossa</option></select></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Solicitar assinatura</button></div>
+                        </form>
+                        <p class="surface-footnote">A contratação pode ficar pendente até a confirmação do pagamento pelo gateway.</p>
+                    </section>
+                </div>
+
+                <section class="surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">PLANOS</p><h2>Planos cadastrados</h2></div></div>
+                    <div class="table-wrap">
+                        <table><thead><tr><th>Plano</th><th>Periodicidade</th><th>Valor</th><th>Frete</th><th>Status</th><th>Ação</th></tr></thead>
+                            <tbody id="planos-assinatura-list"><tr><td class="table-empty" colspan="6">Carregando planos…</td></tr></tbody></table>
+                    </div>
+                </section>
+
+                <section class="surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">CLIENTES</p><h2>Assinaturas cadastradas</h2></div></div>
+                    <div id="assinaturas-list" class="management-list"><p class="empty-state">Carregando assinaturas…</p></div>
+                </section>
+
+                <div class="feature-grid spaced-surface">
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">CATÁLOGO DO CLUBE</p><h2>Grãos de assinatura</h2></div></div>
+                        <form id="grao-assinatura-form" class="form-grid">
+                            <input name="id" type="hidden">
+                            <label>Nome<input name="nome" required maxlength="120" placeholder="Ex.: Cerrado especial"></label>
+                            <label>Torra<select name="torra"><option value="CLARA">Clara</option><option value="MEDIA">Média</option><option value="ESCURA">Escura</option></select></label>
+                            <label class="span-2">Notas sensoriais (separadas por vírgula)<input name="notasSensoriais" required placeholder="Ex.: chocolate, caramelo, cítrico"></label>
+                            <label>Estoque (unidades)<input name="estoqueUnidades" type="number" min="0" step="1" value="0" required></label>
+                            <div class="form-actions"><button class="button button-primary" type="submit" id="salvar-grao">Cadastrar grão</button></div>
+                        </form>
+                        <div class="table-wrap spaced-surface">
+                            <table><thead><tr><th>Grão</th><th>Torra / notas</th><th>Estoque</th><th>Ação</th></tr></thead>
+                                <tbody id="graos-assinatura-list"><tr><td class="table-empty" colspan="4">Carregando grãos…</td></tr></tbody></table>
+                        </div>
+                    </section>
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">ÁREA DE ENTREGA</p><h2>Faixas de CEP</h2></div></div>
+                        <form id="faixa-cep-form" class="form-grid">
+                            <label>CEP inicial<input name="cepInicial" required inputmode="numeric" pattern="[0-9 -]{8,10}" placeholder="00000-000"></label>
+                            <label>CEP final<input name="cepFinal" required inputmode="numeric" pattern="[0-9 -]{8,10}" placeholder="00000-000"></label>
+                            <label class="span-2">Região<input name="regiao" required maxlength="120" placeholder="Ex.: Centro"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Cadastrar faixa</button></div>
+                        </form>
+                        <div id="faixas-cep-list" class="management-list spaced-surface"><p class="empty-state">Carregando faixas…</p></div>
+                    </section>
+                </div>
+
+                <div class="feature-grid spaced-surface">
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">CALENDÁRIO DE COBRANÇAS</p><h2>Feriados</h2></div></div>
+                        <form id="feriado-assinatura-form" class="form-grid">
+                            <label>Data<input name="data" type="date" required></label>
+                            <label>Descrição<input name="descricao" required maxlength="160" placeholder="Ex.: Feriado municipal"></label>
+                            <label class="span-2 checkbox-label"><input name="nacional" type="checkbox"> Feriado nacional</label>
+                            <label class="span-2">Município (para feriado local)<input name="municipio" maxlength="120" placeholder="Ex.: São Paulo"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Cadastrar feriado</button></div>
+                        </form>
+                        <div id="feriados-assinatura-list" class="management-list spaced-surface"><p class="empty-state">Carregando feriados…</p></div>
+                    </section>
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">OPERAÇÃO</p><h2>Cobranças e notificações</h2></div></div>
+                        <p class="form-intro">O processamento depende de um gateway de pagamento configurado. Notificações são marcadas como enviadas somente após a entrega pela integração responsável.</p>
+                        <button class="button button-secondary" id="processar-cobrancas" type="button">Processar cobranças agendadas</button>
+                        <div id="cobrancas-result" class="result-box" hidden></div>
+                        <h3 class="subsection-title">Notificações pendentes</h3>
+                        <div id="notificacoes-assinatura-list" class="management-list"><p class="empty-state">Carregando notificações…</p></div>
+                    </section>
+                </div>
+
+                <section class="surface form-surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h2>Atualizar café da assinatura</h2></div></div>
+                    <form id="preferencias-assinatura-form" class="form-grid">
+                        <label>ID da assinatura<input name="id" type="number" min="1" required placeholder="ID exibido na lista"></label>
+                        <label>CEP<input name="cep" required inputmode="numeric" placeholder="00000-000"></label>
+                        <label>Grão<select name="graoId" class="assinatura-grao-select" required><option value="">Carregando grãos…</option></select></label>
+                        <label>Torra<select name="torra" data-signature-roast><option value="CLARA">Clara</option><option value="MEDIA">Média</option><option value="ESCURA">Escura</option></select></label>
+                        <label>Moagem<select name="moagem"><option value="GRAO">Grão</option><option value="FINA">Fina</option><option value="MEDIA">Média</option><option value="GROSSA">Grossa</option></select></label>
+                        <div class="form-actions"><button class="button button-primary" type="submit">Salvar preferências</button></div>
+                    </form>
+                </section>
+                <div class="result-box" id="cotacao-assinatura-result" hidden></div>
+                <div class="result-box" id="assinatura-operacao-result" hidden></div>
+            </section>
+
+            <section class="page-view" data-page="promocoes" hidden>
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">MOTOR PROMOCIONAL</p>
+                        <h1>Promoções e carrinho</h1>
+                        <p class="subheading">Configure campanhas e cupons, e confira o preço promocional do carrinho.</p>
+                    </div>
+                    <button class="button button-secondary" id="refresh-promocoes" type="button">Atualizar listas</button>
+                </div>
+
+                <div class="feature-grid">
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">CAMPANHAS</p><h2>Criar campanha</h2></div></div>
+                        <form id="campanha-form" class="form-grid">
+                            <label>Nome<input name="nome" required maxlength="120" placeholder="Ex.: Leve 3, pague 2"></label>
+                            <label>Tipo
+                                <select name="tipo" required>
+                                    <option value="LEVE_3_PAGUE_2">Leve 3, pague 2</option>
+                                    <option value="COMBO">Combo (produto/categoria gatilho e alvo)</option>
+                                    <option value="PERCENTUAL">Desconto percentual</option>
+                                    <option value="HAPPY_HOUR">Happy hour</option>
+                                </select>
+                            </label>
+                            <label>Acúmulo
+                                <select name="modalidade"><option value="EXCLUSIVA">Exclusiva (maior desconto)</option><option value="CUMULATIVA">Cumulativa</option></select>
+                            </label>
+                            <label>Percentual de desconto<input name="percentual" type="number" min="0.01" max="100" step="0.01" placeholder="Ex.: 50"></label>
+                            <label>Início <span class="optional">(opcional)</span><input name="inicio" type="date"></label>
+                            <label>Fim <span class="optional">(opcional)</span><input name="fim" type="date"></label>
+                            <label class="span-2">Produtos elegíveis (IDs separados por vírgula)<input name="produtosElegiveis" placeholder="Ex.: 1, 2, 3"></label>
+                            <label>Produto gatilho (ID)<input name="produtoGatilhoId" type="number" min="1"></label>
+                            <label>Categoria gatilho<input name="categoriaGatilho" placeholder="Ex.: bebidas"></label>
+                            <label>Produto alvo (ID)<input name="produtoAlvoId" type="number" min="1"></label>
+                            <label>Categoria alvo<input name="categoriaAlvo" placeholder="Ex.: salgados"></label>
+                            <label>Hora inicial<input name="horaInicio" type="time"></label>
+                            <label>Hora final<input name="horaFim" type="time"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Criar campanha</button></div>
+                        </form>
+                    </section>
+
+                    <section class="surface form-surface">
+                        <div class="section-heading"><div><p class="eyebrow">CUPONS</p><h2>Cadastrar cupom</h2></div></div>
+                        <form id="cupom-form" class="form-grid">
+                            <label>Código<input name="codigo" required maxlength="80" placeholder="Ex.: CAFE10"></label>
+                            <label>Tipo<select name="tipo"><option value="PERCENTUAL">Percentual</option><option value="VALOR_FIXO">Valor fixo</option></select></label>
+                            <label>Desconto<input name="valor" type="number" min="0.01" step="0.01" required placeholder="10 ou 5,00"></label>
+                            <label>Subtotal mínimo (R$)<input name="valorMinimo" type="number" min="0" step="0.01" value="0" required></label>
+                            <label>Início<input name="inicio" type="date"></label>
+                            <label>Validade<input name="fim" type="date"></label>
+                            <label class="span-2">Limite global de usos <span class="optional">(opcional)</span><input name="limiteUsos" type="number" min="1" placeholder="Sem limite"></label>
+                            <div class="form-actions span-2"><button class="button button-primary" type="submit">Cadastrar cupom</button></div>
+                        </form>
+                    </section>
+                </div>
+
+                <section class="surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">CAMPANHAS VIGENTES</p><h2>Campanhas</h2></div></div>
+                    <div id="campanhas-list" class="management-list"><p class="empty-state">Carregando campanhas…</p></div>
+                </section>
+                <section class="surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">CÓDIGOS PROMOCIONAIS</p><h2>Cupons</h2></div></div>
+                    <div id="cupons-list" class="management-list"><p class="empty-state">Carregando cupons…</p></div>
+                </section>
+
+                <section class="surface form-surface spaced-surface">
+                    <div class="section-heading"><div><p class="eyebrow">HAPPY HOUR</p><h2>Ocupação da loja</h2></div></div>
+                    <p class="form-intro">Informe comandas abertas e capacidade para calcular o limite de ocupação definido pela campanha.</p>
+                    <form id="ocupacao-form" class="form-grid">
+                        <label>Comandas abertas<input name="comandasAbertas" type="number" min="0" value="0" required></label>
+                        <label>Capacidade da loja<input name="capacidade" type="number" min="1" value="20" required></label>
+                        <div class="form-actions"><button class="button button-secondary" type="submit">Atualizar ocupação</button></div>
+                    </form>
+                </section>
+
+                <section class="surface form-surface spaced-surface">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">SIMULAÇÃO DE PREÇO</p><h2>Montar carrinho</h2></div>
+                        <button class="button button-secondary button-compact" id="novo-promo-carrinho" type="button">Novo carrinho</button>
+                    </div>
+                    <p class="form-intro">Esta ferramenta administrativa simula o cálculo usando o catálogo F02. Para compras reais, campanhas são aplicadas no checkout do pedido e cupons só são consumidos após pagamento confirmado.</p>
+                    <form id="carrinho-form" class="form-grid">
+                        <label>ID do carrinho<input name="id" id="promo-cart-id" required maxlength="120"></label>
+                        <label>CPF do cliente<input name="cpf" required inputmode="numeric" placeholder="Somente necessário para cupom"></label>
+                        <label class="span-2">Produto<select id="promo-product-select"><option value="">Carregando produtos…</option></select></label>
+                        <label>Quantidade<input id="promo-product-quantity" type="number" min="1" value="1"></label>
+                        <div class="form-actions"><button class="button button-secondary" id="add-promo-product" type="button">Adicionar item</button></div>
+                        <div id="promo-cart-items" class="span-2 empty-state">Adicione produtos para calcular os descontos.</div>
+                        <div class="form-actions span-2"><button class="button button-primary" type="submit">Calcular carrinho</button></div>
+                    </form>
+                    <form id="cupom-aplicar-form" class="form-grid compact-form">
+                        <label>Código do cupom<input name="codigo" required maxlength="80" placeholder="Ex.: CAFE10"></label>
+                        <div class="form-actions"><button class="button button-secondary" type="submit">Aplicar cupom</button></div>
+                    </form>
+                    <div class="form-actions compact-form"><button class="button button-secondary" id="finalizar-carrinho" type="button" disabled>Confirmar uso do cupom</button></div>
+                    <div class="result-box" id="promo-cart-result" hidden></div>
+                </section>
+            </section>
+
+            <footer class="page-footer"><span>Torra · Gestão de operação</span><span>Dados operacionais da unidade principal</span></footer>
+        </main>
+    </div>
+</div>
+
+<dialog class="modal" id="insumo-dialog">
+    <form id="insumo-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">CADASTRO</p><h2 id="insumo-dialog-title">Novo insumo</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">Cadastre o nome, a unidade e os níveis de estoque do insumo.</p>
+        <label>Nome do insumo<input name="nome" required maxlength="120" placeholder="Ex.: Café em grãos"></label>
+        <label>Unidade de medida
+            <select name="unidadeMedida" required>
+                <option value="QUILOGRAMA">Quilograma (kg)</option><option value="GRAMA">Grama (g)</option>
+                <option value="LITRO">Litro (L)</option><option value="MILILITRO">Mililitro (ml)</option><option value="UNIDADE">Unidade (un)</option>
+            </select>
+        </label>
+        <div class="form-grid">
+            <label>Estoque atual<input name="quantidadeEstoque" type="number" min="0" step="0.001" value="0" required></label>
+            <label>Estoque mínimo<input name="quantidadeMinima" type="number" min="0" step="0.001" value="0" required></label>
+        </div>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar insumo</button></div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="movement-edit-dialog">
+    <form id="movement-edit-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">CORREÇÃO</p><h2>Editar movimentação</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">A edição de perdas, descartes e consumos ajusta automaticamente o saldo disponível.</p>
+        <label id="movement-edit-quantity-field">Quantidade<input name="quantidade" type="number" min="0.001" step="0.001"></label>
+        <label id="movement-edit-date-field" hidden>Data da torra<input name="dataTorra" type="date"></label>
+        <label>Responsável<input name="responsavelId" required maxlength="100"></label>
+        <label>Observação<input name="observacao" maxlength="240"></label>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar edição</button></div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="receive-dialog">
+    <form id="quick-receive-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">ENTRADA</p><h2>Receber lote</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">Cadastre um lote e sua data de validade para acompanhar o estoque.</p>
+        <label>Código do lote<input name="codigoLote" required maxlength="80" placeholder="Ex.: LT-2026-001"></label>
+        <div class="form-grid">
+            <label>Código do insumo<input name="codigoInsumo" required maxlength="80"></label>
+            <label>Nome do insumo<input name="nomeInsumo" required maxlength="120"></label>
+        </div>
+        <div class="form-grid">
+            <label>Unidade<select name="unidadeMedida"><option value="QUILOGRAMA">kg</option><option value="GRAMA">g</option><option value="LITRO">L</option><option value="MILILITRO">ml</option><option value="UNIDADE">un</option></select></label>
+            <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+        </div>
+        <div class="form-grid">
+            <label>Data de entrada<input name="dataEntrada" type="date" required></label>
+            <label>Data de validade<input name="dataValidade" type="date" required></label>
+        </div>
+        <div class="form-grid">
+            <label>Fornecedor<input name="fornecedorId" required maxlength="100"></label>
+            <label>Recebido por<input name="recebidoPor" required maxlength="100"></label>
+        </div>
+        <label>Data da torra <span class="optional">(opcional)</span><input name="dataTorra" type="date"></label>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Salvar recebimento</button></div>
+    </form>
+</dialog>
+
+<dialog class="modal" id="consume-dialog">
+    <form id="quick-consume-form" class="modal-card">
+        <div class="modal-heading"><div><p class="eyebrow">SAÍDA FEFO</p><h2>Registrar consumo</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+        <p class="form-intro">A retirada será distribuída automaticamente entre os lotes válidos que vencem primeiro.</p>
+        <label>Código do insumo<input name="codigoInsumo" required maxlength="80" placeholder="Ex.: CAFE-ARABICA"></label>
+        <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+        <label>Identificação do pedido<input name="pedidoId" required maxlength="100"></label>
+        <label>Cliente<input name="clienteId" required maxlength="100"></label>
+        <label>Responsável<input name="responsavelId" required maxlength="100"></label>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancelar</button><button class="button button-primary" type="submit">Confirmar consumo FEFO</button></div>
+    </form>
+</dialog>
 </body>
 </html>

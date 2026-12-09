@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.Objects;
 
 @Service
@@ -180,6 +181,27 @@ public class EstoqueService {
             String codigoLote, BigDecimal quantidade, String responsavelId, String observacao) {
         LoteEstoque lote = obterLote(codigoLote);
         lote.descartar(quantidade, responsavelId, observacao, Instant.now(clock));
+        lotes.salvar(lote);
+    }
+
+    @Transactional
+    public void editarMovimentacao(
+            String codigoLote,
+            UUID movimentacaoId,
+            BigDecimal quantidade,
+            LocalDate dataTorra,
+            String responsavelId,
+            String observacao) {
+        LoteEstoque lote = obterLote(codigoLote);
+        lote.editarMovimentacao(
+                movimentacaoId, quantidade, dataTorra, responsavelId, observacao, Instant.now(clock));
+        lotes.salvar(lote);
+    }
+
+    @Transactional
+    public void removerMovimentacao(String codigoLote, UUID movimentacaoId) {
+        LoteEstoque lote = obterLote(codigoLote);
+        lote.removerMovimentacao(movimentacaoId);
         lotes.salvar(lote);
     }
 

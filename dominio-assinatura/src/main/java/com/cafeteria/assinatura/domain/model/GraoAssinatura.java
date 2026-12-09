@@ -89,6 +89,14 @@ public class GraoAssinatura {
         ativo = false;
     }
 
+    public void reativar() {
+        ativo = true;
+    }
+
+    public void ativar() {
+        ativo = true;
+    }
+
     public Long getId() {
         return id;
     }

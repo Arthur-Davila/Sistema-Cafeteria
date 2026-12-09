@@ -112,6 +112,52 @@ class EstoqueServiceTest {
         assertEquals(0, alertas.get(0).diasAteVencer());
     }
 
+    @Test
+    void editarMovimentacaoDePerdaAjustaSaldoDoLote() {
+        receber("LOTE-A", "FORN-A", "10", HOJE.plusDays(5));
+        service.registrarPerda("LOTE-A", new BigDecimal("2"), "FUNC-2", "Quebra");
+
+        MovimentacaoLote perda = service.historico("LOTE-A").stream()
+                .filter(movimento -> movimento.tipo() == TipoMovimentacaoLote.PERDA)
+                .findFirst()
+                .orElseThrow();
+
+        service.editarMovimentacao(
+                "LOTE-A",
+                perda.id(),
+                new BigDecimal("3"),
+                null,
+                "FUNC-3",
+                "Quebra corrigida");
+
+        LoteEstoque lote = repository.buscarPorCodigo("LOTE-A").orElseThrow();
+        assertEquals(new BigDecimal("7"), lote.getQuantidadeDisponivel());
+
+        MovimentacaoLote atualizada = service.historico("LOTE-A").stream()
+                .filter(movimento -> movimento.id().equals(perda.id()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(new BigDecimal("3"), atualizada.quantidade());
+        assertEquals("FUNC-3", atualizada.responsavelId());
+    }
+
+    @Test
+    void removerMovimentacaoDeDescarteDevolveQuantidadeAoLote() {
+        receber("LOTE-A", "FORN-A", "10", HOJE.plusDays(5));
+        service.descartar("LOTE-A", new BigDecimal("4"), "FUNC-2", "Produto impróprio");
+
+        MovimentacaoLote descarte = service.historico("LOTE-A").stream()
+                .filter(movimento -> movimento.tipo() == TipoMovimentacaoLote.DESCARTE)
+                .findFirst()
+                .orElseThrow();
+
+        service.removerMovimentacao("LOTE-A", descarte.id());
+
+        LoteEstoque lote = repository.buscarPorCodigo("LOTE-A").orElseThrow();
+        assertEquals(new BigDecimal("10"), lote.getQuantidadeDisponivel());
+        assertEquals(1, lote.getHistorico().size());
+    }
+
     private void receber(String codigoLote, String fornecedorId, String quantidade, LocalDate validade) {
         service.receberLote(
                 codigoLote,

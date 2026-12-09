@@ -129,6 +129,76 @@ public class LoteEstoque {
                 responsavelId, null, null, null);
     }
 
+    public void editarMovimentacao(
+            UUID movimentacaoId,
+            BigDecimal quantidade,
+            LocalDate dataTorra,
+            String responsavelId,
+            String observacao,
+            Instant ocorridoEm) {
+        MovimentacaoLote atual = historico.stream()
+                .filter(movimento -> movimento.id().equals(movimentacaoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Movimentacao nao encontrada."));
+
+        String responsavel = Insumo.exigirTexto(responsavelId, "responsavelId");
+        Instant instante = exigirNaoNulo(ocorridoEm, "ocorridoEm");
+
+        if (atual.tipo() == TipoMovimentacaoLote.PERDA
+                || atual.tipo() == TipoMovimentacaoLote.DESCARTE
+                || atual.tipo() == TipoMovimentacaoLote.CONSUMO) {
+            BigDecimal novaQuantidade = exigirQuantidadePositiva(
+                    quantidade, "quantidade");
+            quantidadeDisponivel = quantidadeDisponivel.add(atual.quantidade());
+            if (quantidadeDisponivel.compareTo(novaQuantidade) < 0) {
+                quantidadeDisponivel = quantidadeDisponivel.subtract(atual.quantidade());
+                throw new EstoqueInsuficienteException(
+                        "Quantidade insuficiente no lote " + codigoLote);
+            }
+            quantidadeDisponivel = quantidadeDisponivel.subtract(novaQuantidade);
+        }
+
+        if (atual.tipo() == TipoMovimentacaoLote.TORRAGEM) {
+            this.dataTorra = exigirNaoNulo(dataTorra, "dataTorra");
+        }
+
+        historico.remove(atual);
+        historico.add(new MovimentacaoLote(
+                atual.id(),
+                atual.sequencia(),
+                atual.tipo(),
+                atual.tipo() == TipoMovimentacaoLote.PERDA
+                        || atual.tipo() == TipoMovimentacaoLote.DESCARTE
+                        || atual.tipo() == TipoMovimentacaoLote.CONSUMO
+                    ? quantidade
+                    : atual.quantidade(),
+                instante,
+                responsavel,
+                atual.pedidoId(),
+                atual.clienteId(),
+                atual.tipo() == TipoMovimentacaoLote.TORRAGEM
+                        ? dataTorra.toString()
+                        : observacao));
+    }
+
+    public void removerMovimentacao(UUID movimentacaoId) {
+        MovimentacaoLote atual = historico.stream()
+                .filter(movimento -> movimento.id().equals(movimentacaoId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Movimentacao nao encontrada."));
+
+        if (atual.tipo() == TipoMovimentacaoLote.PERDA
+                || atual.tipo() == TipoMovimentacaoLote.DESCARTE
+                || atual.tipo() == TipoMovimentacaoLote.CONSUMO) {
+            quantidadeDisponivel = quantidadeDisponivel.add(atual.quantidade());
+        }
+        if (atual.tipo() == TipoMovimentacaoLote.RECEBIMENTO) {
+            throw new IllegalStateException(
+                    "O recebimento deve ser alterado pelo registro do lote.");
+        }
+        historico.remove(atual);
+    }
+
     private void reduzirSaldo(
             BigDecimal quantidade,
             TipoMovimentacaoLote tipo,

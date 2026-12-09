@@ -37,7 +37,10 @@ const state = {
     promoCartId: null,
     promoCartResult: null,
     promoCartFinalized: false,
-    orderPromoResult: null
+    orderPromoResult: null,
+    insumoEditandoId: null,
+    movimentacaoEditandoId: null,
+    historicoLote: []
 };
 const toastRegion = document.getElementById("toast-region");
 const orderToastRegion = document.getElementById("order-toast-region");
@@ -191,17 +194,24 @@ function renderInsumos() {
     document.getElementById("stat-insumos").textContent = state.insumos.length;
     const table = document.getElementById("insumos-table");
     if (!state.insumos.length) {
-        table.innerHTML = '<tr><td class="table-empty" colspan="4">Nenhum insumo cadastrado. Use “Novo insumo” para começar.</td></tr>';
+        table.innerHTML = '<tr><td class="table-empty" colspan="6">Nenhum insumo cadastrado. Use “Novo insumo” para começar.</td></tr>';
         return;
     }
     table.innerHTML = state.insumos.map(insumo => {
         const label = insumo.nome || "Insumo sem nome";
         const code = insumo.codigo || (insumo.id ? `ID ${insumo.id}` : "Sem código");
+        const ativo = insumo.ativo !== false;
         return `<tr>
             <td><strong>${escapeHtml(label)}</strong><small>${escapeHtml(code)}</small></td>
             <td>${escapeHtml(displayUnit(insumo.unidadeMedida))}</td>
             <td>${formatNumber(insumo.quantidadeEstoque)}</td>
             <td>${formatNumber(insumo.quantidadeMinima)}</td>
+            <td><span class="status-pill ${ativo ? "good" : "urgent"}">${ativo ? "Ativo" : "Inativo"}</span></td>
+            <td><div class="table-actions">
+                <button class="button button-secondary button-compact" type="button" data-insumo-edit="${escapeHtml(insumo.id)}">Editar</button>
+                <button class="button button-secondary button-compact" type="button" data-insumo-status="${escapeHtml(insumo.id)}">${ativo ? "Inativar" : "Ativar"}</button>
+                ${ativo ? "" : `<button class="button button-secondary button-compact" type="button" data-insumo-delete="${escapeHtml(insumo.id)}">Excluir</button>`}
+            </div></td>
         </tr>`;
     }).join("");
 }
@@ -312,6 +322,7 @@ async function submitConsume(form, dialogId) {
 
 function showHistory(rows, code) {
     document.getElementById("history-code").textContent = `Lote ${code}`;
+    state.historicoLote = rows;
     const table = document.getElementById("history-table");
     if (!rows.length) {
         table.innerHTML = '<tr><td class="table-empty" colspan="5">Este lote ainda não tem movimentações registradas.</td></tr>';
@@ -327,6 +338,12 @@ function showHistory(rows, code) {
         <td>${formatNumber(row.quantidade)}</td>
         <td>${escapeHtml(row.responsavelId || "—")}</td>
         <td>${escapeHtml(row.observacao || row.pedidoId || "—")}</td>
+        <td><div class="table-actions">
+            ${row.tipo !== "RECEBIMENTO" ? `
+                <button class="button button-secondary button-compact" type="button" data-movement-edit="${escapeHtml(row.id)}">Editar</button>
+                <button class="button button-secondary button-compact" type="button" data-movement-delete="${escapeHtml(row.id)}">Excluir</button>
+            ` : '<span class="optional">Registro original</span>'}
+        </div></td>
     </tr>`).join("");
 }
 
@@ -1448,7 +1465,14 @@ document.getElementById("order-actions").addEventListener("click", event => {
 });
 
 document.querySelectorAll("[data-open-dialog]").forEach(button => {
-    button.addEventListener("click", () => openDialog(button.dataset.openDialog));
+    button.addEventListener("click", () => {
+        if (button.dataset.openDialog === "insumo-dialog") {
+            state.insumoEditandoId = null;
+            document.getElementById("insumo-dialog-title").textContent = "Novo insumo";
+            document.getElementById("insumo-form").reset();
+        }
+        openDialog(button.dataset.openDialog);
+    });
 });
 
 document.querySelectorAll("[data-close-dialog]").forEach(button => {
@@ -1480,8 +1504,9 @@ document.getElementById("insumo-form").addEventListener("submit", event => {
     const form = event.currentTarget;
     runAction(form.querySelector('[type="submit"]'), async () => {
         const values = formValues(form);
-        await request(API.insumos, {
-            method: "POST",
+        const editando = state.insumoEditandoId !== null;
+        await request(editando ? `${API.insumos}/${state.insumoEditandoId}` : API.insumos, {
+            method: editando ? "PUT" : "POST",
             body: JSON.stringify({
                 nome: values.nome.trim(),
                 unidadeMedida: values.unidadeMedida,
@@ -1490,9 +1515,11 @@ document.getElementById("insumo-form").addEventListener("submit", event => {
             })
         });
         form.reset();
+        state.insumoEditandoId = null;
+        document.getElementById("insumo-dialog-title").textContent = "Novo insumo";
         closeDialog(document.getElementById("insumo-dialog"));
         await loadInsumos();
-        showToast("Insumo cadastrado com sucesso.");
+        showToast(editando ? "Insumo atualizado com sucesso." : "Insumo cadastrado com sucesso.");
     });
 });
 
@@ -1571,6 +1598,110 @@ document.getElementById("movement-form").addEventListener("submit", event => {
         await fetchHistory(code);
         await loadAlertas();
         showToast("Movimentação registrada no histórico do lote.");
+    });
+});
+
+document.addEventListener("click", event => {
+    const editInsumo = event.target.closest("[data-insumo-edit]");
+    if (editInsumo) {
+        const insumo = state.insumos.find(item => String(item.id) === editInsumo.dataset.insumoEdit);
+        if (!insumo) return;
+        state.insumoEditandoId = insumo.id;
+        const form = document.getElementById("insumo-form");
+        form.elements.nome.value = insumo.nome || "";
+        form.elements.unidadeMedida.value = insumo.unidadeMedida || "QUILOGRAMA";
+        form.elements.quantidadeEstoque.value = insumo.quantidadeEstoque ?? 0;
+        form.elements.quantidadeMinima.value = insumo.quantidadeMinima ?? 0;
+        document.getElementById("insumo-dialog-title").textContent = "Editar insumo";
+        openDialog("insumo-dialog");
+        return;
+    }
+
+    const statusInsumo = event.target.closest("[data-insumo-status]");
+    if (statusInsumo) {
+        const id = statusInsumo.dataset.insumoStatus;
+        const insumo = state.insumos.find(item => String(item.id) === id);
+        if (!insumo) return;
+        runAction(statusInsumo, async () => {
+            await request(`${API.insumos}/${encodeURIComponent(id)}/${insumo.ativo === false ? "ativar" : "inativar"}`, {
+                method: "PATCH"
+            });
+            await loadInsumos();
+            showToast(insumo.ativo === false ? "Insumo ativado." : "Insumo inativado.");
+        });
+        return;
+    }
+
+    const deleteInsumo = event.target.closest("[data-insumo-delete]");
+    if (deleteInsumo) {
+        const id = deleteInsumo.dataset.insumoDelete;
+        if (!window.confirm("Excluir este insumo? A operação só será permitida sem estoque e sem uso em ficha técnica.")) return;
+        runAction(deleteInsumo, async () => {
+            await request(`${API.insumos}/${encodeURIComponent(id)}`, { method: "DELETE" });
+            await loadInsumos();
+            showToast("Insumo excluído.");
+        });
+    }
+
+    const editMovement = event.target.closest("[data-movement-edit]");
+    if (editMovement) {
+        const movimento = state.historicoLote.find(item => String(item.id) === editMovement.dataset.movementEdit);
+        if (!movimento) return;
+        state.movimentacaoEditandoId = movimento.id;
+        const form = document.getElementById("movement-edit-form");
+        form.elements.quantidade.value = movimento.quantidade ?? "";
+        form.elements.responsavelId.value = movimento.responsavelId || "";
+        form.elements.observacao.value =
+            movimento.tipo === "TORRAGEM" ? "" : (movimento.observacao || "");
+        const isTorra = movimento.tipo === "TORRAGEM";
+        const requiresQuantity = ["PERDA", "DESCARTE", "CONSUMO"].includes(movimento.tipo);
+        document.getElementById("movement-edit-quantity-field").hidden = !requiresQuantity;
+        document.getElementById("movement-edit-date-field").hidden = !isTorra;
+        form.elements.quantidade.required = requiresQuantity;
+        form.elements.dataTorra.required = isTorra;
+        if (isTorra && movimento.observacao) form.elements.dataTorra.value = movimento.observacao;
+        openDialog("movement-edit-dialog");
+        return;
+    }
+
+    const deleteMovement = event.target.closest("[data-movement-delete]");
+    if (deleteMovement) {
+        const code = document.getElementById("trace-code").value.trim();
+        const movementId = deleteMovement.dataset.movementDelete;
+        if (!code || !window.confirm("Excluir esta movimentação? O saldo do lote será ajustado automaticamente quando aplicável.")) return;
+        runAction(deleteMovement, async () => {
+            await request(`/api/estoque/lotes/${encodeURIComponent(code)}/movimentacoes/${encodeURIComponent(movementId)}`, {
+                method: "DELETE"
+            });
+            await fetchHistory(code);
+            await loadAlertas();
+            showToast("Movimentação excluída.");
+        });
+    }
+});
+
+document.getElementById("movement-edit-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const code = document.getElementById("trace-code").value.trim();
+    if (!code || !state.movimentacaoEditandoId) return;
+    const values = formValues(form);
+    runAction(form.querySelector('[type="submit"]'), async () => {
+        await request(`/api/estoque/lotes/${encodeURIComponent(code)}/movimentacoes/${encodeURIComponent(state.movimentacaoEditandoId)}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                quantidade: values.quantidade ? Number(values.quantidade) : null,
+                dataTorra: optionalValue(values.dataTorra),
+                responsavelId: values.responsavelId.trim(),
+                observacao: optionalValue(values.observacao?.trim())
+            })
+        });
+        closeDialog(document.getElementById("movement-edit-dialog"));
+        state.movimentacaoEditandoId = null;
+        form.reset();
+        await fetchHistory(code);
+        await loadAlertas();
+        showToast("Movimentação atualizada.");
     });
 });
 

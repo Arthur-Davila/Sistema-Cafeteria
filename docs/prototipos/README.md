@@ -11,3 +11,5 @@ Abra no navegador. As imagens `.png` ao lado são capturas dos protótipos.
 | Financeiro | `04-financeiro.html` | F06.7 |
 
 As cores e a tipografia dos protótipos podem servir de referência para uma futura interface.
+
+`painel-gerente-legado.html` é uma tela antiga preservada como referência histórica. Não é empacotada nem servida; a interface executável tem sua fonte em `frontend/`.

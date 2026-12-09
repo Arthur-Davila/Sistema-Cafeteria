@@ -1,9 +1,7 @@
 package com.cafeteria.backend.controller;
 
 import com.cafeteria.aplicacao.pedido.PortaDeCardapio;
-import com.cafeteria.aplicacao.pedido.ProdutoDoCardapio;
 import com.cafeteria.aplicacao.pedido.SetorServico;
-import com.cafeteria.pedido.domain.model.SetorDeProducao;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,7 +55,7 @@ public class CardapioController {
                         p.minutosDePreparo(),
                         estacaoDeExibicao(p.categoria()),
                         setores.setorDoProduto(p.id())
-                                .map(SetorDeProducao::nome)
+                                .map(setor -> setor.nome())
                                 .orElse(null),
                         p.promocaoProdutoId(),
                         p.categoria()))

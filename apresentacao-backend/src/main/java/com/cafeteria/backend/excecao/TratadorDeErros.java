@@ -35,6 +35,6 @@ public class TratadorDeErros {
     }
 
     private static ResponseEntity<Map<String, String>> resposta(HttpStatus status, String mensagem) {
-        return ResponseEntity.status(status).body(Map.of("erro", mensagem));
+        return ResponseEntity.status(status.value()).body(Map.of("erro", mensagem));
     }
 }

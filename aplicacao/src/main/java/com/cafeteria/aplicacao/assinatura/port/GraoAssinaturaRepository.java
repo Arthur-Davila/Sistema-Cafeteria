@@ -14,4 +14,6 @@ public interface GraoAssinaturaRepository {
     List<GraoAssinatura> buscarDisponiveisPorTorra(TorraCafe torra);
 
     GraoAssinatura salvar(GraoAssinatura grao);
+
+    void excluir(Long id);
 }

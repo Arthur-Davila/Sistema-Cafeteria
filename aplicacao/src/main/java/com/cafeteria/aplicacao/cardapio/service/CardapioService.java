@@ -50,14 +50,14 @@ public class CardapioService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Categoria não encontrada."));
 
-        long produtosVinculados = produtoRepository.contarPorCategoria(categoriaId);
+        long produtosVinculados = produtoRepository.contarAtivosPorCategoria(categoriaId);
 
         if (produtosVinculados > 0) {
             throw new IllegalStateException(
                     "RN3: Não é possível excluir a categoria '" +
                     categoria.getNome() +
                     "' pois existem " + produtosVinculados +
-                    " produto(s) vinculado(s), ativos ou inativos.");
+                    " produto(s) ativo(s) vinculado(s).");
         }
 
         categoriaRepository.excluir(categoria);

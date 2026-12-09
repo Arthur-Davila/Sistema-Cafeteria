@@ -95,6 +95,32 @@ public class AssinaturaController {
         return service.atualizarEstoqueGrao(id, request.estoqueUnidades());
     }
 
+    @GetMapping("/graos/disponiveis")
+    public List<GraoAssinatura> listarGraosDisponiveis() {
+        return service.listarGraosDisponiveis();
+    }
+
+    @GetMapping("/graos/{id}/similares")
+    public List<GraoAssinatura> listarGraosSimilares(@PathVariable Long id) {
+        return service.listarGraosSimilares(id);
+    }
+
+    @PatchMapping("/graos/{id}/inativar")
+    public GraoAssinatura inativarGrao(@PathVariable Long id) {
+        return service.inativarGrao(id);
+    }
+
+    @PatchMapping("/graos/{id}/ativar")
+    public GraoAssinatura ativarGrao(@PathVariable Long id) {
+        return service.ativarGrao(id);
+    }
+
+    @DeleteMapping("/graos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluirGrao(@PathVariable Long id) {
+        service.excluirGrao(id);
+    }
+
     @GetMapping("/feriados")
     public List<FeriadoAssinatura> listarFeriados() {
         return service.listarFeriados();

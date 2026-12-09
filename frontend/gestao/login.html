@@ -10,12 +10,13 @@
 <div class="login">
     <div class="cartao">
         <h1>☕ Cafeteria</h1>
-        <p>Entre com sua matrícula e senha</p>
+        <p>Entre com sua matrícula e senha para acessar as operações.</p>
         <form id="form-login">
-            <label>Matrícula <input name="matricula" required autocomplete="username" autofocus></label>
-            <label>Senha <input name="senha" type="password" required autocomplete="current-password"></label>
+            <label>Matrícula <input name="matricula" required autocomplete="username" placeholder="Ex.: ADMIN" autofocus></label>
+            <label>Senha <input name="senha" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
             <button class="botao" type="submit">Entrar</button>
         </form>
+        <small>Primeiro acesso gerencial: matrícula <strong>ADMIN</strong> e senha definida em <code>application.properties</code>.</small>
     </div>
 </div>
 <script src="gestao.js"></script>
