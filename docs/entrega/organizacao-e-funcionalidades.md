@@ -10,12 +10,12 @@ O documento antigo descrevia uma branch diferente e dizia que F12/F15/F19 não t
 
 A aplicação web executável tem sua fonte em `frontend/`. O Maven a empacota no classpath `static/` do `apresentacao-backend`, que a serve junto à API. Protótipos em `docs/prototipos/` são materiais de referência separados, não são a aplicação integrada.
 
-- Interface principal: `http://localhost:8081/`
-- Login: `http://localhost:8081/gestao/login.html`
-- Funcionários: `http://localhost:8081/gestao/funcionarios.html`
-- Fornecedores: `http://localhost:8081/gestao/fornecedores.html`
-- Compras: `http://localhost:8081/gestao/compras.html`
-- Troca de senha: `http://localhost:8081/gestao/senha.html`
+- Interface principal: `http://localhost:8080/`
+- Login: `http://localhost:8080/gestao/login.html`
+- Funcionários: `http://localhost:8080/gestao/funcionarios.html`
+- Fornecedores: `http://localhost:8080/gestao/fornecedores.html`
+- Compras: `http://localhost:8080/gestao/compras.html`
+- Troca de senha: `http://localhost:8080/gestao/senha.html`
 
 Na raiz do repositório:
 

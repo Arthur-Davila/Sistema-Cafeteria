@@ -22,7 +22,7 @@ Set-Location apresentacao-backend
 mvn spring-boot:run
 ```
 
-Abra `http://localhost:8081/`. A página de login é `http://localhost:8081/gestao/login.html`. As credenciais iniciais são configuráveis por `GERENTE_MATRICULA` e `GERENTE_SENHA`; os valores locais padrão estão em `apresentacao-backend/src/main/resources/application.properties`.
+Abra `http://localhost:8080/`. A página de login é `http://localhost:8080/gestao/login.html`. As credenciais iniciais são configuráveis por `GERENTE_MATRICULA` e `GERENTE_SENHA`; os valores locais padrão estão em `apresentacao-backend/src/main/resources/application.properties`.
 
 O PostgreSQL local usa a configuração de desenvolvimento de `docker-compose.yml`. Para outra instância, defina `DB_URL`, `DB_USER` e `DB_PASSWORD`.
 
@@ -48,7 +48,7 @@ Com a aplicação já iniciada em outro terminal, execute no PowerShell:
 Set-Location frontend
 npm ci
 npx.cmd playwright install chromium
-$env:BASE_URL = "http://localhost:8081"
+$env:BASE_URL = "http://localhost:8080"
 npm.cmd test
 Remove-Item Env:\BASE_URL
 ```
