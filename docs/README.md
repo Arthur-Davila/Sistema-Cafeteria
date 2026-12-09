@@ -2,6 +2,9 @@
 
 Documentos agrupados por finalidade para facilitar a consulta e a manutenção.
 
+- [Roteiro colaborativo de revisão do projeto](roteiro-revisao.md)
+- [Guia simples do código e das funcionalidades](guia-do-codigo.md)
+
 ## Requisitos e rastreabilidade
 
 - [F01 — Assinaturas](requisitos/f01-assinaturas.md)
@@ -14,9 +17,10 @@ Documentos agrupados por finalidade para facilitar a consulta e a manutenção.
 
 ## Entrega acadêmica
 
+- [Roteiro de revisão colaborativa](roteiro-revisao.md)
 - [Organização e funcionalidades](entrega/organizacao-e-funcionalidades.md)
-- [Parte 1 — F04/F06](entrega/PARTE1-F04-F06.md)
-- [Distribuição do integrante 6](entrega/integrante-6.md)
+- [Roteiro de apresentação em vídeo](entrega/roteiro-apresentacao.md)
+- [Roteiro de apresentação em vídeo](entrega/roteiro-apresentacao.md)
 
 ## Arquitetura e material de apoio
 

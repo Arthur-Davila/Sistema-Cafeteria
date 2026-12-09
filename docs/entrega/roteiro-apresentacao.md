@@ -20,15 +20,21 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 ## Roteiro para ler durante a gravação
 
-### 1. Abertura — 0:00 a 0:30
+### 1. Abertura — 0:00 a 0:50
 
 **Mostrar:** página inicial do sistema.
 
 **Falar:**
 
-> “Olá, professor. Este é o Sistema Cafeteria, desenvolvido para apoiar a operação de uma cafeteria. Vou apresentar a estrutura do sistema e os fluxos que conseguimos validar, com foco em estoque, insumos, compras e gestão. Também vou indicar com transparência os pontos que ainda precisam de integração ou validação.”
+> “Olá, professor. Este é o Sistema Cafeteria, desenvolvido para apoiar a operação de uma cafeteria. Conforme o Apêndice B, a cota da equipe totaliza seis funcionalidades de alta complexidade, três médias e seis baixas: três integrantes fizeram duas altas cada, e três fizeram uma média e duas baixas cada.”
 
-### 2. Organização do sistema — 0:30 a 1:10
+> “Na branch que estamos apresentando, há implementação identificada para F01, F02, F03, F04, F06, F10, F12, F14, F15, F16 e F19. Como funcionalidades complementares, parciais ou sem evidência de fluxo completo, temos F05, F07, F08, F09, F11, F13, F17 e F18. Essa classificação é baseada no código atual; a distribuição individual das cotas deve ser confirmada com a equipe.”
+
+> “Vou mostrar os fluxos que conseguimos validar e indicar com transparência o que ainda precisa de integração ou validação.”
+
+**Nota para a equipe:** se a matriz oficial de funcionalidades por integrante diferir dessa classificação baseada nas evidências da branch, substitua as listas antes da gravação.
+
+### 2. Organização do sistema — 0:50 a 1:30
 
 **Mostrar:** a página inicial e, se estiver confortável, a estrutura de módulos do projeto. Evite navegar por muitas pastas.
 
@@ -40,7 +46,7 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 **Não afirmar:** que todos os diagramas CML foram validados pelo Context Mapper; a documentação registra que essa validação ainda está pendente.
 
-### 3. Estoque e insumos — 1:10 a 2:45
+### 3. Estoque e insumos — 1:30 a 3:05
 
 **Mostrar:**
 
@@ -67,7 +73,7 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 **Cuidado:** a validação de navegador comprovou cadastro, edição, leitura, inativação e reativação de insumo. Não use essa evidência para afirmar que todos os formulários de lote, consumo e recall passaram por E2E.
 
-### 4. Fornecedores e compras — 2:45 a 4:00
+### 4. Fornecedores e compras — 3:05 a 4:20
 
 **Mostrar somente após ensaio em banco de demonstração:**
 
@@ -87,7 +93,7 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 > “O fluxo está implementado na aplicação e coberto por cenários automatizados; a demonstração ponta a ponta com persistência precisa ser confirmada neste ambiente.”
 
-### 5. Acesso e funcionários — 4:00 a 4:40
+### 5. Acesso e funcionários — 4:20 a 5:00
 
 **Mostrar somente após confirmar o login válido:**
 
@@ -101,7 +107,7 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 **Cuidado:** o teste de navegador registrado verificou a rejeição de credenciais inválidas. Só afirme que o login válido e os controles de perfil funcionam se você os tiver ensaiado.
 
-### 6. Assinaturas, catálogo e promoções — 4:40 a 5:45
+### 6. Assinaturas, catálogo e promoções — 5:00 a 6:05
 
 **Mostrar apenas as seções que responderem corretamente no ensaio:**
 
@@ -116,11 +122,11 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 > “Na área de promoções, campanhas e cupons podem ser configurados, e o carrinho administrativo simula o cálculo do preço. A tela informa que o carrinho é uma simulação; cupons em compras reais só devem ser consumidos depois da confirmação do pagamento.”
 
-> “As cobranças dependem de um gateway configurado. No ambiente de demonstração, não há cobrança real.”
+> “As cobranças de assinatura dependem de um gateway configurado e não são simuladas. As notificações ficam pendentes na outbox: o sistema não envia e-mail ou SMS.”
 
-**Cuidado:** cobranças externas e notificações são simuladas ou dependem de integração. Não diga que uma cobrança real foi feita.
+**Cuidado:** cobranças de assinatura não estão simuladas e notificações não são enviadas. Não diga que houve cobrança ou envio real.
 
-### 7. Pedidos e pagamentos — 5:45 a 6:35
+### 7. Pedidos e pagamentos — 6:05 a 6:55
 
 **Antes de gravar:** tente o fluxo completo em ensaio. A validação atual encontrou produtos ativos sem setor de produção, o que impede adicionar um produto.
 
@@ -130,7 +136,7 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 **Não simule uma confirmação de pagamento nem diga que o pedido foi concluído** se o sistema não tiver realmente concluído e persistido a operação.
 
-### 8. Testes e encerramento — 6:35 a 7:20
+### 8. Testes e encerramento — 6:55 a 7:40
 
 **Mostrar:** opcionalmente, o resumo do relatório de testes, sem rolar por logs extensos.
 
@@ -139,6 +145,15 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 > “Na última execução documentada, a suíte Maven passou com 240 testes, incluindo 71 cenários Cucumber. Na validação de navegador, passaram os fluxos de navegação, rejeição de login inválido e manutenção de insumos. O teste de pedido falhou por falta de associação produto–setor, então essa parte continua pendente de validação ponta a ponta.”
 
 > “Essa foi a apresentação do Sistema Cafeteria. Obrigado.”
+
+## Como explicar as integrações externas
+
+- **F06 — Adquirente de cartão:** o `GatewayDeCartaoSimulado` é um stub local: aprova até R$ 500,00 e recusa valores maiores, sem contatar uma adquirente real. Faça a demonstração somente se o fluxo de pagamento tiver sido ensaiado.
+- **F01 — E-mail:** não há stub de envio. A outbox guarda notificações pendentes; não diga que um e-mail foi enviado.
+- **F05 — QR Code:** não há stub de geração identificado. Não apresente um QR como resposta funcional do sistema.
+- **F11 — Previsão do tempo:** não há stub de previsão identificado. Não apresente dados meteorológicos como resposta funcional do sistema.
+
+Assim, não descreva as quatro integrações como mocks funcionais. No estado atual, somente o adquirente de cartão tem um simulador implementado.
 
 ## O que não declarar como concluído sem nova validação
 
@@ -163,5 +178,4 @@ Este roteiro foi preparado para a interface e as evidências atualmente document
 
 - [Avaliação dos requisitos e estado das funcionalidades](organizacao-e-funcionalidades.md)
 - [Relatório de validação runtime](../relatorios/runtime-validation-report.md)
-- [Roteiro específico de Acesso, Fornecedores e Compras](integrante-6.md)
-- [Parte 1 — Pedido e Pagamento](PARTE1-F04-F06.md)
+- [Guia simples do código e das funcionalidades](../guia-do-codigo.md)

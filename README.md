@@ -59,4 +59,6 @@ Os testes Playwright cobrem navegação, rejeição de login inválido, cadastro
 
 O [índice da documentação](docs/README.md) reúne requisitos, entrega acadêmica, arquitetura, protótipos, validações e registros de uso de IA.
 
+Para entender como o código está dividido e acompanhar uma funcionalidade da tela até o banco, consulte o [guia simples do código](docs/guia-do-codigo.md).
+
 Antes da entrega, confira o acesso ao repositório no GitHub, a distribuição da cota de funcionalidades por integrante, a validação dos arquivos CML e a inclusão das conversas reais com IA de cada integrante.

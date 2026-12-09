@@ -1,6 +1,5 @@
-/* Context Mapper: contextos de Pedido (F04) e Pagamento (F06).
- * Fica em arquivo próprio para não sobrescrever o cafeteria.cml do grupo (que está vazio). Pode ser
- * incorporado a ele quando o grupo consolidar o modelo. */
+/* Modelo detalhado de Pedido (F04) e Pagamento (F06).
+ * Complementa o mapa geral de contextos em /cafeteria.cml. */
 ContextMap CafeteriaPedidoPagamento {
     contains PedidoContext
     contains PagamentoContext
