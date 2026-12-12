@@ -16,4 +16,7 @@ public interface PedidoRepository {
     Optional<Pedido> buscarPorId(PedidoId id);
 
     List<Pedido> listarPorStatus(StatusPedido status);
+
+    /** Retorna somente pedidos recebidos efetivamente marcados para a fila de espera. */
+    List<Pedido> listarEmFilaDeEspera();
 }

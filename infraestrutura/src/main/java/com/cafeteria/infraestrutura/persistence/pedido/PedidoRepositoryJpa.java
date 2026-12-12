@@ -33,4 +33,12 @@ public class PedidoRepositoryJpa implements PedidoRepository {
     public List<Pedido> listarPorStatus(StatusPedido status) {
         return jpa.findByStatus(status).stream().map(PedidoJpa::paraDominio).toList();
     }
+
+    @Override
+    public List<Pedido> listarEmFilaDeEspera() {
+        return jpa.findByStatusAndEmFilaDeEsperaTrue(StatusPedido.RECEBIDO)
+                .stream()
+                .map(PedidoJpa::paraDominio)
+                .toList();
+    }
 }

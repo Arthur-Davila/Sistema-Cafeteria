@@ -32,6 +32,7 @@ import com.cafeteria.pedido.domain.repository.SetorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
 import java.util.List;
@@ -56,6 +57,7 @@ class RepositoriosJpaIntegracaoTest {
     @Autowired ReservaRepository reservas;
     @Autowired PagamentoRepository pagamentos;
     @Autowired CaixaRepository caixas;
+    @Autowired JdbcTemplate jdbc;
 
     @Test
     void salvaERecuperaUmPedidoComItensEHistorico() {
@@ -168,5 +170,32 @@ class RepositoriosJpaIntegracaoTest {
         descontos.salvar(desconto);
         assertEquals(StatusDoDesconto.CANCELADO, descontos.buscarPorId(desconto.id()).orElseThrow().status());
         assertTrue(descontos.buscarVigenteDoCaixa(caixa.id()).isEmpty());
+    }
+
+    @Test
+    void listarEmFilaDeEsperaIgnoraPedidoLegadoRecebidoSemSetorForaDaFila() {
+        Pedido naFila = Pedido.novo(Canal.APP, ClienteId.novo(), AGORA);
+        naFila.adicionarItem(new ItemPedido(
+                ProdutoId.novo(), "Cappuccino", Dinheiro.reais(10), 1, 3, SetorId.novo()));
+        naFila.confirmarPagamento(AGORA);
+        naFila.definirRoteamento(true, 19);
+        pedidos.salvar(naFila);
+
+        Pedido legado = Pedido.novo(Canal.APP, ClienteId.novo(), AGORA);
+        legado.adicionarItem(new ItemPedido(
+                ProdutoId.novo(), "Espresso", Dinheiro.reais(8), 1, 2, SetorId.novo()));
+        legado.confirmarPagamento(AGORA);
+        legado.definirRoteamento(false, 8);
+        pedidos.salvar(legado);
+
+        jdbc.update(
+                "UPDATE pedido_item SET setor_id = NULL WHERE pedido_id = ?",
+                legado.id().valor());
+
+        List<Pedido> resultado = pedidos.listarEmFilaDeEspera();
+
+        assertEquals(1, resultado.size());
+        assertEquals(naFila.id(), resultado.get(0).id());
+        assertTrue(resultado.get(0).emFilaDeEspera());
     }
 }

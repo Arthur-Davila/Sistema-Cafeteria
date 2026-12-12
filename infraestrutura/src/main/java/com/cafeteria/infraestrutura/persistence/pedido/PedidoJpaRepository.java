@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface PedidoJpaRepository extends JpaRepository<PedidoJpa, UUID> {
 
     List<PedidoJpa> findByStatus(StatusPedido status);
+
+    List<PedidoJpa> findByStatusAndEmFilaDeEsperaTrue(StatusPedido status);
 }
