@@ -57,6 +57,13 @@ public final class RepositoriosEmMemoria {
         public List<Pedido> listarPorStatus(StatusPedido status) {
             return dados.values().stream().filter(p -> p.status() == status).toList();
         }
+
+        @Override
+        public List<Pedido> listarEmFilaDeEspera() {
+            return dados.values().stream()
+                    .filter(p -> p.status() == StatusPedido.RECEBIDO && p.emFilaDeEspera())
+                    .toList();
+        }
     }
 
     public static class Estacoes implements EstacaoRepository {

@@ -227,8 +227,7 @@ public class PedidoServico {
     /** Tenta alocar, em ordem de chegada, os pedidos que estavam na fila de espera. */
     public void reprocessarFilaDeEspera() {
         Instant agora = agora();
-        pedidos.listarPorStatus(StatusPedido.RECEBIDO).stream()
-                .filter(Pedido::emFilaDeEspera)
+        pedidos.listarEmFilaDeEspera().stream()
                 .sorted(Comparator.comparing(Pedido::criadoEm))
                 .forEach(pedido -> {
                     rotear(pedido, agora);
